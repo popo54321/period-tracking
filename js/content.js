@@ -8,14 +8,14 @@
 
   const PHASE_INFO = {
     period:   { name: 'Menstrual',      emoji: '🩸', short: 'Low battery. Time to rest and be cosy.',
-                outlook: 'You may feel tired and tender. Comfort comes first.' },
+                outlook: 'Tiredness and tenderness are common. Comfort comes first.' },
     fresh:    { name: 'Follicular', emoji: '🌱', short: 'Your energy and mood are climbing.',
-                outlook: 'You may feel brighter and more open. Good days ahead.' },
+                outlook: 'Things start to feel brighter. Good days ahead.' },
     peak:     { name: 'Ovulation',        emoji: '✨', short: 'Your top energy, confidence and desire.',
-                outlook: 'You may feel confident, social and flirty.' },
-    settling: { name: 'Luteal',    emoji: '🌙', short: 'Calmer and slowing down. You may start to tire.',
-                outlook: 'You may want quiet nights in. Your patience may start to thin.' },
-    watchout: { name: 'PMS',  emoji: '🌧️', short: 'You may feel more sensitive. Go gently.',
+                outlook: 'Confidence is up, and you may feel flirty.' },
+    settling: { name: 'Luteal',    emoji: '🌙', short: 'Calmer and slowing down. Tiredness may creep in.',
+                outlook: 'Quiet nights in start to appeal, and patience can wear thin.' },
+    watchout: { name: 'PMS',  emoji: '🌧️', short: 'Feelings run closer to the surface. Go gently.',
                 outlook: 'You may feel more sensitive. Go easy on yourself.' },
   };
 
@@ -31,11 +31,11 @@
       ['Often lower, though some women feel more desire during or just after.', 'M'],
       ['Desire building.', 'M'],
       ['Highest desire of the cycle for many women. You may feel flirtier and notice attraction more.', 'S'],
-      ['Desire may drop off. Cuddles may appeal more than sex.', 'M'],
+      ['Desire may drop off. Cuddles can appeal more than sex.', 'M'],
       ['Often low; bloating and sore breasts don\'t help. It\'s fine to say no.', 'M'],
     ]},
     { id: 'appetite', group: 'BODY', icon: '🍫', name: 'Appetite', t: [
-      ['You may want comfort food, warm food and chocolate.', 'M'],
+      ['Comfort food, warm meals and chocolate often appeal.', 'M'],
       ['Appetite normal or lower. Often the easiest time to eat well.', 'M'],
       ['Appetite at its lowest for many women.', 'M'],
       ['You may get hungrier; your body burns a little more energy now.', 'M'],
@@ -44,9 +44,9 @@
     { id: 'emotions', group: 'YOUR MOOD', icon: '💧', name: 'Emotions', t: [
       ['Relief that the run-up is over, but you may feel tired and low. Mood often lifts after day 2–3.', 'M'],
       ['Often your most stable, positive mood. Things roll off more easily.', 'M'],
-      ['You may feel upbeat, confident and outgoing.', 'M'],
+      ['Often upbeat and outgoing.', 'M'],
       ['Calmer and more inward. Small things may start to land harder.', 'M'],
-      ['You may feel things more intensely, cry more easily or have mood swings. Your feelings are valid.', 'S'],
+      ['Feelings can hit harder now: quicker tears, mood swings. It\'s real, and it\'s common.', 'S'],
     ]},
     { id: 'patience', group: 'YOUR MOOD', icon: '🧨', name: 'Patience', t: [
       ['Patience may run low on heavy or painful days.', 'M'],
@@ -65,14 +65,14 @@
     { id: 'impulse', group: 'DECISIONS & MONEY', icon: '🎲', name: 'Impulse: saying yes to things', t: [
       ['Comfort-driven: treats, takeaway, "I deserve this" buys.', 'W'],
       ['More up for new things and saying yes to plans, while still thinking it through.', 'W'],
-      ['You may feel most adventurous: keener on spontaneous ideas, risks and trying something bold.', 'W'],
+      ['You may feel most adventurous, keener on spontaneous plans and bold ideas.', 'W'],
       ['Back to cautious and routine.', 'W'],
       ['Impulses can be emotional: "treat myself" buys and snap decisions to feel better. Sleep on anything big.', 'M'],
     ]},
     { id: 'openness', group: 'DECISIONS & MONEY', icon: '🗺️', name: 'Openness to plans', t: [
       ['You may not feel like plans. Easy, cosy things suit this time.', 'M'],
-      ['A good time to plan trips, try new activities or make changes. You may feel more curious.', 'M'],
-      ['You may feel very open, social and adventurous. Great for outings and dates.', 'M'],
+      ['A good time to plan trips or try something new. Curiosity tends to rise.', 'M'],
+      ['Probably up for going out and meeting people. Great for outings and dates.', 'M'],
       ['You may prefer routine and staying in.', 'W'],
       ['New ideas may feel like pressure. It\'s fine to say "let\'s talk next week".', 'M'],
     ]},
@@ -114,14 +114,14 @@
     { id: 'stress', group: 'YOUR MOOD', icon: '🌀', name: 'Stress', t: [
       ['Moderate; physical discomfort adds to it.', 'M'],
       ['You may handle stress best now.', 'M'],
-      ['You may handle stress well.', 'W'],
+      ['Stress tends to feel manageable.', 'W'],
       ['Stress may feel harder to handle.', 'W'],
       ['You may worry more, overthink or feel overwhelmed sooner.', 'S'],
     ]},
     { id: 'sleep', group: 'BODY', icon: '🛌', name: 'Sleep', t: [
       ['Pain can disturb sleep, and you may need more of it.', 'M'],
       ['You may sleep well.', 'M'],
-      ['You may sleep well.', 'W'],
+      ['Sleep tends to be good.', 'W'],
       ['You may feel warmer at night, and sleep can get lighter.', 'M'],
       ['Worst sleep for many women: restless nights, waking up, tired in the day.', 'M'],
     ]},
@@ -153,7 +153,7 @@
     period:   { do: ['Heat pad and painkillers to hand', 'Your favourite comfort food', 'Leave chores for later'],
                 dont: ['Packing your diary', 'Pushing hard workouts', 'Skipping meals'] },
     fresh:    { do: ['Plan trips and new things', 'Sort out anything on your mind', 'Try a new class or hobby'],
-                dont: ['Spending it all on routine'] },
+                dont: ['Using all that energy on chores'] },
     peak:     { do: ['A night out or a date', 'Wearing what makes you feel great', 'Seeing friends'],
                 dont: ['Overcommitting while you feel unstoppable'] },
     settling: { do: ['Plan a cosy night in', 'Cook something warm', 'An early night'],
@@ -203,9 +203,9 @@
     { id: 'fruit',     emoji: '🍓', label: 'Fruit' },
   ];
   const CRAVING_TYPICAL = {
-    period:   { ids: ['chocolate', 'warm', 'carbs'],  tip: 'You may want comfort food. A warm meal and a bit of chocolate can help.' },
+    period:   { ids: ['chocolate', 'warm', 'carbs'],  tip: 'Comfort food time. A warm meal and a bit of chocolate can help.' },
     fresh:    { ids: ['fruit', 'spicy', 'fizzy'],     tip: 'Your appetite is calmer. Lighter, fresher food may appeal.' },
-    peak:     { ids: ['fruit', 'spicy', 'icecream'],  tip: 'Your appetite may be at its lowest. Still eat regular meals.' },
+    peak:     { ids: ['fruit', 'spicy', 'icecream'],  tip: 'Appetite is often at its lowest. Keep up regular meals anyway.' },
     settling: { ids: ['carbs', 'cheesy', 'sweet'],    tip: 'You may get hungrier. Stock up on snacks you enjoy.' },
     watchout: { ids: ['chocolate', 'salty', 'sweet'], tip: 'Cravings often peak now. Enjoy the treat; regular meals help keep them in check.' },
   };
@@ -222,11 +222,11 @@
   const GROUPS = ['YOUR MOOD', 'RELATIONSHIPS', 'DECISIONS & MONEY', 'BODY'];
 
   const OUTLOOK = {
-    period: 'You may feel tired and tender. Warm food, a heat pad and rest.',
+    period: 'Tired, tender days. Warm food, a heat pad and rest.',
     fresh: 'Your good stretch. You may feel upbeat and easygoing. Plan something fun.',
     peak: 'Top energy and confidence. A great time to go out and see people.',
     settling: 'Slowing down. Cosy nights in may suit you more than big plans.',
-    watchout: 'You may feel more sensitive. Go easy on yourself.',
+    watchout: 'Feelings may run high. Go easy on yourself.',
   };
 
   // Hormone levels for a typical 28-day cycle. Level words: low, rising, high, peak, falling.
@@ -259,7 +259,7 @@
     fresh:    { intensity: 'Strong', ideas: ['Strength training', 'Running', 'HIIT', 'A new class'],
                 tip: 'Many women feel ready to push harder now. A good time to try something new, if your body agrees.', evidence: 'W' },
     peak:     { intensity: 'Peak', ideas: ['Heavy lifting', 'Sprints', 'Team sports', 'Dance'],
-                tip: 'You may feel strongest now. Warm up well, and listen to your body rather than the calendar.', evidence: 'W' },
+                tip: 'You may feel strongest now. Warm up well, and go by how your body feels on the day.', evidence: 'W' },
     settling: { intensity: 'Steady', ideas: ['Steady cardio', 'Pilates', 'Cycling', 'Moderate weights'],
                 tip: 'You may run warmer and tire sooner, so steady sessions and extra water can help.', evidence: 'W' },
     watchout: { intensity: 'Moderate', ideas: ['Brisk walks', 'Yoga', 'Light weights', 'Swimming'],
@@ -272,7 +272,7 @@
                 mind: 'Lower the bar this week and let rest count as doing something.' },
     fresh:    { food: 'Your appetite is calmer, so it can be an easy time to try fresh, new meals.',
                 sleep: 'You may sleep well now; a steady bedtime helps keep it that way.',
-                mind: 'Use the lift in energy to plan, start things and say yes to what excites you.' },
+                mind: 'Use the extra energy to plan and start things you\'re excited about.' },
     peak:     { food: 'You may eat less now, but regular meals keep your energy steady.',
                 sleep: 'Busy weeks can eat into sleep, so protect a few early nights.',
                 mind: 'Enjoy feeling confident, and leave some space so you don\'t overcommit.' },
@@ -281,10 +281,10 @@
                 mind: 'Start winding down your plans and make room for quiet time.' },
     watchout: { food: 'Regular meals with complex carbs, and magnesium-rich foods like nuts and dark chocolate, may ease cravings and mood dips.',
                 sleep: 'Sleep can get lighter, so cut back on late caffeine and give yourself a calm bedtime.',
-                mind: 'If everything feels bigger, remind yourself it may be this phase and be kind to yourself.' },
+                mind: 'If everything feels bigger, it may just be this phase. Be kind to yourself.' },
   };
 
-  const EVIDENCE = { S: 'Strong evidence', M: 'Some evidence', W: 'Thin evidence' };
+  const EVIDENCE = { S: 'Well researched', M: 'Some research', W: 'Little research' };
 
   const Content = { HORMONES, WORKOUT, SELFCARE, CRAVINGS, CRAVING_TYPICAL, GROUPS, OUTLOOK, PHASE_INFO, CATEGORIES, PLAYBOOK, MOODS, SYMPTOMS, FLOWS, EVIDENCE };
   if (typeof module !== 'undefined' && module.exports) module.exports = Content;

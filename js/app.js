@@ -42,7 +42,7 @@
   const moodById = (id) => C.MOODS.find((m) => m.id === id);
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dots = (n) => `<span class="dots" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? '' : 'off'}"></i>`).join('')}</span>`;
-  const evChip = (code) => { const n = { S: 3, M: 2, W: 1 }[code]; return `<span class="ev" aria-label="Research: ${C.EVIDENCE[code]}">${dots(n)} ${C.EVIDENCE[code]}</span>`; };
+  const evChip = (code) => `<span class="ev ev-${code}">${C.EVIDENCE[code]}</span>`;
   const pctText = (p) => p.pct === '?' ? '' : p.pct === '<1' ? ' · <1%' : ` · ~${p.pct}%`;
   const isBleed = (f) => ['unknown', 'light', 'medium', 'heavy', 'end'].includes(f);
   const isPeriodDay = (f) => isBleed(f) && f !== 'end';
@@ -84,7 +84,7 @@
     toastTimer = setTimeout(hideToast, opts.undo ? 4000 : 2500);
   }
   function hideToast() { toastEl.classList.remove('show'); }
-  const SAVED = ['Saved. Nice one.', 'Logged. Knowledge is power.', 'Saved. Future you says thanks.'];
+  const SAVED = ['Saved. Nice one.', 'Logged. Thanks, that helps the maths.', 'Saved. Future you says thanks.'];
 
   // ======================================================================
   //  SHEETS (bottom sheets with drag-to-dismiss and back-button support)
@@ -546,7 +546,7 @@
     const count = +(localStorage.getItem(LS.hint) || 0);
     if (standalone || count >= 3 || ui.hintShown === 'dismissed') return '';
     if (!ui.hintShown) { ui.hintShown = true; localStorage.setItem(LS.hint, count + 1); }
-    return `<div class="card install-hint"><span class="emoji" aria-hidden="true">📲</span><span class="txt">Add My Cycle to your Home Screen for the full app feel.</span>
+    return `<div class="card install-hint"><span class="emoji" aria-hidden="true">📲</span><span class="txt">Add My Cycle to your Home Screen so it opens like a normal app.</span>
       <button class="btn-text" type="button" data-act="install-how">How?</button>
       <button class="icon-btn" type="button" data-act="install-dismiss" aria-label="Dismiss">${IC.close}</button></div>`;
   }
@@ -684,7 +684,7 @@
       ${selfcareCard(p)}
       ${(() => { const r = snackRadar(p); return `<div class="card" style="background:var(--surface-2);box-shadow:none;border:0"><p class="eyebrow">Snack radar</p><div class="snacks">${radarList(r)}</div><p class="foot" style="margin:6px 0 0">${r.hers ? 'From your own logs for this phase.' : esc(r.tip)}</p></div>`; })()}
       ${groups}
-      <button class="btn-text center" type="button" data-act="dots-help">What do the dots mean?</button>
+      <button class="btn-text center" type="button" data-act="dots-help">What do the research labels mean?</button>
       <p class="disclaimer">Not medical advice. Not contraception.</p>`;
   }
 
@@ -1058,14 +1058,13 @@
     if (A.pregnancy) return head + pregnancyInsights();
     const [p1, ...rest] = A.predictions;
     const conf = A.confidence;
-    const confDots = { low: 1, medium: 2, high: 3 }[conf.level] || 0;
     const inD = diffDays(p1.start, t);
     const hero = `<div class="card" style="padding:20px">
       <p class="eyebrow">Next period</p>
       <p class="hero-date">${esc(fmtShort(p1.start))}</p>
       <p class="sub" style="margin:4px 0 0">${inD <= 1 ? 'tomorrow' : `in ${inD} days`} · likely ${esc(fmtDM(p1.earliest))}–${esc(fmtDM(p1.latest))}</p>
       <hr class="hairline">
-      <div class="conf">${dots(confDots)} ${esc(conf.label)} confidence</div>
+      <div class="conf">${esc(conf.label)} confidence</div>
       <p class="foot" style="margin:4px 0 0;color:var(--text-2)">${esc(conf.reason)}</p>
       <div style="text-align:right;margin:4px -12px -8px 0"><button class="btn-text" type="button" data-act="how">How it works ›</button></div>
     </div>`;
@@ -1163,7 +1162,7 @@
         const m = pp.topMoods[0] && moodById(pp.topMoods[0].mood);
         const ok = pp.enough && m;
         return `<div class="pat-row"><span>${phaseLabel(p)}</span><span class="r sub">${ok ? `<span class="emoji">${m.emoji}</span> ${esc(m.label)} · ${Math.round(pp.topMoods[0].share * 100)}% of logs` : 'Not enough logs yet'}</span></div>`;
-      }).join('')}</div>${(() => { const w = A.pattern.phases.watchout; if (!w.cravingsEnough) return ''; const names = w.topCravings.map((id) => { const c = C.CRAVINGS.find((x) => x.id === id); return c ? c.emoji + ' ' + c.label.toLowerCase() : ''; }).filter(Boolean); return `<p class="foot" style="margin:-4px 4px 8px">Before her period she mostly craves ${esc(names.join(', '))}.</p>`; })()}${A.pattern.rough ? `<p class="foot" style="margin:-4px 4px 12px">Her toughest stretch: the last ${A.pattern.rough.from} days before her period.</p>` : ''}`;
+      }).join('')}</div>${(() => { const w = A.pattern.phases.watchout; if (!w.cravingsEnough) return ''; const names = w.topCravings.map((id) => { const c = C.CRAVINGS.find((x) => x.id === id); return c ? c.emoji + ' ' + c.label.toLowerCase() : ''; }).filter(Boolean); return `<p class="foot" style="margin:-4px 4px 8px">Before your period you mostly crave ${esc(names.join(', '))}.</p>`; })()}${A.pattern.rough ? `<p class="foot" style="margin:-4px 4px 12px">Your toughest stretch: the last ${A.pattern.rough.from} days before your period.</p>` : ''}`;
     } else {
       const c = Math.min(3, A.pattern.cyclesWithLogs);
       pattern = `<div class="card"><p style="margin:0">Log your mood for 3 cycles to unlock your pattern.</p>
@@ -1243,7 +1242,7 @@
       <p class="eyebrow section-title">About</p>
       <div class="group">
         <button class="row" type="button" data-act="how"><span class="lbl">How predictions work</span><span class="chev">›</span></button>
-        <button class="row" type="button" data-act="dots-help"><span class="lbl">What the dots mean</span><span class="chev">›</span></button>
+        <button class="row" type="button" data-act="dots-help"><span class="lbl">What the research labels mean</span><span class="chev">›</span></button>
         <button class="row" type="button" data-act="install-how"><span class="lbl">Add to Home Screen</span><span class="chev">›</span></button>
         <div class="row"><span class="lbl">Version</span><span class="val">1.0.0</span></div>
       </div>
@@ -1310,13 +1309,14 @@
   // ======================================================================
   function infoSheet(title, html) { openSheet({ title, body: () => `<div class="prose">${html}</div>` }); }
   const HOW_HTML = `<p>I average the gaps between your period starts, with recent cycles counting more, and add a range based on how much they vary. With little data I lean on a typical 28-day cycle.</p>
-    <p>Phases are worked back from the next period: ovulation is about 14 days before it. As you log your mood, the phases shift to match when you actually feel your best and when the harder days start. After about 6 cycles of mood logs, the timing is fully hers.</p>
+    <p>Phases are worked back from the next period: ovulation is about 14 days before it. As you log your mood, the phases shift to match when you actually feel your best and when the harder days start. After about 6 cycles of mood logs, the timing is fully yours.</p>
     <p>Gaps that look like a missed entry, or that are far too short or long, are left out of the averages and flagged.</p>
     <p>The more starts you log, the tighter it gets. It's a forecast, not a promise, and never use it as contraception.</p>`;
-  const DOTS_HTML = `<p>${dots(3)} <b>Strong</b>: consistent in research and very commonly reported.</p>
-    <p>${dots(2)} <b>Moderate</b>: shown in some studies, or commonly reported.</p>
-    <p>${dots(1)} <b>Weak</b>: small or mixed evidence. Many women won't notice it.</p>
-    <p>Every woman is different. After 3 cycles of mood logs, "Your pattern" shows what you've actually logged.</p>`;
+  const DOTS_HTML = `<p>Each line in the guide has a label saying how much research backs it up.</p>
+    <p><span class="ev ev-S">Well researched</span> Many studies agree, and most women notice it.</p>
+    <p><span class="ev ev-M">Some research</span> A few studies found it, or lots of women report it.</p>
+    <p><span class="ev ev-W">Little research</span> Small or mixed studies. Plenty of women won't notice it at all.</p>
+    <p>Everyone is different. After 3 cycles of mood logs, "Your pattern" shows what you actually logged.</p>`;
   const INSTALL_HTML = `<h3>iPhone (Safari)</h3><ol><li>Tap the Share button (square with an arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
     <h3>Android (Chrome)</h3><ol><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
     <p>It then opens full screen with its own icon and works offline. Your data stays in that browser on this phone.</p>`;
@@ -1443,7 +1443,7 @@
             } else { reset(); pinError(root, 'Nope. Try again.'); }
           } else if (step === 'new') { first = pin; reset(); setStep('confirm'); }
           else if (pin === first) {
-            await S.setPin(data, pin); history.back(); setTimeout(() => toast('PIN set. Fort Knox.'), 280); onDone && onDone();
+            await S.setPin(data, pin); history.back(); setTimeout(() => toast('PIN set. Curtain drawn.'), 280); onDone && onDone();
           } else { reset(); first = ''; setStep('new'); pinError(root, 'Those didn\'t match. One more time.'); }
         });
       },
@@ -1610,7 +1610,7 @@
     'install-how': () => infoSheet('Add to Home Screen', INSTALL_HTML),
     'install-dismiss': () => { ui.hintShown = 'dismissed'; localStorage.setItem(LS.hint, '3'); render('keep'); },
     'horm-help': () => infoSheet('Your hormones', (C.HORMONES ? C.HORMONES.list.map((h) => `<p><b>${esc(h.name)}</b>: ${esc(h.what)}</p>`).join('') : '') + '<p>The chart shows a typical cycle, stretched to match your cycle length and estimated ovulation. Real levels vary a lot from person to person and month to month. Only a blood test shows your actual levels.</p>'),
-    'dots-help': () => infoSheet('What the dots mean', DOTS_HTML),
+    'dots-help': () => infoSheet('Research labels', DOTS_HTML),
     'how': () => infoSheet('How predictions work', HOW_HTML),
     'cal-prev': () => changeMonth(-1),
     'cal-next': () => changeMonth(1),
