@@ -371,7 +371,7 @@
 
   function renderToday() {
     const t = today();
-    const head = `<header class="screen-head">${wordmark()}${data.pin ? `<button class="icon-btn" type="button" data-act="lock-now" aria-label="Lock now">${IC.lock}</button>` : ''}</header>`;
+    const head = `<header class="screen-head">${wordmark()}</header>`;
     const hint = installHintHTML();
 
     if (!A.hasData) {
@@ -1199,15 +1199,7 @@
     const s = data.settings;
     const theme = s.theme || 'system';
     return `<header class="screen-head"><h1 class="title1">Settings</h1></header>
-      <p class="eyebrow section-title" style="margin-top:8px">Privacy</p>
-      <div class="group">
-        <button class="row" type="button" data-act="pin-toggle" role="switch" aria-checked="${!!data.pin}"><span class="emoji" aria-hidden="true">🔐</span><span class="lbl">PIN lock</span><span class="switch" aria-checked="${!!data.pin}"></span></button>
-        ${data.pin ? '<button class="row" type="button" data-act="pin-change"><span class="lbl">Change PIN</span><span class="chev">›</span></button>' : ''}
-        ${data.pin && (ui.bioAvail || data.bio) ? `<button class="row" type="button" data-act="bio-toggle" role="switch" aria-checked="${!!data.bio}"><span class="lbl">Fingerprint or face unlock</span><span class="switch" aria-checked="${!!data.bio}"></span></button>` : ''}
-      </div>
-      <p class="footnote">Hides the app behind a 6-digit PIN. It's a curtain, not a vault.${data.pin && (ui.bioAvail || data.bio) ? ' Fingerprint or face uses your phone\'s own screen lock; the PIN always works too.' : ''}</p>
-
-      <p class="eyebrow section-title">Tracking</p>
+      <p class="eyebrow section-title" style="margin-top:8px">Tracking</p>
       <div class="group">
         <button class="row" type="button" data-act="ttc-toggle" role="switch" aria-checked="${!!s.ttc}"><span class="emoji" aria-hidden="true">👶</span><span class="lbl">Trying for a baby</span><span class="switch" aria-checked="${!!s.ttc}"></span></button>
         <button class="row" type="button" data-act="pill-toggle" role="switch" aria-checked="${!!s.pill}"><span class="emoji" aria-hidden="true">💊</span><span class="lbl">Pill tracker</span><span class="switch" aria-checked="${!!s.pill}"></span></button>
@@ -1457,7 +1449,7 @@
   function renderOnboarding() {
     tabbar.hidden = true;
     const s = ui.onbStep;
-    const prog = `<div class="onb-dots" aria-label="Step ${s + 1} of 3">${[0, 1, 2].map((i) => `<i class="${i === s ? 'on' : ''}"></i>`).join('')}</div>`;
+    const prog = `<div class="onb-dots" aria-label="Step ${s + 1} of 2">${[0, 1].map((i) => `<i class="${i === s ? 'on' : ''}"></i>`).join('')}</div>`;
     let body = '';
     if (s === 0) {
       body = `<div class="grow">
@@ -1487,16 +1479,8 @@
           <button class="icon-btn" type="button" data-act="onb-month" data-d="1" aria-label="Next month" ${ui.onbMonth >= monthOf(today()) ? 'disabled' : ''}>${IC.right}</button>
         </div>
       </div>
-      <div class="actions"><button class="btn btn-primary" type="button" data-act="onb-next" ${starts ? '' : 'disabled'}>Next</button>
-        <button class="btn-text center" type="button" data-act="onb-next-skip">I'll add it later</button></div>`;
-    } else {
-      body = `<div class="grow center" style="justify-content:center">
-        <span class="emoji" style="font-size:48px">🔐</span>
-        <h1 class="title2" style="margin-top:12px">Lock it up?</h1>
-        <p class="sub" style="margin:8px auto 0;max-width:300px">Add a 6-digit PIN so nobody stumbles into your cycle data. You can change this later.</p>
-      </div>
-      <div class="actions"><button class="btn btn-primary" type="button" data-act="onb-pin">Set a PIN</button>
-        <button class="btn-text center" type="button" data-act="onb-finish">Not now</button></div>`;
+      <div class="actions"><button class="btn btn-primary" type="button" data-act="onb-finish" ${starts ? '' : 'disabled'}>Done</button>
+        <button class="btn-text center" type="button" data-act="onb-finish">I'll add it later</button></div>`;
     }
     return `<div class="onb">${prog}${body}</div>`;
   }
@@ -1715,10 +1699,8 @@
     }),
     // onboarding
     'onb-next': () => { ui.onbStep++; render(); window.scrollTo(0, 0); },
-    'onb-next-skip': () => { ui.onbStep = 2; render(); },
     'onb-skip': () => finishOnboarding(),
     'onb-finish': () => finishOnboarding(),
-    'onb-pin': () => openPinSetup(() => finishOnboarding(), 'set'),
     'onb-month': (el) => { const n = shiftMonth(ui.onbMonth, +el.dataset.d); if (n <= monthOf(today())) { ui.onbMonth = n; render(); } },
     'onb-day': (el) => {
       const iso = el.dataset.date;

@@ -32,6 +32,8 @@
     // Starting guesses are fixed at the standard average; her logs take over from there.
     out.settings.cycleLength = 28;
     out.settings.periodLength = 5;
+    out.pin = null; // My Cycle has no PIN lock (an old one from testing is dropped)
+    out.bio = null;
     out.settings.ttc = out.settings.ttc === true;
     out.settings.pill = out.settings.pill === true;
     out.ack = Array.isArray(d && d.ack) ? d.ack.filter((x) => typeof x === 'string') : [];

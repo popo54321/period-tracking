@@ -17,7 +17,6 @@ It then opens full screen with its own icon.
 
 - Everything is stored only in your phone's browser. No account, no server, no cloud.
 - It keeps its data separately from WATCHOUT!, even on the same phone.
-- Optional 6-digit PIN lock, plus fingerprint or face unlock on phones that support it. It's a privacy curtain, not encryption.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
 
 ## What it does
@@ -50,8 +49,7 @@ index.html            app shell
 css/app.css           styles
 js/engine.js          cycle maths: periods, predictions, phases, pattern learning
 js/content.js         all phase text, hormones, workouts, self-care, moods, symptoms
-js/store.js           localStorage, PIN hash, backup import/export
-js/bio.js             fingerprint/face unlock (WebAuthn passkey, verified on the phone)
+js/store.js           localStorage, backup import/export
 js/app.js             UI
 sw.js                 offline cache (bump VERSION when files change)
 docs/phase-guide.md   phase content with evidence levels
