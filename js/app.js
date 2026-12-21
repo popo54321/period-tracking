@@ -1623,7 +1623,7 @@
       data.cycleNotes[start] = note;
       data.ack = data.ack.filter((x) => x !== `missed:${start}`);
       S.save(data); vib(15); render('keep');
-      toast(note === 'missed' ? 'Got it. That gap stays out of the maths.' : 'Got it. Counted as a real, longer cycle.', { undo: () => {
+      toast(note === 'missed' ? 'Got it. Logging every period keeps your predictions sharp.' : 'Got it. Counted as a real, longer cycle.', { undo: () => {
         if (before) data.cycleNotes[start] = before; else delete data.cycleNotes[start];
         data.ack = ackBefore; S.save(data); render('keep');
       } });
