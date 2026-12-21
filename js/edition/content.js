@@ -1,17 +1,17 @@
 export const phases = {
-  menstrual: { name: 'Menstrual', emoji: '🩸', summary: 'Low battery. Time to rest and be cosy.' },
-  follicular: { name: 'Follicular', emoji: '🌱', summary: 'Your energy and mood are climbing.' },
+  menstrual: { name: 'Menstrual', emoji: '🩸', summary: 'Low battery. Rest and get cosy.' },
+  follicular: { name: 'Follicular', emoji: '🌱', summary: 'Energy and mood on the way up.' },
   ovulation: { name: 'Ovulation', emoji: '✨', summary: 'Your top energy, confidence and desire.' },
-  luteal: { name: 'Luteal', emoji: '🌙', summary: 'Calmer and slowing down. Tiredness may creep in.' },
-  premenstrual: { name: 'PMS', emoji: '🌧️', summary: 'Feelings run closer to the surface. Go gently.' },
+  luteal: { name: 'Luteal', emoji: '🌙', summary: 'Calmer and slowing down. Tiredness creeps in.' },
+  premenstrual: { name: 'PMS', emoji: '🌧️', summary: 'Feelings closer to the surface. Go gently.' },
 };
 
 export const outlook = {
   menstrual: { feeling: 'Tired, tender days.', tip: 'Warm food, a heat pad and rest.' },
-  follicular: { feeling: 'Your good stretch.', tip: 'You may feel upbeat and easygoing. Plan something fun.' },
+  follicular: { feeling: 'Your good stretch.', tip: 'Upbeat and easygoing. Plan something fun.' },
   ovulation: { feeling: 'Top energy and confidence.', tip: 'A great time to go out and see people.' },
-  luteal: { feeling: 'Slowing down.', tip: 'Cosy nights in may suit you more than big plans.' },
-  premenstrual: { feeling: 'Feelings may run high.', tip: 'Go easy on yourself.' },
+  luteal: { feeling: 'Slowing down.', tip: 'A cosy night in might suit you better than big plans.' },
+  premenstrual: { feeling: 'Feelings running high.', tip: 'Go easy on yourself.' },
 };
 
 export const topicGroups = ['YOUR MOOD', 'RELATIONSHIPS', 'DECISIONS & MONEY', 'BODY'];
@@ -23,10 +23,10 @@ export const topics = [
     emoji: '⚡',
     name: 'Energy',
     byPhase: {
-      menstrual: { text: 'You may feel tired and heavy. Cramps and back pain are common.', research: 'well' },
-      follicular: { text: 'Energy rises day by day. You may feel lighter.', research: 'some' },
-      ovulation: { text: 'Highest energy of the cycle for many women.', research: 'some' },
-      luteal: { text: 'Energy dips. Your body runs slightly warmer, so you may feel hot.', research: 'some' },
+      menstrual: { text: 'Tired and heavy, often with cramps or backache.', research: 'well' },
+      follicular: { text: 'Energy builds day by day, and you feel lighter.', research: 'some' },
+      ovulation: { text: 'For lots of us, the most energetic days of the cycle.', research: 'some' },
+      luteal: { text: 'Energy dips. Your body runs a little warmer, so you might feel hot.', research: 'some' },
       premenstrual: { text: 'Bloating, sore breasts, headaches and heavy legs are common.', research: 'well' },
     },
   },
@@ -36,14 +36,14 @@ export const topics = [
     emoji: '🔥',
     name: 'Sex & desire',
     byPhase: {
-      menstrual: { text: 'Often lower, though some women feel more desire during or just after.', research: 'some' },
+      menstrual: { text: 'Often lower, though some of us want it more during or just after.', research: 'some' },
       follicular: { text: 'Desire building.', research: 'some' },
       ovulation: {
-        text: 'Highest desire of the cycle for many women. You may feel flirtier and notice attraction more.',
+        text: 'Peak desire for lots of us. You feel flirtier and notice attraction more.',
         research: 'well',
       },
-      luteal: { text: 'Desire may drop off. Cuddles can appeal more than sex.', research: 'some' },
-      premenstrual: { text: "Often low; bloating and sore breasts don't help. It's fine to say no.", research: 'some' },
+      luteal: { text: 'Desire drops off. Cuddles can win over sex.', research: 'some' },
+      premenstrual: { text: "Often low. Bloating and sore breasts don't help. You don't owe anyone a yes.", research: 'some' },
     },
   },
   {
@@ -52,12 +52,12 @@ export const topics = [
     emoji: '🍫',
     name: 'Appetite',
     byPhase: {
-      menstrual: { text: 'Comfort food, warm meals and chocolate often appeal.', research: 'some' },
+      menstrual: { text: 'Comfort food, warm meals, chocolate.', research: 'some' },
       follicular: { text: 'Appetite normal or lower. Often the easiest time to eat well.', research: 'some' },
-      ovulation: { text: 'Appetite at its lowest for many women.', research: 'some' },
-      luteal: { text: 'You may get hungrier; your body burns a little more energy now.', research: 'some' },
+      ovulation: { text: 'Appetite at its lowest for lots of us.', research: 'some' },
+      luteal: { text: 'You get hungrier. Your body burns a bit more energy now.', research: 'some' },
       premenstrual: {
-        text: 'Strong cravings for sweet, salty and carbs are common. Regular meals and snacks can keep you steady.',
+        text: 'Strong cravings for sweet, salty and carbs. Regular meals and snacks help keep you steady.',
         research: 'well',
       },
     },
@@ -69,14 +69,14 @@ export const topics = [
     name: 'Emotions',
     byPhase: {
       menstrual: {
-        text: 'Relief that the run-up is over, but you may feel tired and low. Mood often lifts after day 2–3.',
+        text: 'Relief that the run-up is over, but you might feel tired and low. It usually lifts after day 2 or 3.',
         research: 'some',
       },
-      follicular: { text: 'Often your most stable, positive mood. Things roll off more easily.', research: 'some' },
-      ovulation: { text: 'Often upbeat and outgoing.', research: 'some' },
-      luteal: { text: 'Calmer and more inward. Small things may start to land harder.', research: 'some' },
+      follicular: { text: 'Often your most stable, positive mood. Things roll off you.', research: 'some' },
+      ovulation: { text: 'Upbeat and outgoing.', research: 'some' },
+      luteal: { text: 'Calmer and more inward. Small things start to land harder.', research: 'some' },
       premenstrual: {
-        text: "Feelings can hit harder now: quicker tears, mood swings. It's real, and it's common.",
+        text: "Feelings hit harder: quicker tears, mood swings. It's real, and you're far from the only one.",
         research: 'well',
       },
     },
@@ -87,12 +87,12 @@ export const topics = [
     emoji: '🧨',
     name: 'Patience',
     byPhase: {
-      menstrual: { text: 'Patience may run low on heavy or painful days.', research: 'some' },
-      follicular: { text: 'Patience high.', research: 'some' },
-      ovulation: { text: 'Patience high.', research: 'some' },
-      luteal: { text: 'Patience may slowly shrink.', research: 'some' },
+      menstrual: { text: 'Runs low on heavy or painful days.', research: 'some' },
+      follicular: { text: 'Plenty of it.', research: 'some' },
+      ovulation: { text: 'Still plenty.', research: 'some' },
+      luteal: { text: 'Slowly shrinking.', research: 'some' },
       premenstrual: {
-        text: 'Shortest fuse. Things you shrug off all month (dishes, loud chewing, lateness) may suddenly get to you.',
+        text: 'Shortest fuse. Things you shrug off all month (dishes, loud chewing, people being late) suddenly get to you.',
         research: 'well',
       },
     },
@@ -103,12 +103,12 @@ export const topics = [
     emoji: '🪞',
     name: 'Self-worth',
     byPhase: {
-      menstrual: { text: 'You may feel puffy or less attractive. It passes.', research: 'some' },
-      follicular: { text: 'Confidence returning.', research: 'some' },
-      ovulation: { text: 'You may feel your most attractive and want to dress up or take photos.', research: 'some' },
+      menstrual: { text: 'You might feel puffy or less attractive. It passes.', research: 'some' },
+      follicular: { text: 'Confidence coming back.', research: 'some' },
+      ovulation: { text: 'Lots of us feel our most attractive now. Dressing up and taking photos feel easy.', research: 'some' },
       luteal: { text: 'Confidence steady, maybe slipping a little.', research: 'little' },
       premenstrual: {
-        text: 'You may be harder on yourself about looks, work or your relationship. Try not to trust that voice too much.',
+        text: "You might be harder on yourself about your looks, work or relationship. Don't believe everything that voice says.",
         research: 'some',
       },
     },
@@ -120,11 +120,11 @@ export const topics = [
     name: 'Impulse: saying yes to things',
     byPhase: {
       menstrual: { text: 'Comfort-driven: treats, takeaway, "I deserve this" buys.', research: 'little' },
-      follicular: { text: 'More up for new things and saying yes to plans, while still thinking it through.', research: 'little' },
-      ovulation: { text: 'You may feel most adventurous, keener on spontaneous plans and bold ideas.', research: 'little' },
-      luteal: { text: 'Back to cautious and routine.', research: 'little' },
+      follicular: { text: 'More up for new things and saying yes to plans, while still thinking them through.', research: 'little' },
+      ovulation: { text: 'Your most adventurous. Spontaneous plans and bold ideas appeal.', research: 'little' },
+      luteal: { text: 'Back to careful and routine.', research: 'little' },
       premenstrual: {
-        text: 'Impulses can be emotional: "treat myself" buys and snap decisions to feel better. Sleep on anything big.',
+        text: 'Impulses get emotional: "treat myself" buys, snap decisions to feel better. Sleep on anything big.',
         research: 'some',
       },
     },
@@ -135,11 +135,11 @@ export const topics = [
     emoji: '🗺️',
     name: 'Openness to plans',
     byPhase: {
-      menstrual: { text: 'You may not feel like plans. Easy, cosy things suit this time.', research: 'some' },
-      follicular: { text: 'A good time to plan trips or try something new. Curiosity tends to rise.', research: 'some' },
-      ovulation: { text: 'Probably up for going out and meeting people. Great for outings and dates.', research: 'some' },
-      luteal: { text: 'You may prefer routine and staying in.', research: 'little' },
-      premenstrual: { text: 'New ideas may feel like pressure. It\'s fine to say "let\'s talk next week".', research: 'some' },
+      menstrual: { text: 'You might not feel like plans. Easy, cosy things suit this week.', research: 'some' },
+      follicular: { text: 'A good time to plan trips or try something new. You feel more curious.', research: 'some' },
+      ovulation: { text: 'Up for going out and meeting people. Great for nights out and dates.', research: 'some' },
+      luteal: { text: 'Routine and staying in feel good.', research: 'little' },
+      premenstrual: { text: 'New ideas can feel like pressure. "Let\'s talk next week" is a fine answer.', research: 'some' },
     },
   },
   {
@@ -149,12 +149,12 @@ export const topics = [
     name: 'Thinking & decisions',
     note: 'Research finds no real change in reasoning, memory or intelligence across the cycle. What changes is mood, and mood colours how things feel.',
     byPhase: {
-      menstrual: { text: 'Your thinking is clear, but tiredness and pain can make focus harder.', research: 'some' },
-      follicular: { text: 'You may feel focused and motivated. A good time to plan and decide.', research: 'little' },
-      ovulation: { text: 'You may feel confident and willing to take a bit more risk.', research: 'little' },
+      menstrual: { text: 'Your thinking is clear, but tiredness and pain can make it harder to focus.', research: 'some' },
+      follicular: { text: 'Focused and motivated. A good time to plan and make decisions.', research: 'little' },
+      ovulation: { text: 'Confident, and up for a bit more risk.', research: 'little' },
       luteal: { text: 'Steady and detail-focused.', research: 'little' },
       premenstrual: {
-        text: 'Your logic is the same, but feelings are louder. Some women notice brain fog. Write things down and revisit them.',
+        text: 'Your logic is the same, your feelings are just louder. Some of us get brain fog. Write things down and come back to them.',
         research: 'some',
       },
     },
@@ -167,10 +167,10 @@ export const topics = [
     byPhase: {
       menstrual: { text: 'Pain can make you quicker to snap.', research: 'some' },
       follicular: { text: 'Reactions feel in proportion.', research: 'some' },
-      ovulation: { text: 'Reactions in proportion, maybe more playful.', research: 'little' },
-      luteal: { text: 'You may start taking things more personally.', research: 'little' },
+      ovulation: { text: 'In proportion, maybe more playful.', research: 'little' },
+      luteal: { text: 'You might start taking things more personally.', research: 'little' },
       premenstrual: {
-        text: 'Strongest reactions. Your feelings are real, even if the trigger seems small. A pause before replying can help.',
+        text: 'Your strongest reactions. Your feelings are real, even if the trigger seems small. Take a breath before you reply.',
         research: 'well',
       },
     },
@@ -181,12 +181,12 @@ export const topics = [
     emoji: '🫂',
     name: 'Closeness',
     byPhase: {
-      menstrual: { text: 'You may want comfort: blankets, a hot water bottle, being looked after.', research: 'some' },
-      follicular: { text: 'You may feel sociable and want to see friends.', research: 'some' },
-      ovulation: { text: 'You may feel most affectionate and enjoy attention.', research: 'some' },
-      luteal: { text: 'Home-body mode. Quiet nights in.', research: 'some' },
+      menstrual: { text: 'You want comfort: blankets, a hot water bottle, being looked after.', research: 'some' },
+      follicular: { text: 'Sociable. You want to see your friends.', research: 'some' },
+      ovulation: { text: 'Your most affectionate. Attention feels nice.', research: 'some' },
+      luteal: { text: 'Homebody mode. Quiet nights in.', research: 'some' },
       premenstrual: {
-        text: 'You may swing between "hold me" and "leave me alone" in the same hour. It\'s fine to say which you need.',
+        text: 'You can swing from "hold me" to "leave me alone" in the same hour. Tell people which one you need.',
         research: 'some',
       },
     },
@@ -199,10 +199,10 @@ export const topics = [
     byPhase: {
       menstrual: { text: 'Heavy talks can wait on painful days.', research: 'some' },
       follicular: { text: 'Often the best time to talk through problems calmly.', research: 'some' },
-      ovulation: { text: 'Good for talking things through; you may feel more forgiving.', research: 'little' },
-      luteal: { text: 'OK for talks, but keep them short.', research: 'little' },
+      ovulation: { text: 'Good for talking things through. You feel more forgiving.', research: 'little' },
+      luteal: { text: 'Fine for talks, but keep them short.', research: 'little' },
       premenstrual: {
-        text: 'Things may feel bigger now. If it can wait, note it down and raise it in a week or two.',
+        text: 'Things feel bigger now. If it can wait, write it down and bring it up in a week or two.',
         research: 'well',
       },
     },
@@ -215,9 +215,9 @@ export const topics = [
     byPhase: {
       menstrual: { text: 'Comfort buys: food, cosy things, treats.', research: 'little' },
       follicular: { text: 'Normal spending.', research: 'little' },
-      ovulation: { text: 'Some studies find more spending on clothes, beauty and looks.', research: 'some' },
+      ovulation: { text: 'Some studies find we spend more on clothes, beauty and looks.', research: 'some' },
       luteal: { text: 'Normal to rising.', research: 'little' },
-      premenstrual: { text: 'More impulse buying. Sales and online baskets can be harder to resist.', research: 'some' },
+      premenstrual: { text: 'More impulse buys. Sales and online baskets are harder to resist.', research: 'some' },
     },
   },
   {
@@ -226,11 +226,11 @@ export const topics = [
     emoji: '🌀',
     name: 'Stress',
     byPhase: {
-      menstrual: { text: 'Moderate; physical discomfort adds to it.', research: 'some' },
-      follicular: { text: 'You may handle stress best now.', research: 'some' },
-      ovulation: { text: 'Stress tends to feel manageable.', research: 'little' },
-      luteal: { text: 'Stress may feel harder to handle.', research: 'little' },
-      premenstrual: { text: 'You may worry more, overthink or feel overwhelmed sooner.', research: 'well' },
+      menstrual: { text: 'Moderate. Feeling rough adds to it.', research: 'some' },
+      follicular: { text: 'You handle stress best now.', research: 'some' },
+      ovulation: { text: 'Stress feels manageable.', research: 'little' },
+      luteal: { text: 'Stress gets harder to shake off.', research: 'little' },
+      premenstrual: { text: 'You worry more, overthink and feel overwhelmed sooner.', research: 'well' },
     },
   },
   {
@@ -239,11 +239,11 @@ export const topics = [
     emoji: '🛌',
     name: 'Sleep',
     byPhase: {
-      menstrual: { text: 'Pain can disturb sleep, and you may need more of it.', research: 'some' },
-      follicular: { text: 'You may sleep well.', research: 'some' },
-      ovulation: { text: 'Sleep tends to be good.', research: 'little' },
-      luteal: { text: 'You may feel warmer at night, and sleep can get lighter.', research: 'some' },
-      premenstrual: { text: 'Worst sleep for many women: restless nights, waking up, tired in the day.', research: 'some' },
+      menstrual: { text: 'Pain can disturb your sleep, and you might need more of it.', research: 'some' },
+      follicular: { text: 'You sleep well.', research: 'some' },
+      ovulation: { text: 'Sleep is usually good.', research: 'little' },
+      luteal: { text: 'You run warmer at night, and sleep can get lighter.', research: 'some' },
+      premenstrual: { text: 'Worst sleep of the month for lots of us: restless nights, waking up, tired in the day.', research: 'some' },
     },
   },
   {
@@ -252,11 +252,11 @@ export const topics = [
     emoji: '🏃',
     name: 'Exercise',
     byPhase: {
-      menstrual: { text: 'Gentle walks and stretching may feel best. No need to push.', research: 'some' },
+      menstrual: { text: 'Gentle walks and stretching often feel best. No need to push.', research: 'some' },
       follicular: { text: 'A great time for hard workouts and trying new sports.', research: 'some' },
-      ovulation: { text: 'You may feel strongest now.', research: 'little' },
-      luteal: { text: 'Moderate exercise suits many women.', research: 'little' },
-      premenstrual: { text: 'Lighter activity. A walk can help your mood, but rest is fine too.', research: 'some' },
+      ovulation: { text: 'You might feel your strongest now.', research: 'little' },
+      luteal: { text: 'Moderate exercise suits lots of us.', research: 'little' },
+      premenstrual: { text: 'Lighter activity. A walk can lift your mood, and rest is fine too.', research: 'some' },
     },
   },
   {
@@ -266,9 +266,9 @@ export const topics = [
     name: 'Skin',
     byPhase: {
       menstrual: { text: 'Skin can be dull or spotty.', research: 'some' },
-      follicular: { text: 'Skin clearing.', research: 'some' },
-      ovulation: { text: '"Glow": skin often at its best.', research: 'some' },
-      luteal: { text: 'Skin may start to get oilier.', research: 'some' },
+      follicular: { text: 'Skin clearing up.', research: 'some' },
+      ovulation: { text: 'The "glow": skin often at its best.', research: 'some' },
+      luteal: { text: 'Skin starts getting oilier.', research: 'some' },
       premenstrual: { text: 'Breakouts are common, especially on the chin and jaw. Be gentle with your skin.', research: 'well' },
     },
   },
@@ -279,11 +279,11 @@ export const topics = [
     name: 'Jealousy',
     byPhase: {
       menstrual: { text: 'Low to moderate.', research: 'little' },
-      follicular: { text: 'You may feel secure.', research: 'little' },
-      ovulation: { text: 'You may notice other people more, and feel a bit more jealous of rivals.', research: 'little' },
-      luteal: { text: 'Secure, or wanting a little more closeness.', research: 'little' },
+      follicular: { text: 'You feel secure.', research: 'little' },
+      ovulation: { text: 'You notice other people more, and might feel more jealous of rivals.', research: 'little' },
+      luteal: { text: 'Secure, or wanting a bit more closeness.', research: 'little' },
       premenstrual: {
-        text: 'You may read more into a late reply or a "like". Check the facts before you act on the feeling.',
+        text: 'Easier to read too much into a late reply or a "like". Check the facts before you act on the feeling.',
         research: 'some',
       },
     },
@@ -294,18 +294,18 @@ export const researchLabels = { well: 'Well researched', some: 'Some research', 
 
 export const advice = {
   menstrual: {
-    do: ['Heat pad and painkillers to hand', 'Your favourite comfort food', 'Leave chores for later'],
+    do: ['Heat pad and painkillers to hand', 'Your favourite comfort food', 'Leave the chores for later'],
     avoid: ['Packing your diary', 'Pushing hard workouts', 'Skipping meals'],
   },
   follicular: {
-    do: ['Plan trips and new things', 'Sort out anything on your mind', 'Try a new class or hobby'],
-    avoid: ['Using all that energy on chores'],
+    do: ['Plan trips and new things', "Sort out whatever's on your mind", 'Try a new class or hobby'],
+    avoid: ['Spending all that energy on chores'],
   },
   ovulation: {
     do: ['A night out or a date', 'Wearing what makes you feel great', 'Seeing friends'],
-    avoid: ['Overcommitting while you feel unstoppable'],
+    avoid: ['Saying yes to everything while you feel unstoppable'],
   },
-  luteal: { do: ['Plan a cosy night in', 'Cook something warm', 'An early night'], avoid: ['Overbooking the calendar'] },
+  luteal: { do: ['A cosy night in', 'Cooking something warm', 'An early night'], avoid: ['Overbooking the calendar'] },
   premenstrual: {
     do: ['Keep snacks handy', 'Sleep on big purchases', 'Tell people close to you what you need', 'A walk or a bath'],
     avoid: [
@@ -361,19 +361,19 @@ export const hormones = {
     {
       id: 'oestrogen',
       name: 'Oestrogen',
-      role: 'Tends to lift your energy, mood and confidence, and builds up the womb lining.',
+      role: 'Tends to lift your energy, mood and confidence. It also builds up the womb lining.',
     },
     {
       id: 'progesterone',
       name: 'Progesterone',
-      role: 'Rises after ovulation; it can make you feel calmer and sleepier, and a bit warmer.',
+      role: 'Rises after ovulation. It can make you calmer, sleepier and a bit warmer.',
     },
-    { id: 'lh', name: 'LH', role: 'The hormone that triggers the release of an egg (ovulation) when it surges.' },
+    { id: 'lh', name: 'LH', role: 'When it surges, it triggers the release of an egg (ovulation).' },
     { id: 'fsh', name: 'FSH', role: 'Helps eggs grow in the ovaries at the start of each cycle.' },
     {
       id: 'testosterone',
       name: 'Testosterone',
-      role: 'Present in small amounts; it plays a part in desire, drive and energy.',
+      role: 'There in small amounts. It plays a part in desire, drive and energy.',
     },
   ],
   byPhase: {
@@ -383,19 +383,19 @@ export const hormones = {
     },
     follicular: {
       levels: { oestrogen: 'rising', progesterone: 'low', lh: 'low', fsh: 'falling', testosterone: 'rising' },
-      summary: 'Oestrogen climbs day by day, and many women feel their energy and mood lift with it.',
+      summary: 'Oestrogen climbs day by day, and lots of us feel our energy and mood lift with it.',
     },
     ovulation: {
       levels: { oestrogen: 'peak', progesterone: 'rising', lh: 'peak', fsh: 'peak', testosterone: 'peak' },
-      summary: 'Oestrogen peaks and an LH surge triggers ovulation. Testosterone also rises a little, so you may feel your most confident and flirty.',
+      summary: 'Oestrogen peaks and an LH surge triggers ovulation. Testosterone rises a little too, so you might feel your most confident and flirty.',
     },
     luteal: {
       levels: { oestrogen: 'rising', progesterone: 'peak', lh: 'low', fsh: 'low', testosterone: 'falling' },
-      summary: 'Progesterone takes over and oestrogen has a second, smaller rise. You may feel calmer, warmer and a bit sleepier.',
+      summary: 'Progesterone takes over and oestrogen has a second, smaller rise. You might feel calmer, warmer and a bit sleepier.',
     },
     premenstrual: {
       levels: { oestrogen: 'falling', progesterone: 'falling', lh: 'low', fsh: 'low', testosterone: 'low' },
-      summary: 'Oestrogen and progesterone both drop before your period. That fall is linked to feeling more sensitive, bloated or tired.',
+      summary: 'Oestrogen and progesterone both drop before your period. That drop is linked to feeling more sensitive, bloated or tired.',
     },
   },
 };
@@ -404,59 +404,59 @@ export const workouts = {
   menstrual: {
     intensity: 'Gentle',
     ideas: ['Walking', 'Yoga', 'Stretching', 'Easy swim'],
-    tip: 'Gentle movement may ease cramps and lift your mood. If you feel good, there is no need to hold back.',
+    tip: 'Gentle movement can ease cramps and lift your mood. If you feel good, go for it.',
     research: 'some',
   },
   follicular: {
-    intensity: 'Strong',
+    intensity: 'Harder',
     ideas: ['Strength training', 'Running', 'HIIT', 'A new class'],
-    tip: 'Many women feel ready to push harder now. A good time to try something new, if your body agrees.',
+    tip: 'Lots of us feel ready to push harder now. A good time to try something new, if your body agrees.',
     research: 'little',
   },
   ovulation: {
-    intensity: 'Peak',
+    intensity: 'Hardest',
     ideas: ['Heavy lifting', 'Sprints', 'Team sports', 'Dance'],
-    tip: 'You may feel strongest now. Warm up well, and go by how your body feels on the day.',
+    tip: 'You might feel your strongest. Warm up well and go by how you feel on the day.',
     research: 'little',
   },
   luteal: {
     intensity: 'Steady',
     ideas: ['Steady cardio', 'Pilates', 'Cycling', 'Moderate weights'],
-    tip: 'You may run warmer and tire sooner, so steady sessions and extra water can help.',
+    tip: 'You run warmer and tire sooner, so steady sessions and extra water help.',
     research: 'little',
   },
   premenstrual: {
     intensity: 'Moderate',
     ideas: ['Brisk walks', 'Yoga', 'Light weights', 'Swimming'],
-    tip: 'Regular exercise may help with PMS symptoms like low mood and bloating. Go lighter if you need to; rest days count too.',
+    tip: 'Regular exercise can help with PMS, like low mood and bloating. Go lighter if you need to. Rest days count too.',
     research: 'some',
   },
 };
 
 export const selfCare = {
   menstrual: {
-    food: 'Iron-rich foods like leafy greens, beans or red meat may help replace what you lose.',
-    sleep: 'You may need more sleep; a heat pad in bed can help with cramps.',
-    mind: 'Lower the bar this week and let rest count as doing something.',
+    food: 'Iron-rich food like leafy greens, beans or red meat helps replace what you lose.',
+    sleep: 'You might need more sleep. A heat pad in bed helps with cramps.',
+    mind: 'Lower the bar this week. Resting counts as doing something.',
   },
   follicular: {
-    food: 'Your appetite is calmer, so it can be an easy time to try fresh, new meals.',
-    sleep: 'You may sleep well now; a steady bedtime helps keep it that way.',
-    mind: "Use the extra energy to plan and start things you're excited about.",
+    food: "Your appetite is calmer, so it's an easy time to try new, fresh meals.",
+    sleep: 'You probably sleep well now. A steady bedtime keeps it that way.',
+    mind: "Use the extra energy to plan and start the things you're excited about.",
   },
   ovulation: {
-    food: 'You may eat less now, but regular meals keep your energy steady.',
-    sleep: 'Busy weeks can eat into sleep, so protect a few early nights.',
+    food: 'You might eat less now, but regular meals keep your energy steady.',
+    sleep: 'Busy weeks eat into sleep, so protect a few early nights.',
     mind: "Enjoy feeling confident, and leave some space so you don't overcommit.",
   },
   luteal: {
-    food: 'You may get hungrier; filling meals with protein and fibre can help.',
-    sleep: 'You may run warmer at night, so a cooler room and lighter bedding can help.',
-    mind: 'Start winding down your plans and make room for quiet time.',
+    food: 'You get hungrier. Filling meals with protein and fibre help.',
+    sleep: 'You run warmer at night, so a cooler room and lighter bedding help.',
+    mind: 'Start winding your plans down and make room for quiet time.',
   },
   premenstrual: {
-    food: 'Regular meals with complex carbs, and magnesium-rich foods like nuts and dark chocolate, may ease cravings and mood dips.',
-    sleep: 'Sleep can get lighter, so cut back on late caffeine and give yourself a calm bedtime.',
-    mind: 'If everything feels bigger, it may just be this phase. Be kind to yourself.',
+    food: 'Regular meals with complex carbs, plus magnesium-rich food like nuts and dark chocolate, may ease cravings and mood dips.',
+    sleep: 'Sleep gets lighter, so cut back on late caffeine and give yourself a calm bedtime.',
+    mind: 'If everything feels bigger, it might just be this phase. Be kind to yourself.',
   },
 };

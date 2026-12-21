@@ -8,7 +8,7 @@ const IDEAS_ON_TODAY = 3;
 function moveToday(phase) {
   const { intensity, ideas } = workouts[phase];
   return html`<button class="card tappable bare" type="button" data-act="open-guide" data-phase="${phase}"><p class="eyebrow">${copy.workouts.today}</p>
-    <p class="m-0"><b>${intensity}</b> · ${ideas.slice(0, IDEAS_ON_TODAY).join(', ')} <span class="chev">›</span></p></button>`;
+    <p class="m-0"><b>${intensity}</b> · ${ideas.slice(0, IDEAS_ON_TODAY).join(', ')}\u00a0<span class="chev">›</span></p></button>`;
 }
 
 function workoutCard(phase) {
