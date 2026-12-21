@@ -1,5 +1,5 @@
 /* My Cycle — offline support. Bump VERSION when files change. */
-const VERSION = 'mycycle-v1';
+const VERSION = 'mycycle-v2';
 const FILES = [
   './',
   './index.html',
