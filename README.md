@@ -39,7 +39,7 @@ It then opens full screen with its own icon.
 - **Hormone chart:** a typical cycle stretched to your cycle length. Real levels vary; only a blood test shows yours.
 - **Pregnancy chance:** based on published data on the chance of conception on each day around ovulation, widened to allow for an uncertain ovulation date.
 
-**Not medical advice. Not contraception.**
+**Not medical advice, not a contraception guide.**
 
 ## For developers
 
