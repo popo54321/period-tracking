@@ -21,7 +21,7 @@ It then opens full screen with its own icon.
 
 ## What it does
 
-- **Today:** a ring showing your cycle day and phase, a mood outlook, what's coming up, how to move today, and your Snack radar.
+- **Today:** a ring showing your cycle day and phase, a mood outlook, what's coming up and how to move today.
 - **Guide:** for each phase: what your hormones are doing (with a chart lined up to your cycle), workout ideas, food, sleep and mind tips, "Be kind to yourself" tips, and 18 categories on how you may feel. Each is labelled with how strong the evidence is.
 - **Daily log:** period (with light/medium/heavy), energy, mood, symptoms, cravings, an optional pill tick and a short private note. Works for any past day.
 - **Calendar:** colour-coded phases, logged and predicted periods, estimated ovulation, pill days.
@@ -42,19 +42,25 @@ It then opens full screen with its own icon.
 
 ## For developers
 
-Plain HTML, CSS and JavaScript. There's no build step and no dependencies. Same code base as WATCHOUT!, with its own wording, colours, icon and storage key (`mycycle.v1`).
+Plain HTML, CSS and JavaScript. There's no build step and no dependencies to install. Same code as WATCHOUT!, with its own wording, colours, icon, features and storage key (`mycycle.v1`).
 
 ```
-index.html            app shell
-css/app.css           styles
-js/engine.js          cycle maths: periods, predictions, phases, pattern learning
-js/content.js         all phase text, hormones, workouts, self-care, moods, symptoms
-js/store.js           localStorage, backup import/export
-js/app.js             UI
-sw.js                 offline cache (bump VERSION when files change)
-docs/phase-guide.md   phase content with evidence levels
-docs/design-spec.md   UX/UI specification (from WATCHOUT!)
-tests/engine.test.js  run with: node tests/engine.test.js
+index.html          page shell
+css/app.css         shared styles
+css/edition.css     My Cycle's colours and the styles for its own features
+js/main.js          starts the app with this edition
+js/core/            cycle maths and storage, with no screen code
+js/ui/              small screen helpers: templates, sheets, dialogs, the ring
+js/app/             screens, the log sheet and the app's actions
+js/edition/         what makes this My Cycle: wording, guide content and features
+sw.js               offline copy (bump VERSION when files change)
+tests/              run with: npm test
+tools/              compare-shared-code.mjs checks the shared files match WATCHOUT!'s
+docs/               phase guide and design spec (from WATCHOUT!)
 ```
 
-To run it locally: `python3 -m http.server`, then open http://localhost:8000.
+`css/app.css`, `js/main.js`, `js/core`, `js/ui`, `js/app`, `tests` and `tools` must stay identical in both repos. Each app differs only in `index.html`, the manifest, `sw.js`, `css/edition.css`, `js/edition`, its icons and its docs. After changing a shared file, copy it to the other repo and run `node tools/compare-shared-code.mjs ../period-tracking-for-gentlemen`.
+
+A feature in `js/edition/features` adds to the screens through named hooks (`todayCards`, `guideAfterAdvice`, `settingsSections` and others). Each part of the log sheet is a section listed in `js/edition/edition.js`.
+
+To run it locally: `python3 -m http.server`, then open http://localhost:8000. The browser test in `tests/app.test.js` needs Playwright and is skipped without it.
