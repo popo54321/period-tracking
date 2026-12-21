@@ -1,4 +1,4 @@
-/* WATCHOUT! — app UI. Vanilla JS, no build step.
+/* My Cycle — app UI. Vanilla JS, no build step.
  * Screens render from state with template strings; clicks are handled by one
  * delegated listener using data-act="…" attributes.
  */
@@ -66,7 +66,7 @@
     finger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7.5 4.6A8 8 0 0 1 20 11v1.5"/><path d="M4.3 8.2A8 8 0 0 0 4 11v2"/><path d="M8 20.5c-.8-1.6-1-3.4-1-5.5v-4a5 5 0 0 1 10 0v2"/><path d="M12 11v4c0 2.6.7 4.6 2 6"/><path d="M17 16.5c0 1.6.3 2.9.9 4"/><path d="M9.7 11a2.3 2.3 0 0 1 4.6 0v4"/></svg>',
     mark: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4a8 8 0 1 1-5.66 2.34"/></svg>',
   };
-  const wordmark = (big) => `<span class="wordmark${big ? ' big' : ''}">WATCHOUT<span class="bang">!</span></span>`;
+  const wordmark = (big) => `<span class="wordmark${big ? ' big' : ''}">MY CYCLE<span class="bang">.</span></span>`;
 
   // ======================================================================
   //  TOAST
@@ -84,7 +84,7 @@
     toastTimer = setTimeout(hideToast, opts.undo ? 4000 : 2500);
   }
   function hideToast() { toastEl.classList.remove('show'); }
-  const SAVED = ['Saved. Noted, gentleman.', 'Logged. Knowledge is power.', 'Saved. Future you says thanks.'];
+  const SAVED = ['Saved. Nice one.', 'Logged. Knowledge is power.', 'Saved. Future you says thanks.'];
 
   // ======================================================================
   //  SHEETS (bottom sheets with drag-to-dismiss and back-button support)
@@ -349,7 +349,7 @@
     const pat = A.pattern.phases[ph];
     if (A.pattern.ready && pat.enough && pat.topMoods.length) {
       const m = moodById(pat.topMoods[0].mood);
-      if (m) return `Usually <span class="emoji">${m.emoji}</span> ${esc(m.label.toLowerCase())} around now (${Math.round(pat.topMoods[0].share * 100)}% of her logs). ${esc(C.OUTLOOK[ph].split('.').slice(1).join('.').trim() || '')}`;
+      if (m) return `Usually <span class="emoji">${m.emoji}</span> ${esc(m.label.toLowerCase())} around now (${Math.round(pat.topMoods[0].share * 100)}% of your logs). ${esc(C.OUTLOOK[ph].split('.').slice(1).join('.').trim() || '')}`;
     }
     return esc(C.OUTLOOK[ph]);
   }
@@ -379,10 +379,10 @@
         <div class="ring-wrap"><div class="ring" style="pointer-events:none">${ringSVG(false)}
           <div class="ring-centre"><span class="cap">Day</span><span class="ring-num">?</span><span class="ring-of">No data yet</span></div></div></div>
         <div class="empty">
-          <h2 class="headline">Tell me when her last period started and I'll do the maths.</h2>
+          <h2 class="headline">Tell me when your last period started and I'll do the maths.</h2>
           <p class="sub">Any old dates help too.</p>
         </div>
-        <div class="today-cta"><button class="btn btn-primary" type="button" data-act="add-first"><span class="emoji">🩸</span> Add her last period</button></div>`;
+        <div class="today-cta"><button class="btn btn-primary" type="button" data-act="add-first"><span class="emoji">🩸</span> Add your last period</button></div>`;
     }
 
     if (A.pregnancy) return head + hint + pregnancyToday();
@@ -405,10 +405,10 @@
     // Coming up
     let coming;
     if (due) {
-      coming = `<div class="due-prompt"><p class="headline"><span class="emoji">🩸</span> ${cur.late > 0 ? `About ${plural(cur.late, 'day')} late. Did it start?` : 'Her period is due. Did it start?'}</p>
+      coming = `<div class="due-prompt"><p class="headline"><span class="emoji">🩸</span> ${cur.late > 0 ? `About ${plural(cur.late, 'day')} late. Has it started?` : 'Your period is due. Has it started?'}</p>
         <div class="btns"><button class="btn btn-period btn-sm" type="button" data-act="due-yes">Yes, today</button><button class="btn btn-secondary btn-sm" type="button" data-act="due-no">Not yet</button>
         ${cur.late > 3 ? '<button class="btn btn-secondary btn-sm" type="button" data-act="add-first" style="flex-basis:100%">It started earlier…</button>' : ''}</div>
-        ${cur.late > 10 ? '<p class="foot">This is later than her usual range. Stress, illness and travel can all delay a period; if it continues, a pregnancy test or a doctor\'s visit may be sensible.</p>'
+        ${cur.late > 10 ? '<p class="foot">This is later than your usual range. Stress, illness and travel can all delay a period; if it continues, a pregnancy test or a doctor\'s visit may be sensible.</p>'
           : cur.late > 3 ? '<p class="foot">Cycles drift: stress, travel and illness all do it.</p>' : ''}</div>`;
     } else {
       const npc = nextPhaseChange();
@@ -431,11 +431,14 @@
           <hr class="hairline">${coming}`;
       }
     }
+    const wk = C.WORKOUT && C.WORKOUT[ph];
+    const moveRow = wk ? `<hr class="hairline"><button class="tappable today-move" type="button" data-act="phase" data-phase="${ph}"><p class="eyebrow">Move today</p>
+      <p style="margin:0"><b>${esc(wk.intensity)}</b> · ${esc(wk.ideas.slice(0, 3).join(', '))} <span class="chev">›</span></p></button>` : '';
     const radar = snackRadar(ph);
     const radarRow = `<hr class="hairline"><p class="eyebrow">Snack radar</p><div class="snacks">${radarList(radar)}</div>
-      <p class="foot" style="margin:6px 0 0">${radar.hers ? 'From her own logs for this phase.' : esc(radar.tip)}</p>`;
+      <p class="foot" style="margin:6px 0 0">${radar.hers ? 'From your own logs for this phase.' : esc(radar.tip)}</p>`;
     const preg = cur.pregnancy;
-    const pregRow = `<hr class="hairline"><div class="preg-row"><span>Pregnancy chance today</span>
+    const pregRow = data.settings.ttc ? '' : `<hr class="hairline"><div class="preg-row"><span>Pregnancy chance today</span>
       <span class="level-badge">${esc(preg.label)}${pctText(preg)}</span></div>
       <p class="foot" style="margin:4px 0 0">${preg.note ? esc(preg.note) + ' ' : ''}Rough estimate. Not contraception.</p>`;
 
@@ -453,6 +456,7 @@
           </div>
         </button>
       </div>
+      ${ttcCard()}
       <div class="card outlook">
         <button class="card tappable" type="button" data-act="phase" data-phase="${ph}" style="box-shadow:none;border:0;padding:0;margin:0;background:none">
           <p class="eyebrow">Mood outlook</p>
@@ -460,10 +464,45 @@
         </button>
         <hr class="hairline">
         ${coming}
+        ${moveRow}
         ${radarRow}
         ${pregRow}
+        ${pillRow()}
       </div>
       <div class="today-cta${due ? ' static' : ''}">${cta}</div>`;
+  }
+
+  function fertileWindow() {
+    const t = today(), cur = A.current, [p1, p2] = A.predictions;
+    if (!cur || !p1) return null;
+    const ov = addDays((p2 || p1).start, -(A.tune.ovBefore || 14));
+    let start = addDays(ov, -5), end = addDays(ov, 1);
+    const thisOv = addDays(cur.start, A.layout.ovulation - 1);
+    if (addDays(thisOv, 1) >= t && !cur.late) { start = addDays(thisOv, -5); end = addDays(thisOv, 1); }
+    return { start, end, now: start <= t && t <= end, inDays: diffDays(start, t) };
+  }
+
+  function pillRow() {
+    if (!data.settings.pill) return '';
+    const l = data.logs[today()];
+    const taken = !!(l && l.pill);
+    return `<hr class="hairline"><div class="preg-row"><span><span class="emoji">💊</span> Pill today</span>
+      <button class="btn ${taken ? 'btn-secondary' : 'btn-primary'} btn-sm" type="button" data-act="pill-today" aria-pressed="${taken}">${taken ? '✓ Taken' : 'Took it'}</button></div>`;
+  }
+
+  function ttcCard() {
+    if (!data.settings.ttc) return '';
+    const fw = fertileWindow();
+    if (!fw) return '';
+    const preg = A.current.pregnancy;
+    const when = fw.now ? `Now, until ${fmtDM(fw.end)}` : `${fmtDM(fw.start)}–${fmtDM(fw.end)} · in ${plural(fw.inDays, 'day')}`;
+    return `<div class="card ttc-card${fw.now ? ' now' : ''}">
+      <p class="eyebrow">👶 Trying for a baby</p>
+      <p class="ttc-when">${fw.now ? 'Best days to try' : 'Next best days'}</p>
+      <p class="sub" style="margin:2px 0 8px">${esc(when)}</p>
+      <div class="preg-row"><span>Chance today</span><span class="level-badge">${esc(preg.label)}${pctText(preg)}</span></div>
+      <p class="foot" style="margin:6px 0 0">Estimated from your cycle. Ovulation tests give a firmer answer.</p>
+    </div>`;
   }
 
   function todayCTA() {
@@ -472,7 +511,7 @@
       const m = log.mood && moodById(log.mood);
       return `<button class="btn btn-secondary" type="button" data-act="log" data-date="${t}">${m ? `<span class="emoji">${m.emoji}</span> ${esc(m.label)} today · Edit` : '✓ Logged today · Edit'}</button>`;
     }
-    return `<button class="btn btn-primary" type="button" data-act="log" data-date="${t}"><span class="emoji">🙂</span> How is she today?</button>`;
+    return `<button class="btn btn-primary" type="button" data-act="log" data-date="${t}"><span class="emoji">🙂</span> How are you today?</button>`;
   }
 
   function pregnancyToday() {
@@ -488,16 +527,16 @@
         <div class="card">
           <p class="eyebrow">Pregnancy mode</p>
           <p style="margin:0">On since ${esc(fmtShort(pg.start))} · ${plural(pg.days, 'day')} so far.</p>
-          ${pg.week != null ? `<p class="foot" style="margin:6px 0 0">About week ${pg.week}, counted from the start of her last period (${esc(fmtDM(pg.lmp))}), the way doctors count. A rough guide only.</p>` : ''}
+          ${pg.week != null ? `<p class="foot" style="margin:6px 0 0">About week ${pg.week}, counted from the start of your last period (${esc(fmtDM(pg.lmp))}), the way doctors count. A rough guide only.</p>` : ''}
           <hr class="hairline">
-          <p class="foot" style="margin:0">Period predictions, late warnings and the pregnancy chance are paused. Her mood logs still work. Turn it off in Settings.</p>
+          <p class="foot" style="margin:0">Period predictions, late warnings and the pregnancy chance are paused. Mood logs still work. Turn it off in Settings.</p>
         </div>
         <div class="today-cta">${todayCTA()}</div>`;
     }
-    return `<div class="ring-wrap"><div class="ring" role="img" aria-label="Waiting for her first period after pregnancy mode">${ring}
-        <div class="ring-centre"><span class="cap">Day</span><span class="ring-num">?</span><span class="ring-of">Waiting for her period</span></div></div></div>
-      <div class="due-prompt"><p class="headline"><span class="emoji">🩸</span> Has her period come back?</p>
-        <p class="foot" style="margin:0 0 10px">Pregnancy mode ended on ${esc(fmtDM(pg.end))} after ${plural(pg.days, 'day')}. Predictions restart from her first period after that.</p>
+    return `<div class="ring-wrap"><div class="ring" role="img" aria-label="Waiting for your first period after pregnancy mode">${ring}
+        <div class="ring-centre"><span class="cap">Day</span><span class="ring-num">?</span><span class="ring-of">Waiting for your period</span></div></div></div>
+      <div class="due-prompt"><p class="headline"><span class="emoji">🩸</span> Has your period come back?</p>
+        <p class="foot" style="margin:0 0 10px">Pregnancy mode ended on ${esc(fmtDM(pg.end))} after ${plural(pg.days, 'day')}. Predictions restart from your first period after that.</p>
         <div class="btns"><button class="btn btn-period btn-sm" type="button" data-act="due-yes">Yes, today</button><button class="btn btn-secondary btn-sm" type="button" data-act="add-first">Started earlier</button></div></div>
       <div class="today-cta">${todayCTA()}</div>`;
   }
@@ -507,7 +546,7 @@
     const count = +(localStorage.getItem(LS.hint) || 0);
     if (standalone || count >= 3 || ui.hintShown === 'dismissed') return '';
     if (!ui.hintShown) { ui.hintShown = true; localStorage.setItem(LS.hint, count + 1); }
-    return `<div class="card install-hint"><span class="emoji" aria-hidden="true">📲</span><span class="txt">Add WATCHOUT! to your Home Screen for the full app feel.</span>
+    return `<div class="card install-hint"><span class="emoji" aria-hidden="true">📲</span><span class="txt">Add My Cycle to your Home Screen for the full app feel.</span>
       <button class="btn-text" type="button" data-act="install-how">How?</button>
       <button class="icon-btn" type="button" data-act="install-dismiss" aria-label="Dismiss">${IC.close}</button></div>`;
   }
@@ -534,6 +573,82 @@
     return `${range} · ${inDays === 1 ? 'starts tomorrow' : `starts in ${inDays} days`}`;
   }
 
+  // ---------- hormones ----------
+  // Typical relative levels (0–1) on a 28-day cycle with ovulation on day 14. Key points, linearly joined.
+  const HORMONE_CURVES = {
+    oestrogen:    [[1, .15], [5, .18], [9, .38], [12, .75], [13, 1], [15, .45], [17, .4], [21, .62], [25, .4], [28, .18]],
+    progesterone: [[1, .06], [13, .06], [15, .15], [18, .55], [21, .92], [23, .85], [26, .35], [28, .08]],
+    lh:           [[1, .12], [11, .14], [12.5, .3], [14, 1], [15.5, .25], [17, .12], [28, .1]],
+    fsh:          [[1, .38], [3, .46], [7, .32], [11, .26], [14, .62], [15.5, .24], [24, .16], [28, .32]],
+  };
+  const HORMONE_COLOURS = { oestrogen: 'var(--ph-period)', progesterone: 'var(--ph-settling)', lh: 'var(--ph-peak)', fsh: 'var(--ph-fresh)' };
+  function curveAt(pts, x) {
+    for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+    return pts[pts.length - 1][1];
+  }
+  function hormoneChart(sel) {
+    const L = A.current ? A.current.length : 28;
+    const ov = A.layout ? A.layout.ovulation : L - 14;
+    // map her day → standard day, lining up ovulation
+    const toStd = (d) => d <= ov ? 1 + (d - 1) * 13 / Math.max(1, ov - 1) : 14 + (d - ov) * 14 / Math.max(1, L - ov);
+    const W = 320, H = 120, padB = 14;
+    const X = (d) => (d - 1) / (L - 1) * W;
+    let out = '';
+    const lay = A.layout || E.phaseLayout(28, 5);
+    for (const ph of E.PHASES) {
+      const [a, b] = lay[ph];
+      if (b < a) continue;
+      out += `<rect x="${X(a - .5).toFixed(1)}" y="0" width="${(X(b + .5) - X(a - .5)).toFixed(1)}" height="${H - padB}" fill="var(--ph-${ph}-tint)" opacity="${ph === sel ? 1 : .35}"/>`;
+      out += `<rect x="${X(a - .5).toFixed(1)}" y="${H - padB + 4}" width="${(X(b + .5) - X(a - .5) - 2).toFixed(1)}" height="6" rx="3" fill="var(--ph-${ph})" opacity="${ph === sel ? 1 : .45}"/>`;
+    }
+    for (const id of Object.keys(HORMONE_CURVES)) {
+      let d = '';
+      for (let i = 0; i <= 80; i++) {
+        const day = 1 + (L - 1) * i / 80;
+        const y = (H - padB - 6) - curveAt(HORMONE_CURVES[id], toStd(day)) * (H - padB - 14);
+        d += `${i ? 'L' : 'M'}${X(day).toFixed(1)},${y.toFixed(1)}`;
+      }
+      out += `<path d="${d}" fill="none" stroke="${HORMONE_COLOURS[id]}" stroke-width="${id === 'oestrogen' || id === 'progesterone' ? 2.6 : 1.8}" stroke-linejoin="round" ${id === 'fsh' ? 'stroke-dasharray="4 3"' : ''}/>`;
+    }
+    if (A.current && !A.current.late) {
+      const x = X(Math.min(L, A.current.day));
+      out += `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="${x.toFixed(1)}" cy="3" r="3" fill="var(--ink)"/>`;
+    }
+    return `<svg class="horm-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+  }
+  const LEVEL_TXT = { low: ['▽', 'Low'], rising: ['↗', 'Rising'], high: ['●', 'High'], peak: ['▲', 'Peak'], falling: ['↘', 'Falling'] };
+  function hormoneCard(p) {
+    if (!C.HORMONES) return '';
+    const hp = C.HORMONES.phases[p];
+    const rows = C.HORMONES.list.map((h) => {
+      const lv = LEVEL_TXT[hp.levels[h.id]] || ['', hp.levels[h.id] || ''];
+      const col = HORMONE_COLOURS[h.id];
+      return `<div class="horm-row"><span class="horm-name">${col ? `<i class="horm-dot${h.id === 'fsh' ? ' dash' : ''}" style="--c:${col}"></i>` : '<i class="horm-dot none"></i>'}${esc(h.name)}</span><span class="horm-lv lv-${esc(hp.levels[h.id] || '')}">${lv[0]} ${esc(lv[1])}</span></div>`;
+    }).join('');
+    return `<div class="card horm-card"><p class="eyebrow">Your hormones</p>
+      ${hormoneChart(p)}
+      <p class="foot" style="margin:2px 0 10px">A typical cycle, lined up with yours.${A.current && !A.current.late ? ' The dotted line is today.' : ''} Everyone's levels differ.</p>
+      <p style="margin:0 0 8px">${esc(hp.summary)}</p>
+      ${rows}
+      <button class="btn-text" type="button" data-act="horm-help" style="margin:4px -12px -8px">What does each one do? ›</button></div>`;
+  }
+  function workoutCard(p) {
+    if (!C.WORKOUT) return '';
+    const w = C.WORKOUT[p];
+    return `<div class="card" style="background:var(--surface-2);box-shadow:none;border:0">
+      <div class="cat-top" style="margin-bottom:6px"><span class="eyebrow" style="margin:0">Move</span><span class="level-badge" style="margin-left:8px">${esc(w.intensity)}</span>${w.evidence ? evChip(w.evidence) : ''}</div>
+      <div class="snacks">${w.ideas.map((x) => `<span class="snack">${esc(x)}</span>`).join('')}</div>
+      <p class="foot" style="margin:8px 0 0">${esc(w.tip)}</p></div>`;
+  }
+  function selfcareCard(p) {
+    if (!C.SELFCARE) return '';
+    const sc = C.SELFCARE[p];
+    return `<div class="card" style="background:var(--surface-2);box-shadow:none;border:0"><p class="eyebrow">Look after yourself</p>
+      <div class="sc-row"><span class="emoji">🥗</span><p>${esc(sc.food)}</p></div>
+      <div class="sc-row"><span class="emoji">😴</span><p>${esc(sc.sleep)}</p></div>
+      <div class="sc-row"><span class="emoji">🧘</span><p>${esc(sc.mind)}</p></div></div>`;
+  }
+
   function phaseSheetBody(p) {
     const idx = E.PHASES.indexOf(p);
     const info = C.PHASE_INFO[p];
@@ -542,7 +657,7 @@
     if (A.pattern.ready && pat && pat.enough && pat.topMoods.length) {
       const m = pat.topMoods.map((x) => { const mm = moodById(x.mood); return mm ? `<span class="emoji">${mm.emoji}</span> ${esc(mm.label)} ${Math.round(x.share * 100)}%` : ''; }).join(' · ');
       const sy = pat.topSymptoms.map((s) => (C.SYMPTOMS.find((x) => x.id === s) || {}).label).filter(Boolean);
-      patternHTML = `<div class="pattern-card" style="background:var(--ph-${p}-tint)"><p class="eyebrow" style="color:var(--text-2)">Her pattern</p>${m}${sy.length ? `<div class="foot" style="margin-top:4px;color:var(--text-2)">Common: ${esc(sy.join(', '))}</div>` : ''}</div>`;
+      patternHTML = `<div class="pattern-card" style="background:var(--ph-${p}-tint)"><p class="eyebrow" style="color:var(--text-2)">Your pattern</p>${m}${sy.length ? `<div class="foot" style="margin-top:4px;color:var(--text-2)">Common: ${esc(sy.join(', '))}</div>` : ''}</div>`;
     }
     const pb = C.PLAYBOOK[p];
     const groups = C.GROUPS.map((g) => {
@@ -559,12 +674,15 @@
         <p class="phase-summary">${esc(info.short)}</p>
       </div>
       ${patternHTML}
+      ${hormoneCard(p)}
       <div class="card playbook" style="background:var(--surface-2);box-shadow:none;border:0">
-        <p class="eyebrow">Gentleman's playbook</p>
-        <h4>✅ DO</h4><p>${pb.do.map(esc).join(' · ')}</p>
-        <h4>🚫 DON'T</h4><p>${pb.dont.map(esc).join(' · ')}</p>
+        <p class="eyebrow">Be kind to yourself</p>
+        <h4>💗 TRY</h4><p>${pb.do.map(esc).join(' · ')}</p>
+        <h4>🫶 GO EASY ON</h4><p>${pb.dont.map(esc).join(' · ')}</p>
       </div>
-      ${(() => { const r = snackRadar(p); return `<div class="card" style="background:var(--surface-2);box-shadow:none;border:0"><p class="eyebrow">Snack radar</p><div class="snacks">${radarList(r)}</div><p class="foot" style="margin:6px 0 0">${r.hers ? 'From her own logs for this phase.' : esc(r.tip)}</p></div>`; })()}
+      ${workoutCard(p)}
+      ${selfcareCard(p)}
+      ${(() => { const r = snackRadar(p); return `<div class="card" style="background:var(--surface-2);box-shadow:none;border:0"><p class="eyebrow">Snack radar</p><div class="snacks">${radarList(r)}</div><p class="foot" style="margin:6px 0 0">${r.hers ? 'From your own logs for this phase.' : esc(r.tip)}</p></div>`; })()}
       ${groups}
       <button class="btn-text center" type="button" data-act="dots-help">What do the dots mean?</button>
       <p class="disclaimer">Not medical advice. Not contraception.</p>`;
@@ -576,7 +694,7 @@
     const p = ui.guidePhase || here || 'period';
     ui.guidePhase = p;
     const tabs = `<div class="phase-tabs guide-tabs" role="tablist" aria-label="Phases">${E.PHASES.map((x) => `<button type="button" role="tab" class="ptab${x === here ? ' here' : ''}" aria-selected="${x === p}" data-ptab="${x}" aria-label="${esc(phaseName(x))}${x === here ? ' (now)' : ''}" style="${x === p ? `background:var(--ph-${x}-tint);box-shadow:inset 0 -2px 0 var(--ph-${x})` : ''}"><span class="emoji" aria-hidden="true">${phaseEmoji(x)}</span><span class="name">${esc(phaseName(x))}</span></button>`).join('')}</div>`;
-    const note = A.pregnancy ? `<div class="banner">🤰 ${A.pregnancy.active ? 'Pregnancy mode is on, so her cycle phases are paused. This guide is for when they return.' : 'Phases come back once you log her first period after the pregnancy.'}</div>` : '';
+    const note = A.pregnancy ? `<div class="banner">🤰 ${A.pregnancy.active ? 'Pregnancy mode is on, so your cycle phases are paused. This guide is for when they return.' : 'Phases come back once you log your first period after the pregnancy.'}</div>` : '';
     return `<header class="screen-head"><h1 class="title1">Phase guide</h1></header>
       <div class="guide-bar">${tabs}</div>${note}
       <div class="guide-body" id="guide-body">${phaseSheetBody(p)}</div>`;
@@ -619,12 +737,12 @@
   function periodHelper(date, flow, isStart) {
     if (!isBleed(flow)) return '';
     const P = A.stats.periodLength;
-    // Did she already have a period that was marked as ended a few days ago?
+    // Was there already a period that was marked as ended a few days ago?
     const prior = A.periods.filter((p) => p.start < date && E.toDay(date) - p.startN < 10).pop();
     if (prior && prior.ended && prior.end < date && flow !== 'end') return '<p class="helper">↳ Came back after it "ended"? No problem: I\'ll count it as the same period.</p>';
     if (flow === 'end') return isStart && !prior
-      ? '<p class="helper">↳ Last day marked. Log the first day too if you know it, so I learn how long her periods last.</p>'
-      : '<p class="helper">↳ Marked as her last period day. If it comes back in the next few days, just log it: I\'ll treat it as a false alarm, same period.</p>';
+      ? '<p class="helper">↳ Last day marked. Log the first day too if you know it, so I learn how long your periods last.</p>'
+      : '<p class="helper">↳ Marked as your last period day. If it comes back in the next few days, just log it: I\'ll treat it as a false alarm, same period.</p>';
     if (isStart) return `<p class="helper">↳ Marked as a period start. I'll assume ~${P} days unless you mark the last day.</p>`;
     return '';
   }
@@ -635,21 +753,17 @@
     const load = () => {
       const e = data.logs[date];
       original = e ? JSON.stringify(e) : null;
-      draft = e ? JSON.parse(JSON.stringify(e)) : { flow: null, mood: null, symptoms: [], cravings: [], source: localStorage.getItem(LS.source) || 'guess' };
+      draft = e ? JSON.parse(JSON.stringify(e)) : { flow: null, mood: null, symptoms: [], cravings: [], source: 'her' };
       if (!draft.cravings) draft.cravings = [];
+      if (!draft.note) draft.note = '';
       if (preset && preset.flow && !draft.flow) draft.flow = preset.flow;
       preset = null;
     };
     load();
-    const isEmpty = (d) => !d.flow && !d.mood && !d.symptoms.length && !d.cravings.length;
-    const dirty = () => {
-      const cur = isEmpty(draft) ? null : JSON.stringify(draft);
-      if (!original) return !!cur;
-      return cur !== JSON.stringify(JSON.parse(original)) && !(cur && original === cur);
-    };
+    const canon = (d) => { const c = S.normalise({ logs: { [date]: d } }).logs[date]; return c ? JSON.stringify(c) : null; };
+    const dirty = () => canon(draft) !== original;
     const saveDraft = () => {
       S.setLog(data, date, draft);
-      localStorage.setItem(LS.source, draft.source);
       recompute();
       original = data.logs[date] ? JSON.stringify(data.logs[date]) : null;
     };
@@ -675,36 +789,43 @@
               }).join('')}
             </div>
             ${periodHelper(date, draft.flow, isStart) || `<p class="helper">${{
-              '': 'Not on her period today.',
-              unknown: 'She\'s on her period today. No need to know how heavy.',
-              end: 'Her period finished today.',
+              '': 'Not on your period today.',
+              unknown: 'You\'re on your period today.',
+              end: 'Your period finished today.',
               spotting: 'Just a few drops of blood, not a real period (common around ovulation or just before a period). It doesn\'t count as a period start.',
             }[draft.flow && isPeriodDay(draft.flow) ? 'unknown' : (draft.flow || '')]}</p>`}
+            ${isPeriodDay(draft.flow) ? `<p class="eyebrow" style="margin-top:12px">How heavy?</p>
+              <div class="seg small" role="radiogroup" aria-label="How heavy">
+                ${[['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy']].map(([id, label]) => `<button type="button" role="radio" aria-checked="${draft.flow === id}" data-heavy="${id}">${label}</button>`).join('')}
+              </div>` : ''}
           </div>
-          <div class="section"><p class="eyebrow">Her mood</p>
-            <div class="moods ${draft.mood ? 'has-sel' : ''}" role="radiogroup" aria-label="Her mood">
+          <div class="section"><p class="eyebrow">Energy</p>
+            <div class="seg small" role="radiogroup" aria-label="Energy">
+              ${[['low', '🪫 Low'], ['ok', '🙂 OK'], ['high', '⚡ High']].map(([id, label]) => `<button type="button" role="radio" aria-checked="${draft.energy === id}" data-energy="${id}">${label}</button>`).join('')}
+            </div>
+          </div>
+          ${data.settings.pill ? `<div class="section"><button type="button" class="row pill-row" role="switch" aria-checked="${!!draft.pill}" data-pill><span class="emoji" aria-hidden="true">💊</span><span class="lbl">Took my pill</span><span class="switch" aria-checked="${!!draft.pill}"></span></button></div>` : ''}
+          <div class="section"><p class="eyebrow">Your mood</p>
+            <div class="moods ${draft.mood ? 'has-sel' : ''}" role="radiogroup" aria-label="Your mood">
               ${C.MOODS.map((m) => `<button type="button" class="mood" role="radio" aria-checked="${draft.mood === m.id}" data-mood="${m.id}" aria-label="${m.label}"><span class="emoji" aria-hidden="true">${m.emoji}</span><span class="lbl">${m.label}</span></button>`).join('')}
             </div>
           </div>
           <div class="section"><p class="eyebrow">Symptoms</p>
             <div class="chips">${C.SYMPTOMS.map((s) => `<button type="button" class="chip" aria-pressed="${draft.symptoms.includes(s.id)}" data-sym="${s.id}"><span class="emoji" aria-hidden="true">${s.emoji}</span>${s.label}</button>`).join('')}</div>
           </div>
-          ${draft.symptoms.includes('cravings') ? `<div class="section craving-box"><p class="eyebrow">What's she craving?</p>
+          ${draft.symptoms.includes('cravings') ? `<div class="section craving-box"><p class="eyebrow">What are you craving?</p>
             <div class="chips">${C.CRAVINGS.map((c) => `<button type="button" class="chip" aria-pressed="${draft.cravings.includes(c.id)}" data-crave="${c.id}"><span class="emoji" aria-hidden="true">${c.emoji}</span>${c.label}</button>`).join('')}</div>
-            <p class="helper">Pick any. This feeds her Snack radar.</p></div>` : ''}
-          <div class="section"><p class="eyebrow">How do you know?</p>
-            <div class="seg" role="radiogroup" aria-label="Source">
-              <button type="button" role="radio" aria-checked="${draft.source !== 'her'}" data-src="guess"><span class="emoji" aria-hidden="true">🤔</span> My guess</button>
-              <button type="button" role="radio" aria-checked="${draft.source === 'her'}" data-src="her"><span class="emoji" aria-hidden="true">💬</span> She told me</button>
-            </div>
-            <p class="helper">Her own answers count double when I learn her pattern.</p>
+            <p class="helper">Pick any. This feeds your Snack radar.</p></div>` : ''}
+          <div class="section"><p class="eyebrow">Private note</p>
+            <textarea class="note-box" data-note maxlength="280" rows="2" placeholder="Anything to remember about today?">${esc(draft.note || '')}</textarea>
+            <p class="helper">Only on this phone. Up to 280 characters.</p>
           </div>`;
       },
       foot: () => `${original ? '<button class="btn-text danger" type="button" data-clear>Clear day</button>' : ''}
         <button class="btn btn-primary" type="button" data-save ${dirty() ? '' : 'disabled'}>Save</button>`,
       mount: (sheet) => {
         const re = () => {
-          const k = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-flow],[data-heavy],[data-mood],[data-sym],[data-src],[data-crave]');
+          const k = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-flow],[data-heavy],[data-energy],[data-pill],[data-mood],[data-sym],[data-crave]');
           const sel = k && [...k.attributes].find((a) => a.name.startsWith('data-'));
           const st = sheet.querySelector('.sheet-body').scrollTop;
           entry.render();
@@ -728,7 +849,16 @@
           draft.cravings = draft.cravings.includes(c) ? draft.cravings.filter((x) => x !== c) : [...draft.cravings, c];
           vib(8); re();
         });
-        sheet.querySelectorAll('[data-src]').forEach((b) => b.onclick = () => { draft.source = b.dataset.src; vib(8); re(); });
+        sheet.querySelectorAll('[data-heavy]').forEach((b) => b.onclick = () => { draft.flow = draft.flow === b.dataset.heavy ? 'unknown' : b.dataset.heavy; vib(8); re(); });
+        sheet.querySelectorAll('[data-energy]').forEach((b) => b.onclick = () => { draft.energy = draft.energy === b.dataset.energy ? null : b.dataset.energy; vib(8); re(); });
+        const pillBtn = sheet.querySelector('[data-pill]');
+        if (pillBtn) pillBtn.onclick = () => { draft.pill = !draft.pill; vib(8); re(); };
+        const noteEl = sheet.querySelector('[data-note]');
+        if (noteEl) noteEl.oninput = () => {
+          draft.note = noteEl.value;
+          const sv = sheet.querySelector('[data-save]');
+          if (sv) sv.disabled = !dirty();
+        };
         sheet.querySelectorAll('[data-step]').forEach((b) => b.onclick = () => {
           const next = addDays(date, +b.dataset.step);
           if (next > today()) return;
@@ -778,7 +908,7 @@
     const set = new Set();
     const P = A.stats.periodLength;
     for (const p of A.periods) {
-      // Ended periods: every day from start to the last day. Otherwise assume her usual length.
+      // Ended periods: every day from start to the last day. Otherwise assume the usual length.
       const until = p.ended ? p.days : Math.max(P, p.days);
       for (let i = 0; i < until; i++) {
         const iso = addDays(p.start, i);
@@ -845,14 +975,15 @@
         if (future || info.predicted) bc.push('pred');
         bar = `<span class="${bc.join(' ')}" style="background:var(--ph-${info.phase})"></span>`;
       }
-      const aria = [fmtLong(iso), state, mood ? `Mood: ${mood.label}` : '', info.phase ? `Phase: ${phaseName(info.phase)}${future ? ' (predicted)' : ''}` : '', info.ovulation ? 'Estimated ovulation' : ''].filter(Boolean).join('. ');
+      const aria = [fmtLong(iso), state, log && log.pill ? 'Pill taken' : '', log && log.note ? 'Has a note' : '', mood ? `Mood: ${mood.label}` : '', info.phase ? `Phase: ${phaseName(info.phase)}${future ? ' (predicted)' : ''}` : '', info.ovulation ? 'Estimated ovulation' : ''].filter(Boolean).join('. ');
       cells.push(`<button type="button" class="${cls.join(' ')}" data-day="${iso}" aria-label="${esc(aria)}">
         <span class="disc">${d}${info.ovulation ? '<span class="ov-mark" aria-hidden="true"></span>' : ''}</span>
-        ${mood ? `<span class="cal-mood emoji" aria-hidden="true">${mood.emoji}</span>` : (log && log.symptoms.length ? '<span class="sym-dot" aria-hidden="true"></span>' : '')}
+        ${mood ? `<span class="cal-mood emoji" aria-hidden="true">${mood.emoji}</span>` : (log && (log.symptoms.length || log.note || log.energy) ? '<span class="sym-dot" aria-hidden="true"></span>' : '')}
+        ${data.settings.pill && log && log.pill ? '<span class="pill-mark" aria-hidden="true"></span>' : ''}
         ${bar}</button>`);
     }
 
-    const sub = A.pregnancy ? (A.pregnancy.active ? `🤰 Pregnancy mode · day ${A.pregnancy.days}` : 'Waiting for her first period after pregnancy mode') : A.current ? `Day ${A.current.day} today${A.predictions[0] ? ` · period ~${fmtDM(A.predictions[0].start)}` : ''}` : 'No periods logged yet';
+    const sub = A.pregnancy ? (A.pregnancy.active ? `🤰 Pregnancy mode · day ${A.pregnancy.days}` : 'Waiting for your first period after pregnancy mode') : A.current ? `Day ${A.current.day} today${A.predictions[0] ? ` · period ~${fmtDM(A.predictions[0].start)}` : ''}` : 'No periods logged yet';
     const banner = ui.calBanner || !A.hasData
       ? `<div class="banner">Tap the first day of any past period. <b>Long-press</b> to add starts fast.</div>` : '';
     return `<header class="screen-head"><h1 class="title1">${esc(fmtMonth(ym))}</h1></header>
@@ -860,8 +991,8 @@
       ${banner}
       <div class="cal-grid ${dir ? (dir > 0 ? 'slide-l' : 'slide-r') : ''}" id="cal-grid">${cells.join('')}</div>
       <div class="legend" aria-label="Legend">
-        ${E.PHASES.map((p) => `<span><i class="lg-dot" style="background:var(--ph-${p})"></i>${p === 'watchout' ? '⚠️ ' : ''}${esc(phaseName(p))}</span>`).join('')}
-        <span><i class="lg-solid"></i>logged</span><span><i class="lg-dash"></i>predicted</span><span><i class="lg-ov"></i>ovulation</span>${A.pregnancies.length ? '<span><i class="lg-preg"></i>pregnancy</span>' : ''}
+        ${E.PHASES.map((p) => `<span><i class="lg-dot" style="background:var(--ph-${p})"></i>${esc(phaseName(p))}</span>`).join('')}
+        <span><i class="lg-solid"></i>logged</span><span><i class="lg-dash"></i>predicted</span><span><i class="lg-ov"></i>ovulation</span>${A.pregnancies.length ? '<span><i class="lg-preg"></i>pregnancy</span>' : ''}${data.settings.pill ? '<span><i class="lg-pill"></i>pill</span>' : ''}
       </div>
       <div class="cal-nav">
         <button class="icon-btn" type="button" data-act="cal-prev" aria-label="Previous month" ${ym <= b.min ? 'disabled' : ''}>${IC.left}</button>
@@ -945,22 +1076,35 @@
 
     // fertility
     const cur = A.current;
-    const ov = addDays((rest[0] || p1).start, -(A.tune.ovBefore || 14));
-    let fertileStart = addDays(ov, -5), fertileEnd = addDays(ov, 1);
-    // if this cycle's window hasn't passed, show it
-    const thisOv = addDays(cur.start, A.layout.ovulation - 1);
-    if (addDays(thisOv, 1) >= t && !cur.late) { fertileStart = addDays(thisOv, -5); fertileEnd = addDays(thisOv, 1); }
+    const fw = fertileWindow();
+    const fertileStart = fw.start, fertileEnd = fw.end;
     const fert = `<div class="card">
       <p class="eyebrow">Pregnancy chance (rough)</p>
       <div class="list-row"><span>Today</span><span class="level-badge">${esc(cur.pregnancy.label)}${pctText(cur.pregnancy)}</span></div>
       <div class="list-row"><span>${fertileStart <= t ? 'Fertile window now (est.)' : 'Next fertile window (est.)'}</span><span class="r">${esc(fmtDM(fertileStart))}–${esc(fmtDM(fertileEnd))}</span></div>
-      <p class="foot" style="margin:8px 0 0">Based on research into the chance of pregnancy from unprotected sex on each day around ovulation, widened because her ovulation date is only estimated. A rough estimate. Never use it as contraception.</p>
-    </div>`;
+      <p class="foot" style="margin:8px 0 0">Based on research into the chance of pregnancy from unprotected sex on each day around ovulation, widened because your ovulation date is only estimated. A rough estimate. Never use it as contraception.</p>
+    </div>${pillCard()}`;
 
     const { stats, pattern, tune, hist } = insightsTail();
     return `${head}${hero}${rest.length ? `<p class="eyebrow section-title" style="margin-top:16px">Then</p>${then}` : ''}${warnHTML}${fert}${stats}
-      <p class="eyebrow section-title">Her pattern</p>${pattern}${tune}${hist}
+      <p class="eyebrow section-title">Your pattern</p>${pattern}${tune}${hist}
       <p class="disclaimer">Not medical advice. Not contraception.</p>`;
+  }
+
+  function pillCard() {
+    if (!data.settings.pill) return '';
+    const t = today();
+    const days = [];
+    for (let i = 27; i >= 0; i--) days.push(addDays(t, -i));
+    const first = days.findIndex((d) => data.logs[d] && data.logs[d].pill);
+    if (first < 0) return `<div class="card"><p class="eyebrow">💊 Pill</p><p style="margin:0">Tick "Took it" on Today and your pill days show up here.</p></div>`;
+    const span = days.slice(first);
+    const taken = span.filter((d) => data.logs[d] && data.logs[d].pill).length;
+    const missed = span.filter((d) => d < t && !(data.logs[d] && data.logs[d].pill));
+    return `<div class="card"><p class="eyebrow">💊 Pill, last 4 weeks</p>
+      <div class="list-row"><span>Taken</span><span class="r">${taken} of ${span.length} days</span></div>
+      <div class="list-row"><span>Missed</span><span class="r">${missed.length ? esc(missed.slice(-3).map(fmtDM).join(', ')) + (missed.length > 3 ? ` +${missed.length - 3}` : '') : 'None 🎉'}</span></div>
+      <p class="foot" style="margin:8px 0 0">Pill-free break weeks count as "missed" here. Check your pill's leaflet for what to do after a missed pill.</p></div>`;
   }
 
   function warningsHTML() {
@@ -972,7 +1116,7 @@
         <h3><span class="emoji" aria-hidden="true">${w.level === 'warn' ? '⚠️' : 'ℹ️'}</span>${esc(w.title)}</h3><p>${esc(friendlyDates(w.text))}</p>
         ${gap ? `<p class="choice-q">What happened?</p><div class="warn-choices">
           <button class="btn btn-secondary btn-sm" type="button" data-act="cycle-note" data-start="${gap}" data-note="missed">📝 I forgot to log a period</button>
-          <button class="btn btn-secondary btn-sm" type="button" data-act="cycle-note" data-start="${gap}" data-note="real">🌀 Her cycle really was that long</button></div>` : ''}
+          <button class="btn btn-secondary btn-sm" type="button" data-act="cycle-note" data-start="${gap}" data-note="real">🌀 My cycle really was that long</button></div>` : ''}
         ${w.date ? `<button class="btn-text" type="button" data-act="goto-month" data-date="${w.date}" style="margin-top:4px">Check calendar ›</button>` : ''}
       </div>`;
     }).join('') + (!showAll && ws.length > 2 ? `<button class="btn-text center" type="button" data-act="more-warnings">+${ws.length - 2} more</button>` : '');
@@ -984,17 +1128,17 @@
       <p class="eyebrow">🤰 Pregnancy mode</p>
       ${pg.active
         ? `<p class="hero-date">${plural(pg.days, 'day')}</p><p class="sub" style="margin:4px 0 0">On since ${esc(fmtShort(pg.start))}${pg.week != null ? ` · about week ${pg.week}` : ''}</p>`
-        : `<p class="hero-date">Waiting</p><p class="sub" style="margin:4px 0 0">Ended ${esc(fmtShort(pg.end))} after ${plural(pg.days, 'day')}. Log her first period to restart predictions.</p>`}
-      <hr class="hairline"><p class="foot" style="margin:0">Predictions are paused. Her earlier cycles are kept and nothing before ${esc(fmtDM(pg.start))} changes.</p>
+        : `<p class="hero-date">Waiting</p><p class="sub" style="margin:4px 0 0">Ended ${esc(fmtShort(pg.end))} after ${plural(pg.days, 'day')}. Log your first period to restart predictions.</p>`}
+      <hr class="hairline"><p class="foot" style="margin:0">Predictions are paused. Your earlier cycles are kept and nothing before ${esc(fmtDM(pg.start))} changes.</p>
     </div>`;
     const { stats, pattern, tune, hist } = insightsTail();
-    return `${hero}${warningsHTML()}${stats}<p class="eyebrow section-title">Her pattern</p>${pattern}${tune}${hist}
+    return `${hero}${warningsHTML()}${stats}<p class="eyebrow section-title">Your pattern</p>${pattern}${tune}${hist}
       <p class="disclaimer">Not medical advice.</p>`;
   }
 
   function insightsTail() {
     const st = A.stats;
-    const stats = `<p class="eyebrow section-title">Her numbers</p><div class="stats">
+    const stats = `<p class="eyebrow section-title">Your numbers</p><div class="stats">
       <div class="stat"><b>${st.cyclesUsed ? Math.round(st.cycleLength) : '–'}${st.cyclesUsed ? ' days' : ''}</b><span>Avg cycle${st.cyclesUsed ? '' : ' (need 2 starts)'}</span></div>
       <div class="stat"><b>${st.variation != null ? '±' + Math.max(1, Math.round(st.variation)) + ' days' : '–'}</b><span>Variation</span></div>
       <div class="stat"><b>${st.periodLength} days</b><span>Avg period</span></div>
@@ -1004,8 +1148,8 @@
     const tu = A.tune;
     const tunePct = Math.round(tu.weight * 100);
     const tuneText = tunePct === 0
-      ? 'Using the standard timing. Log her mood for 2+ cycles and the phases start shifting to fit her.'
-      : `Phases are ${tunePct}% based on her logs. WATCHOUT! starts about ${tu.watchLen} days before her period${tu.learnedPeak ? `, and her Peak sits about ${tu.ovBefore} days before it` : ''}.`;
+      ? 'Using the standard timing. Log your mood for 2+ cycles and the phases start shifting to fit you.'
+      : `Phases are ${tunePct}% based on your logs. Pre-period starts about ${tu.watchLen} days before your period${tu.learnedPeak ? `, and your Peak sits about ${tu.ovBefore} days before it` : ''}.`;
     const tune = `<div class="card"><p class="eyebrow">Phase timing</p><p style="margin:0">${esc(tuneText)}</p>
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${tunePct}" aria-label="Phase timing personalised"><i style="width:${tunePct}%"></i></div></div>`;
 
@@ -1020,7 +1164,7 @@
       }).join('')}</div>${(() => { const w = A.pattern.phases.watchout; if (!w.cravingsEnough) return ''; const names = w.topCravings.map((id) => { const c = C.CRAVINGS.find((x) => x.id === id); return c ? c.emoji + ' ' + c.label.toLowerCase() : ''; }).filter(Boolean); return `<p class="foot" style="margin:-4px 4px 8px">Before her period she mostly craves ${esc(names.join(', '))}.</p>`; })()}${A.pattern.rough ? `<p class="foot" style="margin:-4px 4px 12px">Her toughest stretch: the last ${A.pattern.rough.from} days before her period.</p>` : ''}`;
     } else {
       const c = Math.min(3, A.pattern.cyclesWithLogs);
-      pattern = `<div class="card"><p style="margin:0">Log her mood for 3 cycles to unlock her pattern.</p>
+      pattern = `<div class="card"><p style="margin:0">Log your mood for 3 cycles to unlock your pattern.</p>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${c}" aria-label="Cycles of mood logs"><i style="width:${c / 3 * 100}%"></i></div><p class="foot" style="margin:6px 0 0">${c} / 3 cycles</p></div>`;
     }
 
@@ -1062,9 +1206,16 @@
       </div>
       <p class="footnote">Hides the app behind a 6-digit PIN. It's a curtain, not a vault.${data.pin && (ui.bioAvail || data.bio) ? ' Fingerprint or face uses your phone\'s own screen lock; the PIN always works too.' : ''}</p>
 
+      <p class="eyebrow section-title">Tracking</p>
+      <div class="group">
+        <button class="row" type="button" data-act="ttc-toggle" role="switch" aria-checked="${!!s.ttc}"><span class="emoji" aria-hidden="true">👶</span><span class="lbl">Trying for a baby</span><span class="switch" aria-checked="${!!s.ttc}"></span></button>
+        <button class="row" type="button" data-act="pill-toggle" role="switch" aria-checked="${!!s.pill}"><span class="emoji" aria-hidden="true">💊</span><span class="lbl">Pill tracker</span><span class="switch" aria-checked="${!!s.pill}"></span></button>
+      </div>
+      <p class="footnote">Trying for a baby puts your best days to try on Today. Pill tracker adds a daily "Took it" tick.</p>
+
       <p class="eyebrow section-title">Pregnancy mode</p>
       <div class="group">
-        <button class="row" type="button" data-act="preg-toggle" role="switch" aria-checked="${!!activePregnancy()}"><span class="emoji" aria-hidden="true">🤰</span><span class="lbl">She's pregnant</span><span class="switch" aria-checked="${!!activePregnancy()}"></span></button>
+        <button class="row" type="button" data-act="preg-toggle" role="switch" aria-checked="${!!activePregnancy()}"><span class="emoji" aria-hidden="true">🤰</span><span class="lbl">I'm pregnant</span><span class="switch" aria-checked="${!!activePregnancy()}"></span></button>
         ${data.pregnancies.slice().reverse().map((r) => {
           const i = data.pregnancies.indexOf(r);
           const days = diffDays(r.end || today(), r.start) + 1;
@@ -1072,7 +1223,7 @@
             <button class="btn-text danger" type="button" data-act="preg-delete" data-i="${i}">Delete</button></div>`;
         }).join('')}
       </div>
-      <p class="footnote">Pauses period predictions and "missed period" warnings from the day you turn it on. Turn it off when it's over: predictions restart from her first period after that. Only the dates in between are affected. Switched it on just to see? Delete the record.</p>
+      <p class="footnote">Pauses period predictions and "missed period" warnings from the day you turn it on. Turn it off when it's over: predictions restart from your first period after that. Only the dates in between are affected. Switched it on just to see? Delete the record.</p>
 
       <p class="eyebrow section-title">Appearance</p>
       <div class="seg" role="radiogroup" aria-label="Theme">
@@ -1094,7 +1245,7 @@
         <button class="row" type="button" data-act="install-how"><span class="lbl">Add to Home Screen</span><span class="chev">›</span></button>
         <div class="row"><span class="lbl">Version</span><span class="val">1.0.0</span></div>
       </div>
-      <p class="footnote">Not medical advice. Not contraception. Every woman is different: she's the expert.</p>
+      <p class="footnote">Not medical advice. Not contraception. Every body is different: you're the expert.</p>
 
       <div class="group danger-group" style="margin-top:24px"><button class="row" type="button" data-act="erase">Erase all data</button></div>`;
   }
@@ -1116,7 +1267,7 @@
     try {
       const file = new File([blob], name, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        await navigator.share({ files: [file], title: 'WATCHOUT! backup' });
+        await navigator.share({ files: [file], title: 'My Cycle backup' });
         toast('Backup ready. Keep it somewhere safe.');
         return;
       }
@@ -1134,7 +1285,7 @@
     reader.onload = () => {
       let parsed;
       try { parsed = JSON.parse(reader.result); if (!parsed || !parsed.logs) throw new Error(); }
-      catch (e) { toast('That\'s not a WATCHOUT! backup.'); return; }
+      catch (e) { toast('That\'s not a My Cycle backup.'); return; }
       const preview = S.normalise(parsed);
       const a = E.analyse(preview, today());
       const keys = Object.keys(preview.logs).sort();
@@ -1145,7 +1296,7 @@
         confirm: 'Replace', danger: true,
         onConfirm: () => {
           try { data = S.importJSON(data, reader.result); applyTheme(); recompute(); render(); toast('Backup restored.'); }
-          catch (e) { toast('That\'s not a WATCHOUT! backup.'); }
+          catch (e) { toast('That\'s not a My Cycle backup.'); }
         },
       });
     };
@@ -1156,14 +1307,14 @@
   //  INFO SHEETS
   // ======================================================================
   function infoSheet(title, html) { openSheet({ title, body: () => `<div class="prose">${html}</div>` }); }
-  const HOW_HTML = `<p>I average the gaps between her period starts, with recent cycles counting more, and add a range based on how much they vary. With little data I lean on a typical 28-day cycle.</p>
-    <p>Phases are worked back from the next period: ovulation is about 14 days before it. As you log her mood, the phases shift to match when she's actually at her best and when the grumpy days start. After about 6 cycles of mood logs, the timing is fully hers.</p>
+  const HOW_HTML = `<p>I average the gaps between your period starts, with recent cycles counting more, and add a range based on how much they vary. With little data I lean on a typical 28-day cycle.</p>
+    <p>Phases are worked back from the next period: ovulation is about 14 days before it. As you log your mood, the phases shift to match when you actually feel your best and when the harder days start. After about 6 cycles of mood logs, the timing is fully hers.</p>
     <p>Gaps that look like a missed entry, or that are far too short or long, are left out of the averages and flagged.</p>
     <p>The more starts you log, the tighter it gets. It's a forecast, not a promise, and never use it as contraception.</p>`;
   const DOTS_HTML = `<p>${dots(3)} <b>Strong</b>: consistent in research and very commonly reported.</p>
     <p>${dots(2)} <b>Moderate</b>: shown in some studies, or commonly reported.</p>
     <p>${dots(1)} <b>Weak</b>: small or mixed evidence. Many women won't notice it.</p>
-    <p>Every woman is different. After 3 cycles of mood logs, "Her pattern" shows what you've actually logged.</p>`;
+    <p>Every woman is different. After 3 cycles of mood logs, "Your pattern" shows what you've actually logged.</p>`;
   const INSTALL_HTML = `<h3>iPhone (Safari)</h3><ol><li>Tap the Share button (square with an arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
     <h3>Android (Chrome)</h3><ol><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
     <p>It then opens full screen with its own icon and works offline. Your data stays in that browser on this phone.</p>`;
@@ -1310,11 +1461,11 @@
       body = `<div class="grow">
         <div class="center" style="margin-top:8px">${demoRing(160)}</div>
         <div class="center" style="margin-top:16px">${wordmark(true)}</div>
-        <p class="sub center" style="margin:4px 0 0">A cycle tracker for brave gentlemen.</p>
+        <p class="sub center" style="margin:4px 0 0">Your private cycle tracker.</p>
         <div class="feat">
-          <div><span class="emoji">🗓</span><span>Know what day of her cycle it is</span></div>
-          <div><span class="emoji">🔮</span><span>See her next period coming</span></div>
-          <div><span class="emoji">🧭</span><span>Read the mood forecast and playbook</span></div>
+          <div><span class="emoji">🗓</span><span>Know what day of your cycle it is</span></div>
+          <div><span class="emoji">🔮</span><span>See your next period coming</span></div>
+          <div><span class="emoji">🧭</span><span>Read your mood forecast and self-care tips</span></div>
         </div>
         <p class="foot">🔒 Private. Everything stays on this phone. No account. No cloud.</p>
       </div>
@@ -1325,7 +1476,7 @@
       const starts = A.periods.length;
       const chip = starts === 0 ? 'No starts yet' : starts === 1 ? '1 start added' : `${starts} starts added${starts >= 3 ? ' – nice' : ''}`;
       body = `<div class="grow">
-        <h1 class="title2">When did her last period start?</h1>
+        <h1 class="title2">When did your last period start?</h1>
         <p class="sub" style="margin:4px 0 0">Tap the first day. Add older ones too: more data, sharper guesses.</p>
         <div class="mini-cal">${miniCal(ui.onbMonth)}</div>
         <div class="onb-nav">
@@ -1340,7 +1491,7 @@
       body = `<div class="grow center" style="justify-content:center">
         <span class="emoji" style="font-size:48px">🔐</span>
         <h1 class="title2" style="margin-top:12px">Lock it up?</h1>
-        <p class="sub" style="margin:8px auto 0;max-width:300px">Add a 6-digit PIN so nobody stumbles into her cycle data. You can change this later.</p>
+        <p class="sub" style="margin:8px auto 0;max-width:300px">Add a 6-digit PIN so nobody stumbles into your cycle data. You can change this later.</p>
       </div>
       <div class="actions"><button class="btn btn-primary" type="button" data-act="onb-pin">Set a PIN</button>
         <button class="btn-text center" type="button" data-act="onb-finish">Not now</button></div>`;
@@ -1456,6 +1607,7 @@
     'lock-now': () => showLock(() => render()),
     'install-how': () => infoSheet('Add to Home Screen', INSTALL_HTML),
     'install-dismiss': () => { ui.hintShown = 'dismissed'; localStorage.setItem(LS.hint, '3'); render('keep'); },
+    'horm-help': () => infoSheet('Your hormones', (C.HORMONES ? C.HORMONES.list.map((h) => `<p><b>${esc(h.name)}</b>: ${esc(h.what)}</p>`).join('') : '') + '<p>The chart shows a typical cycle, stretched to match your cycle length and estimated ovulation. Real levels vary a lot from person to person and month to month. Only a blood test shows your actual levels.</p>'),
     'dots-help': () => infoSheet('What the dots mean', DOTS_HTML),
     'how': () => infoSheet('How predictions work', HOW_HTML),
     'cal-prev': () => changeMonth(-1),
@@ -1474,12 +1626,21 @@
         data.ack = ackBefore; S.save(data); render('keep');
       } });
     },
+    'ttc-toggle': () => { data.settings.ttc = !data.settings.ttc; persist(); vib(8); render('keep'); toast(data.settings.ttc ? 'Good luck! Best days now show on Today.' : 'Trying for a baby off.'); },
+    'pill-toggle': () => { data.settings.pill = !data.settings.pill; persist(); vib(8); render('keep'); toast(data.settings.pill ? 'Pill tracker on. Tick it on Today.' : 'Pill tracker off. Past ticks are kept.'); },
+    'pill-today': () => {
+      const t = today();
+      const e = data.logs[t] ? JSON.parse(JSON.stringify(data.logs[t])) : { flow: null, mood: null, symptoms: [] };
+      e.pill = !e.pill;
+      S.setLog(data, t, e); vib(e.pill ? 15 : 8); render('keep');
+      if (e.pill) toast('Pill ticked. 💊');
+    },
     'preg-toggle': () => {
       const act = activePregnancy();
       const t = today();
       if (!act) {
         confirmDialog({
-          title: 'Turn on pregnancy mode?', danger: false, confirm: 'She\'s pregnant',
+          title: 'Turn on pregnancy mode?', danger: false, confirm: 'I\'m pregnant',
           message: 'From today, period predictions, late warnings and the pregnancy chance pause. Everything before today stays exactly as it is. Turn it off any time.',
           onConfirm: () => {
             const b = snapshotPregs();
@@ -1495,7 +1656,7 @@
       const days = diffDays(t, act.start) + 1;
       confirmDialog({
         title: 'Turn off pregnancy mode?', danger: false, confirm: 'Turn off',
-        message: `It's been on for ${plural(days, 'day')} and stays on record. Predictions restart once you log her first period after today.`,
+        message: `It's been on for ${plural(days, 'day')} and stays on record. Predictions restart once you log your first period after today.`,
         extra: '<button type="button" class="btn-text center danger" data-dlg-extra style="margin:-8px auto 8px">Turned it on by mistake? Delete it</button>',
         onExtra: () => {
           const b = snapshotPregs();
@@ -1507,7 +1668,7 @@
           const b = snapshotPregs();
           act.end = t;
           S.save(data); vib(15); render('keep');
-          toast('Pregnancy mode off. Log her period when it returns.', { undo: () => restorePregs(b) });
+          toast('Pregnancy mode off. Log your period when it returns.', { undo: () => restorePregs(b) });
         },
       });
     },
@@ -1545,7 +1706,7 @@
     'export': () => doExport(),
     'import': () => document.getElementById('import-file').click(),
     'erase': () => confirmDialog({
-      title: 'Erase everything?', message: 'All her cycles, moods and settings on this phone will be gone. This can\'t be undone.',
+      title: 'Erase everything?', message: 'All your cycles, moods and settings on this phone will be gone. This can\'t be undone.',
       confirm: 'Hold to erase everything', hold: true,
       extra: '<button type="button" class="btn-text center" data-dlg-extra style="margin:-8px auto 8px">Export a backup first</button>',
       onConfirm: () => { S.wipe(); data = S.load(); applyTheme(); ui.onbStep = 0; ui.tab = 'today'; render(); toast('All clear. Fresh start.'); },

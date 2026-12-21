@@ -1,4 +1,4 @@
-/* WATCHOUT! — fingerprint / face unlock via the phone's own screen lock (WebAuthn passkey).
+/* My Cycle — fingerprint / face unlock via the phone's own screen lock (WebAuthn passkey).
  * No server: the public key is kept on this phone and every unlock's signature is
  * verified here, so a faked "success" can't open the app.
  */
@@ -23,8 +23,8 @@
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: rand(32),
-        rp: { name: 'WATCHOUT!' },
-        user: { id: rand(16), name: 'watchout-lock', displayName: 'WATCHOUT! lock' },
+        rp: { name: 'My Cycle' },
+        user: { id: rand(16), name: 'mycycle-lock', displayName: 'My Cycle lock' },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
         timeout: 60000,

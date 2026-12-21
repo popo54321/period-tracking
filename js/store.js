@@ -1,17 +1,17 @@
-/* WATCHOUT! — storage. Everything stays in this phone's browser (localStorage). */
+/* My Cycle — storage. Everything stays in this phone's browser (localStorage). */
 (function (root) {
   'use strict';
-  const KEY = 'watchout.v1';
+  const KEY = 'mycycle.v1'; // different from the WATCHOUT! app on the same site
   const DEFAULTS = () => ({
     version: 1,
     onboarded: false,
-    settings: { cycleLength: 28, periodLength: 5, theme: 'system' },
+    settings: { cycleLength: 28, periodLength: 5, theme: 'system', ttc: false, pill: false },
     pin: null, // { salt, hash }
     bio: null, // fingerprint/face unlock: { id, pub, alg }
     ack: [],   // (old) dismissed warnings, e.g. 'missed:2026-10-03'
     cycleNotes: {},   // cycle start → 'missed' (forgot to log) | 'real' (really that long)
     pregnancies: [],  // [{ start, end|null }] pregnancy mode stretches
-    logs: {},  // 'YYYY-MM-DD': { flow, mood, symptoms: [], source: 'guess'|'her' }
+    logs: {},  // 'YYYY-MM-DD': { flow, mood, energy, symptoms: [], cravings: [], pill, note }
   });
 
   function load() {
@@ -32,6 +32,8 @@
     // Starting guesses are fixed at the standard average; her logs take over from there.
     out.settings.cycleLength = 28;
     out.settings.periodLength = 5;
+    out.settings.ttc = out.settings.ttc === true;
+    out.settings.pill = out.settings.pill === true;
     out.ack = Array.isArray(d && d.ack) ? d.ack.filter((x) => typeof x === 'string') : [];
     const iso = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
     out.cycleNotes = {};
@@ -50,11 +52,17 @@
         flow: ['spotting', 'unknown', 'light', 'medium', 'heavy', 'end'].includes(e.flow) ? e.flow : null,
         mood: typeof e.mood === 'string' ? e.mood : null,
         symptoms: Array.isArray(e.symptoms) ? e.symptoms.filter((s) => typeof s === 'string') : [],
-        source: e.source === 'her' ? 'her' : 'guess',
+        source: 'her', // she logs her own days, so every entry counts fully
+        energy: ['low', 'ok', 'high'].includes(e.energy) ? e.energy : null,
+        pill: e.pill === true,
+        note: typeof e.note === 'string' ? e.note.slice(0, 280) : '',
         cravings: Array.isArray(e.cravings) ? e.cravings.filter((c) => typeof c === 'string') : [],
       };
       if (clean.cravings.length && !clean.symptoms.includes('cravings')) clean.symptoms.push('cravings');
-      if (clean.flow || clean.mood || clean.symptoms.length) out.logs[k] = clean;
+      if (!clean.energy) delete clean.energy;
+      if (!clean.pill) delete clean.pill;
+      if (!clean.note.trim()) delete clean.note;
+      if (clean.flow || clean.mood || clean.symptoms.length || clean.energy || clean.pill || clean.note) out.logs[k] = clean;
     }
     return out;
   }
@@ -105,12 +113,12 @@
     delete copy.pin; // never export the PIN
     delete copy.bio; // or the fingerprint/face key
     copy.exportedAt = new Date().toISOString();
-    copy.app = 'WATCHOUT!';
+    copy.app = 'My Cycle';
     return JSON.stringify(copy, null, 2);
   }
   function importJSON(current, text) {
     const parsed = JSON.parse(text);
-    if (!parsed || typeof parsed !== 'object' || !parsed.logs) throw new Error('This file is not a WATCHOUT! backup.');
+    if (!parsed || typeof parsed !== 'object' || !parsed.logs) throw new Error('This file is not a My Cycle backup.');
     const next = normalise(parsed);
     next.pin = current.pin; // keep this phone's PIN
     next.bio = current.bio;

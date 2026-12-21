@@ -1,4 +1,4 @@
-/* WATCHOUT! — cycle engine.
+/* My Cycle — cycle engine.
  * Pure functions: no DOM, no storage. Works in the browser (window.Engine)
  * and in Node (module.exports) so it can be tested.
  *
@@ -143,7 +143,7 @@
     P = Math.max(2, Math.min(Math.round(P), 9));
     let ov = L - Math.round(tune.ovBefore || LUTEAL); // estimated ovulation day
     ov = Math.max(ov, P + 3);               // keep room after the period
-    ov = Math.min(ov, L - 6);               // keep room for Settling + WATCHOUT!
+    ov = Math.min(ov, L - 6);               // keep room for Settling + Pre-period
     const watchLen = Math.min(Math.round(tune.watchLen || 6), Math.max(3, L - ov - 3));
     const r = {};
     r.period = [1, P];
@@ -308,15 +308,15 @@
   }
 
   function rateConfidence(n, sd, periodsLogged) {
-    if (periodsLogged === 0) return { level: 'none', label: 'No data', reason: 'Add her last period start to begin.' };
+    if (periodsLogged === 0) return { level: 'none', label: 'No data', reason: 'Add your last period start to begin.' };
     if (n === 0) return { level: 'low', label: 'Low', reason: 'Only one period logged. Using a typical 28-day cycle until there are more.' };
     if (n < 3) return { level: 'low', label: 'Low', reason: `Only ${n} full cycle${n > 1 ? 's' : ''} logged. Predictions get sharper from 3 cycles.` };
     const s = sd == null ? 0 : sd;
     const vd = Math.max(1, Math.round(s));
     const v = `cycle length varies by about ${vd} day${vd === 1 ? '' : 's'}`;
-    if (s > 6) return { level: 'low', label: 'Low', reason: `${n} cycles logged, but her ${v}. Dates are a rough guide.` };
-    if (n >= 6 && s <= 2.5) return { level: 'high', label: 'High', reason: `${n} cycles logged and her ${v}.` };
-    return { level: 'medium', label: 'Medium', reason: `${n} cycles logged; her ${v}.` };
+    if (s > 6) return { level: 'low', label: 'Low', reason: `${n} cycles logged, but your ${v}. Dates are a rough guide.` };
+    if (n >= 6 && s <= 2.5) return { level: 'high', label: 'High', reason: `${n} cycles logged and your ${v}.` };
+    return { level: 'medium', label: 'Medium', reason: `${n} cycles logged; your ${v}.` };
   }
 
   function buildWarnings(ctx) {
@@ -334,10 +334,10 @@
     }
     const long = cycles.filter((c) => c.kind === 'long');
     for (const c of long.slice().reverse()) {
-      w.push({ id: `long:${c.start}`, level: 'info', title: 'Long gap', text: `${c.length} days between periods starting ${c.start}. A period may not have been logged, or her cycle was irregular. Left out of the averages for now.`, date: c.start });
+      w.push({ id: `long:${c.start}`, level: 'info', title: 'Long gap', text: `${c.length} days between periods starting ${c.start}. A period may not have been logged, or your cycle was irregular. Left out of the averages for now.`, date: c.start });
     }
     if (n >= 3 && sd != null && sd > 6) {
-      w.push({ level: 'warn', title: 'Irregular cycles', text: `Her cycle length varies by about ${Math.round(sd)} days, so predictions are rough. If cycles keep changing a lot, it's worth mentioning to a doctor.` });
+      w.push({ level: 'warn', title: 'Irregular cycles', text: `Your cycle length varies by about ${Math.round(sd)} days, so predictions are rough. If cycles keep changing a lot, it's worth mentioning to a doctor.` });
     }
     if (usable.length) {
       const lastC = usable[usable.length - 1];
@@ -345,18 +345,18 @@
       if (others.length >= 3) {
         const m = others.reduce((a, b) => a + b, 0) / others.length;
         if (Math.abs(lastC.length - m) >= Math.max(7, 2 * (sd || 0))) {
-          w.push({ level: 'info', title: 'Last cycle was unusual', text: `Her last cycle was ${lastC.length} days, against her usual ${Math.round(m)}. One odd cycle is common (stress, travel, illness).` });
+          w.push({ level: 'info', title: 'Last cycle was unusual', text: `Your last cycle was ${lastC.length} days, against your usual ${Math.round(m)}. One odd cycle is common (stress, travel, illness).` });
         }
       }
     }
     if (n >= 3 && (cycleLength < 21 || cycleLength > 35)) {
-      w.push({ level: 'warn', title: 'Outside the typical range', text: `Her average cycle is ${Math.round(cycleLength)} days. Typical is 21–35. Worth mentioning to a doctor if it stays that way.` });
+      w.push({ level: 'warn', title: 'Outside the typical range', text: `Your average cycle is ${Math.round(cycleLength)} days. Typical is 21–35. Worth mentioning to a doctor if it stays that way.` });
     }
     if (current && predictions.length) {
       const lateBy = current.late;
       if (lateBy > (predictions[0].halfRange || 2)) {
         w.push({ level: lateBy > 10 ? 'warn' : 'info', title: `Period late by ${lateBy} days`, text: lateBy > 10
-          ? 'This is later than her usual range. Stress, illness and travel can all delay a period; if it continues, a pregnancy test or a doctor\'s visit may be sensible.'
+          ? 'This is later than your usual range. Stress, illness and travel can all delay a period; if it continues, a pregnancy test or a doctor\'s visit may be sensible.'
           : 'A little later than expected. A few days late is common. Log it when it starts.' });
       }
     }

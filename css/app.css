@@ -1,12 +1,12 @@
-/* WATCHOUT! — styles. Tokens follow docs/design-spec.md */
+/* My Cycle — styles. Tokens follow docs/design-spec.md */
 :root {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, Roboto, sans-serif;
   --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 
-  --bg: #F7F5F2; --surface: #FFFFFF; --surface-2: #F0EDE9; --border: #E6E1DB;
-  --text-1: #1A1720; --text-2: #55505C; --text-3: #6E6875;
-  --ink: #1A1720; --on-ink: #FFFFFF; --brand: #E35A14;
+  --bg: #FAF6F5; --surface: #FFFFFF; --surface-2: #F3ECEB; --border: #E9DFDE;
+  --text-1: #1E2A33; --text-2: #4F5A63; --text-3: #69737B;
+  --ink: #1E2A33; --on-ink: #FFFFFF; --brand: #D14D7A;
   --danger: #C62828; --danger-tint: #FDECEC; --success: #1B7F4B; --focus: #2F6FEB;
   --scrim: rgba(18,16,21,.40); --thumb: #FFFFFF; --grabber: #E6E1DB;
   --on-period: #FFFFFF;
@@ -31,11 +31,11 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) {
-    --bg: #121015; --surface: #1D1A22; --surface-2: #26222C; --border: #2F2A36;
-    --text-1: #F4F1F6; --text-2: #B7B0BE; --text-3: #8E8796;
-    --ink: #F4F1F6; --on-ink: #121015; --brand: #FF7A33;
+    --bg: #11161B; --surface: #1A2128; --surface-2: #232C34; --border: #2C3740;
+    --text-1: #F2F5F7; --text-2: #AEB9C1; --text-3: #85919A;
+    --ink: #F2F5F7; --on-ink: #11161B; --brand: #F0789E;
     --danger: #FF6B6B; --danger-tint: #3A1F22; --success: #4ADE80; --focus: #7AA7FF;
-    --scrim: rgba(0,0,0,.60); --thumb: #3A3541; --grabber: #4A4452; --on-period: #121015;
+    --scrim: rgba(0,0,0,.60); --thumb: #36424C; --grabber: #43505B; --on-period: #11161B;
     --ph-period: #F2679A; --ph-period-tint: #48293A; --ph-period-track: #552A3D;
     --ph-fresh: #4CC9E0;  --ph-fresh-tint: #263D48;  --ph-fresh-track: #234852;
     --ph-peak: #F5C33B;   --ph-peak-tint: #483C27;   --ph-peak-track: #564620;
@@ -47,11 +47,11 @@
   }
 }
 [data-theme=dark] {
-  --bg: #121015; --surface: #1D1A22; --surface-2: #26222C; --border: #2F2A36;
-  --text-1: #F4F1F6; --text-2: #B7B0BE; --text-3: #8E8796;
-  --ink: #F4F1F6; --on-ink: #121015; --brand: #FF7A33;
+  --bg: #11161B; --surface: #1A2128; --surface-2: #232C34; --border: #2C3740;
+  --text-1: #F2F5F7; --text-2: #AEB9C1; --text-3: #85919A;
+  --ink: #F2F5F7; --on-ink: #11161B; --brand: #F0789E;
   --danger: #FF6B6B; --danger-tint: #3A1F22; --success: #4ADE80; --focus: #7AA7FF;
-  --scrim: rgba(0,0,0,.60); --thumb: #3A3541; --grabber: #4A4452; --on-period: #121015;
+  --scrim: rgba(0,0,0,.60); --thumb: #36424C; --grabber: #43505B; --on-period: #11161B;
   --ph-period: #F2679A; --ph-period-tint: #48293A; --ph-period-track: #552A3D;
   --ph-fresh: #4CC9E0;  --ph-fresh-tint: #263D48;  --ph-fresh-track: #234852;
   --ph-peak: #F5C33B;   --ph-peak-tint: #483C27;   --ph-peak-track: #564620;
@@ -111,8 +111,8 @@ button:disabled { opacity: .4; cursor: default; }
 .btn-primary { background: var(--ink); color: var(--on-ink); }
 .btn-secondary { background: var(--surface-2); color: var(--text-1); }
 .btn-danger { background: var(--danger); color: #fff; }
-[data-theme=dark] .btn-danger { color: #121015; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .btn-danger { color: #121015; } }
+[data-theme=dark] .btn-danger { color: #11161B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .btn-danger { color: #11161B; } }
 .btn-sm { min-height: 48px; font-size: 1rem; }
 .btn-text { min-height: 48px; padding: 0 12px; font-weight: 600; color: var(--text-1); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
 .btn-text.danger { color: var(--danger); }
@@ -435,3 +435,29 @@ button.row:active { background: var(--surface-2); }
 .warn-choices .btn { width: 100%; justify-content: flex-start; padding: 0 16px; }
 .preg-rec .lbl { font-variant-numeric: tabular-nums; }
 .preg-rec .btn-text { min-height: 44px; padding: 0 4px; }
+
+/* ---------- My Cycle extras ---------- */
+.ttc-card { box-shadow: inset 0 0 0 2px var(--ph-peak-track), var(--card-shadow); }
+.ttc-card.now { background: var(--ph-peak-tint); }
+.ttc-when { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.pill-mark { position: absolute; top: 3px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.cal-cell { position: relative; }
+.lg-pill { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); margin-right: 4px; }
+.note-box { width: 100%; min-height: 64px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-1); font: inherit; font-size: 1rem; padding: 12px 14px; resize: vertical; }
+.note-box:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pill-row { border-radius: 14px; background: var(--surface-2); }
+
+.horm-chart { display: block; width: 100%; height: 120px; margin: 6px 0 4px; border-radius: 10px; overflow: hidden; }
+.horm-row { display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-size: .9375rem; border-top: 1px solid var(--border); }
+.horm-name { display: inline-flex; align-items: center; gap: 8px; }
+.horm-dot { width: 14px; height: 3px; border-radius: 2px; background: var(--c); display: inline-block; }
+.horm-dot.dash { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+.horm-dot.none { background: var(--text-3); opacity: .4; }
+.horm-lv { color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.horm-lv.lv-peak, .horm-lv.lv-high { color: var(--text-1); }
+.sc-row { display: flex; gap: 10px; align-items: flex-start; }
+.sc-row p { margin: 0 0 8px; color: var(--text-2); }
+.sc-row:last-child p { margin-bottom: 0; }
+.today-move { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; }
+.preg-row .btn { width: auto; flex: none; min-width: 112px; padding: 0 18px; }
+.preg-row > span:first-child { white-space: nowrap; }
