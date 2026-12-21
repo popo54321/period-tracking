@@ -1,21 +1,21 @@
 /* My Cycle — all text content. Edit here to change wording.
  * Evidence: S = Strong, M = Moderate, W = Weak.
  * Order of each `t` array: [period, fresh, peak, settling, watchout]
- * (The 'watchout' key is kept for saved data; it is shown as 'Pre-period'.)
+ * (The 'watchout' key is kept for saved data; it is shown as 'PMS'.)
  */
 (function (root) {
   'use strict';
 
   const PHASE_INFO = {
-    period:   { name: 'Period',      emoji: '🩸', short: 'Low battery. Time to rest and be cosy.',
+    period:   { name: 'Menstrual',      emoji: '🩸', short: 'Low battery. Time to rest and be cosy.',
                 outlook: 'You may feel tired and tender. Comfort comes first.' },
-    fresh:    { name: 'Fresh start', emoji: '🌱', short: 'Your energy and mood are climbing.',
+    fresh:    { name: 'Follicular', emoji: '🌱', short: 'Your energy and mood are climbing.',
                 outlook: 'You may feel brighter and more open. Good days ahead.' },
-    peak:     { name: 'Peak',        emoji: '✨', short: 'Your top energy, confidence and desire.',
+    peak:     { name: 'Ovulation',        emoji: '✨', short: 'Your top energy, confidence and desire.',
                 outlook: 'You may feel confident, social and flirty.' },
-    settling: { name: 'Settling',    emoji: '🌙', short: 'Calmer and slowing down. You may start to tire.',
+    settling: { name: 'Luteal',    emoji: '🌙', short: 'Calmer and slowing down. You may start to tire.',
                 outlook: 'You may want quiet nights in. Your patience may start to thin.' },
-    watchout: { name: 'Pre-period',  emoji: '🌧️', short: 'You may feel more sensitive. Go gently.',
+    watchout: { name: 'PMS',  emoji: '🌧️', short: 'You may feel more sensitive. Go gently.',
                 outlook: 'You may feel more sensitive. Go easy on yourself.' },
   };
 
