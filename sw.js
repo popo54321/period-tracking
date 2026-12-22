@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-v9';
+const VERSION = 'mycycle-v10';
 const FILES = [
   './',
   './index.html',
