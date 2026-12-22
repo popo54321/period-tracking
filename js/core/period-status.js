@@ -12,8 +12,9 @@ export function periodDayToday({ current, periods, stats, today }) {
   return day <= Math.max(stats.periodLength, latest.length) ? day : null;
 }
 
-export function isPeriodDue({ current, predictions, today }, todaysFlow) {
+export function isPeriodDue({ current, predictions, today, cyclesVary }, todaysFlow) {
   if (!current || !predictions.length || isBleeding(todaysFlow)) return false;
+  if (cyclesVary) return current.daysLate > 0;
   const next = predictions[0];
   const insideExpectedWindow = today >= addDays(next.start, -1) && today <= next.latest;
   return current.daysLate > 0 || insideExpectedWindow || current.daysToNextPeriod <= 1;

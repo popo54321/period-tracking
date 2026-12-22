@@ -63,3 +63,39 @@
 .care-row { display: flex; gap: 10px; align-items: flex-start; }
 .care-row p { margin: 0 0 8px; color: var(--text-2); }
 .care-row:last-child p { margin-bottom: 0; }
+
+.check-now { background: var(--danger-tint); border-radius: 14px; padding: 12px 14px; font-size: .9375rem; }
+
+.health-card { box-shadow: inset 0 0 0 2px var(--phase-menstrual-tint), var(--card-shadow); }
+.health-card h3 { margin: 0 0 8px; }
+.health-card ul { margin: 0 0 8px; padding-left: 20px; color: var(--text-2); }
+.health-card li { margin-bottom: 6px; }
+.health-card .btn { margin-top: 12px; }
+
+.ending-choices { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 8px; }
+
+.summary-options { margin-top: 12px; box-shadow: none; background: var(--surface-2); }
+.summary-page { margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; font-size: .875rem; }
+.summary-page h1 { font-size: 1.25rem; margin: 0; }
+.summary-page h2 { font-size: .9375rem; margin: 16px 0 4px; }
+.summary-page p { margin: 4px 0; }
+.summary-page ul { margin: 4px 0; padding-left: 18px; }
+.summary-page .small { font-size: .8125rem; color: var(--text-2); }
+.table-scroll { overflow-x: auto; }
+.table-scroll table { border-collapse: collapse; font-size: .75rem; min-width: 560px; }
+.table-scroll :is(th, td) { border: 1px solid var(--border); padding: 5px 7px; text-align: left; vertical-align: top; }
+
+.print-page { display: none; }
+@page { margin: 14mm; }
+@media print {
+  body:has(> .print-page) > :not(.print-page) { display: none !important; }
+  body:has(> .print-page) { background: #fff; }
+  .print-page { display: block; color: #000; font-size: 10.5pt; line-height: 1.35; }
+  .print-page h1 { font-size: 16pt; margin: 0; }
+  .print-page h2 { font-size: 11.5pt; margin: 10pt 0 2pt; }
+  .print-page p { margin: 3pt 0; }
+  .print-page .small { font-size: 9pt; }
+  .print-page .table-scroll { overflow: visible; }
+  .print-page table { width: 100%; min-width: 0; font-size: 9pt; }
+  .print-page :is(th, td) { border-color: #999; }
+}

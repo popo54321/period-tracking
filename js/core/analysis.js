@@ -1,6 +1,6 @@
 import { addDays, daysBetween } from './dates.js';
 import { derivePeriods, periodContaining } from './periods.js';
-import { classifyCycles, SHORTEST_REAL_CYCLE } from './cycles.js';
+import { classifyCycles, LONGEST_TYPICAL_CYCLE, LONGEST_VARYING_CYCLE, SHORTEST_REAL_CYCLE } from './cycles.js';
 import { phaseLayout, phaseOnDay } from './phases.js';
 import { learnMoodPattern, personaliseTiming } from './mood-pattern.js';
 import { pregnancyChance, UNKNOWN_CHANCE } from './fertility.js';
@@ -20,6 +20,9 @@ const STANDARD_VARIATION = 3.5;
 const PREDICTIONS_AHEAD = 3;
 const MARGIN_FOR_80_PERCENT = 1.28;
 const LONGEST_CYCLE_TO_COLOUR = 60;
+const SMALLEST_VARYING_MARGIN = 5;
+const LARGEST_VARYING_MARGIN = 15;
+const NARROWEST_VARYING_WINDOW = 5;
 
 function estimateCycleLength(counted) {
   const lengths = counted.map((cycle) => cycle.length);
@@ -42,40 +45,60 @@ function estimatePeriodLength(periods) {
   return Math.round((lengths.reduce((sum, length) => sum + length, 0) + STANDARD_PERIOD_LENGTH) / (lengths.length + 1));
 }
 
-function currentCycle(lastPeriod, layout, variation, today) {
+const marginFor = (spread, ahead) => Math.max(1, Math.round(MARGIN_FOR_80_PERCENT * spread * Math.sqrt(ahead)));
+
+function varyingRange(lengths, cycleLength, spread) {
+  const margin = Math.min(LARGEST_VARYING_MARGIN, Math.max(marginFor(spread, 1), SMALLEST_VARYING_MARGIN));
+  if (lengths.length < 2) return { shortest: cycleLength - margin, longest: cycleLength + margin };
+  return {
+    shortest: Math.min(...lengths, cycleLength - SMALLEST_VARYING_MARGIN),
+    longest: Math.max(...lengths, cycleLength + SMALLEST_VARYING_MARGIN),
+  };
+}
+
+function currentCycle(lastPeriod, layout, variation, today, { phasesApply, range }) {
   const day = daysBetween(lastPeriod.start, today) + 1;
   const length = layout.cycleLength;
-  const daysLate = Math.max(0, day - length);
+  const daysLate = phasesApply ? Math.max(0, day - (range?.longest ?? length)) : 0;
   return {
     start: lastPeriod.start,
     day,
     length,
-    phase: phaseOnDay(day, layout),
+    phase: phasesApply ? phaseOnDay(day, layout) : null,
     daysLate,
     daysToNextPeriod: length - day + 1,
-    pregnancyChance: daysLate > 0 ? UNKNOWN_CHANCE : pregnancyChance(day, layout, variation),
+    pregnancyChance: !phasesApply || day > length ? UNKNOWN_CHANCE : pregnancyChance(day, layout, variation),
   };
 }
 
-function predictPeriods(lastPeriod, cycleLength, spread, today) {
+function predictPeriods(lastPeriod, cycleLength, spread, today, { phasesApply, range }) {
   const predictions = [];
-  let start = addDays(lastPeriod.start, cycleLength);
+  const expected = addDays(lastPeriod.start, cycleLength);
+  if (!phasesApply && today > addDays(expected, marginFor(spread, 1))) return [];
+  let start = expected;
   if (start <= today) start = addDays(today, 1);
   for (let ahead = 1; ahead <= PREDICTIONS_AHEAD; ahead++) {
     if (ahead > 1) start = addDays(predictions.at(-1).start, cycleLength);
-    const margin = Math.max(1, Math.round(MARGIN_FOR_80_PERCENT * spread * Math.sqrt(ahead)));
+    const margin = marginFor(spread, ahead);
     const earliest = addDays(start, -margin);
     predictions.push({ start, margin, earliest: earliest > today ? earliest : addDays(today, 1), latest: addDays(start, margin) });
+  }
+  if (range) {
+    const earliest = addDays(lastPeriod.start, range.shortest);
+    const latest = addDays(lastPeriod.start, range.longest);
+    const soonestLatest = addDays(today, NARROWEST_VARYING_WINDOW);
+    predictions[0].earliest = earliest > today ? earliest : addDays(today, 1);
+    predictions[0].latest = latest > soonestLatest ? latest : soonestLatest;
   }
   return predictions;
 }
 
-export function analyse(data, today) {
+export function analyse(data, today, { phasesApply = true, cyclesVary = false } = {}) {
   const logs = data.logs ?? {};
   const periods = derivePeriods(logs).filter((period) => period.start <= today);
   const pregnancies = pregnancyStretches(data.pregnancies ?? [], today);
   const isPregnantOn = (date) => isDuringPregnancy(date, pregnancies);
-  const cycles = classifyCycles(periods, data.cycleNotes ?? {}, pregnancies);
+  const cycles = classifyCycles(periods, data.cycleNotes ?? {}, pregnancies, cyclesVary ? LONGEST_VARYING_CYCLE : LONGEST_TYPICAL_CYCLE);
   const counted = cycles.filter((cycle) => cycle.kind === 'counted').slice(-CYCLES_REMEMBERED);
   const { cycleLength, variation, spread, lengths } = estimateCycleLength(counted);
   const periodLength = estimatePeriodLength(periods);
@@ -89,11 +112,14 @@ export function analyse(data, today) {
   const lastPeriod = periods.at(-1) ?? null;
   const pregnancy = pregnancyStatus(pregnancies, periods, today);
   const tracking = lastPeriod && !pregnancy;
-  const current = tracking ? currentCycle(lastPeriod, layout, variation, today) : null;
-  const predictions = tracking ? predictPeriods(lastPeriod, roundedLength, spread, today) : [];
+  const situation = { phasesApply, range: cyclesVary ? varyingRange(lengths, roundedLength, spread) : null };
+  const current = tracking ? currentCycle(lastPeriod, layout, variation, today, situation) : null;
+  const predictions = tracking ? predictPeriods(lastPeriod, roundedLength, spread, today, situation) : [];
 
   return {
     today,
+    phasesApply,
+    cyclesVary,
     hasData: periods.length > 0,
     periods,
     cycles,
@@ -111,8 +137,9 @@ export function analyse(data, today) {
     pregnancies,
     current,
     predictions,
+    varyingRange: situation.range,
     confidence: rateConfidence({ countedCycles: lengths.length, variation, periodsLogged: periods.length }),
-    warnings: collectWarnings({ cycles, counted, cycleLength, variation, current, predictions, periods }),
+    warnings: collectWarnings({ cycles, counted, cycleLength, variation, current, predictions, periods, phasesApply, cyclesVary }),
   };
 }
 
@@ -127,6 +154,11 @@ function predictedDay(date, analysis) {
 }
 
 export function describeDay(date, analysis) {
+  const day = describeNaturalDay(date, analysis);
+  return analysis.phasesApply === false ? { ...day, phase: null, isOvulation: false } : day;
+}
+
+function describeNaturalDay(date, analysis) {
   const blank = { date, phase: null, cycleDay: null, isOvulation: false, isPredicted: false, isPregnant: false };
   if (isDuringPregnancy(date, analysis.pregnancies)) return { ...blank, isPregnant: true };
   if (!analysis.hasData) return blank;

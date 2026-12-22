@@ -1,4 +1,4 @@
-import { html } from '../../ui/html.js';
+import { html, joinHtml } from '../../ui/html.js';
 import { confirmAction } from '../../ui/dialog.js';
 import { showToast } from '../../ui/toast.js';
 import { copy, edition, featureParts } from '../edition.js';
@@ -18,7 +18,7 @@ function featureGroups() {
     if (note) group.notes.push(note);
     groups.set(title, group);
   }
-  return [...groups.values()].map((group) => ({ title: group.title, rows: group.rows, note: group.notes.length ? group.notes.join(' ') : null }));
+  return [...groups.values()].map((group) => ({ title: group.title, rows: group.rows, note: group.notes.length ? joinHtml(group.notes, ' ') : null }));
 }
 
 const featureHandles = (act) => edition.features.some((feature) => Object.hasOwn(feature.actions ?? {}, act));

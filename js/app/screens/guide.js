@@ -12,7 +12,7 @@ const SWIPE_DISTANCE = 60;
 
 function phaseTiming(phase) {
   const { current, layout } = state.analysis;
-  if (!current) return '';
+  if (!current?.phase) return '';
   const [first, last] = layout.phases[phase];
   const range = copy.guide.dayRange(first, last);
   if (current.daysLate > 0) return phase === 'premenstrual' ? copy.guide.nowLate(range) : range;
@@ -24,7 +24,7 @@ function phaseTiming(phase) {
 function patternCard(phase) {
   const { pattern } = state.analysis;
   const forPhase = pattern.phases[phase];
-  if (!pattern.ready || !forPhase.hasEnoughMoods || !forPhase.topMoods.length) return '';
+  if (!state.analysis.phasesApply || !pattern.ready || !forPhase.hasEnoughMoods || !forPhase.topMoods.length) return '';
   const moods = forPhase.topMoods
     .map(({ mood, share }) => ({ mood: moodById(mood), share }))
     .filter(({ mood }) => mood)
@@ -90,7 +90,7 @@ export const guideScreen = {
     const shown = state.view.guidePhase ?? now ?? 'menstrual';
     state.view.guidePhase = shown;
     return html`<header class="screen-head"><h1 class="title1">${copy.guide.title}</h1></header>
-      <div class="guide-bar">${phaseTabs(shown, now)}</div>${pregnancyNote()}
+      <div class="guide-bar">${phaseTabs(shown, now)}</div>${pregnancyNote()}${featureParts('guideNotices')}
       <div id="guide-body">${phaseDetails(shown)}</div>`;
   },
   afterRender(screen) {

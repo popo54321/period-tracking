@@ -8,15 +8,21 @@ import { tryingForABaby } from './features/trying-for-a-baby.js';
 import { pillSection, pillTracker } from './features/pill-tracker.js';
 import { energySection } from './features/energy.js';
 import { noteSection } from './features/private-note.js';
+import { situation } from './features/situation.js';
+import { heavySignsSection, painSection } from './features/pain-and-bleeding.js';
+import { whatHelped, whatHelpedSection } from './features/what-helped.js';
+import { healthChecks } from './features/health-checks.js';
+import { doctorSummary } from './features/doctor-summary.js';
+import { pregnancyEnding } from './features/pregnancy-ending.js';
 
 export const edition = {
   id: 'mycycle',
   name: 'My Cycle',
-  version: '1.0.2',
+  version: '1.1.0',
   wordmark: { text: 'MY CYCLE', mark: '.' },
   storageKey: 'mycycle.v1',
   copy,
   content,
-  features: [hormoneGuide, workoutTips, selfCareTips, tryingForABaby, pillTracker],
-  logSheet: [flowSection({ heaviness: copy.log.heaviness }), energySection, pillSection, moodSection(), symptomsSection, noteSection],
+  features: [situation, hormoneGuide, workoutTips, selfCareTips, tryingForABaby, pillTracker, healthChecks, whatHelped, doctorSummary, pregnancyEnding],
+  logSheet: [flowSection({ heaviness: copy.log.heaviness }), heavySignsSection, painSection, energySection, pillSection, moodSection(), symptomsSection, whatHelpedSection, noteSection],
 };

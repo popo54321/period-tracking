@@ -329,6 +329,8 @@ export const moods = [
   { id: 'angry', emoji: '😡', label: 'Angry' },
 ];
 
+const inPerimenopause = (data) => data.settings.perimenopause === true;
+
 export const symptoms = [
   { id: 'cramps', emoji: '🤕', label: 'Cramps' },
   { id: 'headache', emoji: '🤯', label: 'Headache' },
@@ -341,6 +343,28 @@ export const symptoms = [
   { id: 'nausea', emoji: '🤢', label: 'Nausea' },
   { id: 'anxious', emoji: '😰', label: 'Anxious' },
   { id: 'cant_sleep', emoji: '🌙', label: 'Poor sleep' },
+  { id: 'migraine', emoji: '⚡', label: 'Migraine' },
+  { id: 'diarrhoea', emoji: '🚽', label: 'Diarrhoea' },
+  { id: 'constipation', emoji: '🪨', label: 'Constipation' },
+  { id: 'discharge', emoji: '💧', label: 'Unusual discharge' },
+  { id: 'high_drive', emoji: '🔥', label: 'Higher sex drive' },
+  { id: 'low_drive', emoji: '❄️', label: 'Lower sex drive' },
+  { id: 'hot_flushes', emoji: '🥵', label: 'Hot flushes', isOffered: inPerimenopause },
+  { id: 'night_sweats', emoji: '💦', label: 'Night sweats', isOffered: inPerimenopause },
+  { id: 'brain_fog', emoji: '🌫️', label: 'Brain fog', isOffered: inPerimenopause },
+  { id: 'joint_pain', emoji: '🦵', label: 'Joint pain', isOffered: inPerimenopause },
+  { id: 'dryness', emoji: '🏜️', label: 'Vaginal dryness', isOffered: inPerimenopause },
+  { id: 'palpitations', emoji: '💓', label: 'Racing heart', isOffered: inPerimenopause },
+];
+
+export const remedies = [
+  { id: 'heat', emoji: '♨️', label: 'Heat' },
+  { id: 'painkillers', emoji: '💊', label: 'Painkillers' },
+  { id: 'rest', emoji: '🛋️', label: 'Rest' },
+  { id: 'movement', emoji: '🚶', label: 'Moving about' },
+  { id: 'bath', emoji: '🛁', label: 'Bath or shower' },
+  { id: 'massage', emoji: '💆', label: 'Massage' },
+  { id: 'food', emoji: '🍲', label: 'Food or drink' },
 ];
 
 export const cravings = [

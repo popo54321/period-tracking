@@ -108,3 +108,17 @@ test('wiping removes the saved data', () => {
   store.wipe();
   assert.equal(storage.getItem(KEY), null);
 });
+
+test('how a pregnancy ended is kept, and unknown answers are dropped', () => {
+  const { store } = makeStore();
+  const { pregnancies } = store.normalise({ pregnancies: [
+    { start: '2026-01-01', end: '2026-03-01', outcome: 'ended' },
+    { start: '2026-05-01', end: '2026-06-01', outcome: 'other' },
+    { start: '2026-07-01', end: null, outcome: 'birth' },
+  ] });
+  assert.deepEqual(pregnancies, [
+    { start: '2026-01-01', end: '2026-03-01', outcome: 'ended' },
+    { start: '2026-05-01', end: '2026-06-01' },
+    { start: '2026-07-01', end: null },
+  ]);
+});

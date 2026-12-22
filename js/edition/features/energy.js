@@ -18,6 +18,7 @@ export const energySection = {
       draft.energy = draft.energy === level ? undefined : level;
     },
   },
+  countsAsLogged: (entry) => Boolean(entry.energy),
   calendar: {
     hasDetail: (entry) => Boolean(entry.energy),
   },

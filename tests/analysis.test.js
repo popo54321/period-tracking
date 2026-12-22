@@ -301,3 +301,41 @@ test('after pregnancy mode ends it waits for a period, then leaves the gap out',
   assert.ok(!back.warnings.some(needsAnswer));
   assert.equal(Math.round(back.stats.cycleLength), 28);
 });
+
+const VARYING_STARTS = ['2026-01-01', '2026-02-10', '2026-03-08', '2026-05-07', '2026-06-06'];
+
+test('varying cycles count long gaps, widen the range and wait before calling a period late', () => {
+  const logs = periodLogs(VARYING_STARTS, { days: 4 });
+  const standard = analyse({ logs }, '2026-07-20');
+  const varying = analyse({ logs }, '2026-07-20', { cyclesVary: true });
+  assert.ok(varying.stats.countedCycles > standard.stats.countedCycles);
+  assert.deepEqual(varying.varyingRange, { shortest: 26, longest: 60 });
+  assert.equal(varying.predictions[0].latest, '2026-08-05');
+  assert.ok(daysBetween('2026-08-04', analyse({ logs }, '2026-08-04', { cyclesVary: true }).predictions[0].latest) >= 5);
+  assert.ok(standard.current.daysLate > 0);
+  assert.equal(varying.current.daysLate, 0);
+  assert.ok(varying.predictions[0].earliest > '2026-07-20');
+  assert.ok(varying.predictions[0].latest >= varying.predictions[0].start);
+  assert.deepEqual(varying.warnings, []);
+  assert.ok(analyse({ logs }, '2026-10-20', { cyclesVary: true }).warnings.some((warning) => warning.kind === 'late'));
+});
+
+test('without natural phases there is no ovulation, fertility, or late period', () => {
+  const logs = periodLogs(['2026-01-01', '2026-01-29', '2026-02-26'], { days: 4 });
+  const soon = analyse({ logs }, '2026-03-10', { phasesApply: false });
+  assert.equal(soon.current.phase, null);
+  assert.equal(soon.current.pregnancyChance.level, 'unknown');
+  assert.equal(soon.predictions.length, 3);
+  assert.ok(!describeDay('2026-03-11', soon).isOvulation);
+  assert.equal(describeDay('2026-02-26', soon).phase, null);
+  const longAfter = analyse({ logs }, '2026-07-01', { phasesApply: false });
+  assert.equal(longAfter.current.daysLate, 0);
+  assert.deepEqual(longAfter.predictions, []);
+  assert.deepEqual(longAfter.warnings, []);
+});
+
+test('a period over 7 days is flagged, 7 days is not', () => {
+  const isFlagged = (days) => analyse({ logs: periodLogs(['2026-01-01'], { days }) }, '2026-01-12').warnings.some((warning) => warning.kind === 'longPeriod');
+  assert.equal(isFlagged(7), false);
+  assert.equal(isFlagged(8), true);
+});

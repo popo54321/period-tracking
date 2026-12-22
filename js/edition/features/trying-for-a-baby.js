@@ -8,10 +8,12 @@ import { persist, state, today } from '../../app/state.js';
 import { render } from '../../app/shell.js';
 import { switchRow } from '../../app/settings-rows.js';
 import { copy } from '../copy.js';
+import { setHormones, usesHormones } from './situation.js';
 
 const isTrying = () => state.data.settings.ttc;
 
 function bestDaysCard() {
+  if (!state.analysis.phasesApply) return '';
   const window = fertileWindow(state.analysis, today());
   if (!window) return '';
   const chance = state.analysis.current.pregnancyChance;
@@ -39,6 +41,7 @@ export const tryingForABaby = {
   actions: {
     'toggle-trying': () => {
       state.data.settings.ttc = !isTrying();
+      if (isTrying() && usesHormones(state.data)) setHormones(false);
       persist();
       vibrate('select');
       render({ keepScroll: true });

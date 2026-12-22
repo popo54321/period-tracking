@@ -6,7 +6,8 @@ const CYCLES_FOR_HIGH_CONFIDENCE = 6;
 const CYCLES_FOR_MEDIUM_CONFIDENCE = 3;
 const TYPICAL_CYCLE_RANGE = [21, 35];
 const DAYS_LATE_TO_WORRY = 10;
-const LONGEST_NORMAL_PERIOD = 8;
+const LONGEST_NORMAL_PERIOD = 7;
+const DAYS_LATE_TO_MENTION = 2;
 
 export function rateConfidence({ countedCycles, variation, periodsLogged }) {
   const roundedVariation = Math.max(1, Math.round(variation ?? 0));
@@ -49,9 +50,9 @@ function outsideTypicalRangeWarning(countedCycles, cycleLength) {
   return outside && { kind: 'outsideTypicalRange', level: 'warn', average: Math.round(cycleLength) };
 }
 
-function lateWarning(current, nextPrediction) {
+function lateWarning(current, nextPrediction, cyclesVary) {
   if (!current || !nextPrediction) return null;
-  const late = current.daysLate > (nextPrediction.margin || 2);
+  const late = current.daysLate > (cyclesVary ? DAYS_LATE_TO_MENTION : nextPrediction.margin || DAYS_LATE_TO_MENTION);
   return late && { kind: 'late', level: current.daysLate > DAYS_LATE_TO_WORRY ? 'warn' : 'info', days: current.daysLate, veryLate: current.daysLate > DAYS_LATE_TO_WORRY };
 }
 
@@ -60,14 +61,15 @@ function longPeriodWarning(periods) {
   return latest && { kind: 'longPeriod', level: 'warn', start: latest.start, days: latest.length };
 }
 
-export function collectWarnings({ cycles, counted, cycleLength, variation, current, predictions, periods }) {
+export function collectWarnings({ cycles, counted, cycleLength, variation, current, predictions, periods, phasesApply = true, cyclesVary = false }) {
+  const expectsRegularCycles = phasesApply && !cyclesVary;
   return [
-    ...gapWarnings(cycles),
+    ...(phasesApply ? gapWarnings(cycles) : []),
     shortGapWarning(cycles),
-    irregularWarning(counted.length, variation),
-    counted.length ? unusualLastCycleWarning(counted, variation) : null,
-    outsideTypicalRangeWarning(counted.length, cycleLength),
-    lateWarning(current, predictions[0]),
+    expectsRegularCycles && irregularWarning(counted.length, variation),
+    expectsRegularCycles && counted.length ? unusualLastCycleWarning(counted, variation) : null,
+    expectsRegularCycles && outsideTypicalRangeWarning(counted.length, cycleLength),
+    lateWarning(current, predictions[0], cyclesVary),
     longPeriodWarning(periods),
   ].filter(Boolean);
 }

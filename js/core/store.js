@@ -1,6 +1,7 @@
 import { isIsoDate } from './dates.js';
 import { FLOWS } from './periods.js';
 import { CYCLE_NOTE } from './cycles.js';
+import { PREGNANCY_OUTCOMES } from './pregnancy.js';
 
 const THEMES = ['system', 'light', 'dark'];
 const LEGACY_FORGOTTEN_PREFIX = 'missed:';
@@ -41,7 +42,11 @@ function cleanCycleNotes(notes, legacyAcknowledgements) {
 function cleanPregnancies(records) {
   return (Array.isArray(records) ? records : [])
     .filter((record) => isObject(record) && isIsoDate(record.start) && (record.end == null || isIsoDate(record.end)))
-    .map((record) => ({ start: record.start, end: record.end ?? null }));
+    .map((record) => ({
+      start: record.start,
+      end: record.end ?? null,
+      ...(record.end && PREGNANCY_OUTCOMES.includes(record.outcome) ? { outcome: record.outcome } : {}),
+    }));
 }
 
 export function createStore({ key, appName, logFields = [], settings = {}, deviceOnly = [], storage = globalThis.localStorage }) {

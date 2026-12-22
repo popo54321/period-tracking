@@ -20,6 +20,6 @@ function workoutCard(phase) {
 }
 
 export const workoutTips = {
-  todayRows: (phase) => moveToday(phase),
+  todayRows: (phase) => (phase ? moveToday(phase) : []),
   guideAfterAdvice: (phase) => workoutCard(phase),
 };

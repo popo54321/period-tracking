@@ -7,7 +7,7 @@ import { daysBetween } from '../../core/dates.js';
 import { nextPhaseChange } from '../../core/phases.js';
 import { LAST_DAY } from '../../core/periods.js';
 import { isPeriodDue, mayHaveEnded, periodDayToday } from '../../core/period-status.js';
-import { content, copy, featureParts, anyFeature } from '../edition.js';
+import { content, copy, edition, featureParts, anyFeature } from '../edition.js';
 import { state, today } from '../state.js';
 import { remember, recall } from '../device-memory.js';
 import { installHint } from '../install-hint.js';
@@ -43,7 +43,7 @@ function loggedSummary(moods) {
 export function logButton() {
   const log = todaysLog();
   const date = today();
-  if (log && (log.moods.length || log.flow || log.symptoms.length)) {
+  if (log && (log.moods.length || log.flow || log.symptoms.length || edition.logSheet.some((section) => section.countsAsLogged?.(log)))) {
     return html`<button class="btn btn-secondary" type="button" data-act="open-log" data-date="${date}">${loggedSummary(log.moods.map(moodById).filter(Boolean))}</button>`;
   }
   return html`<button class="btn btn-primary" type="button" data-act="open-log" data-date="${date}">${emoji('🙂')} ${copy.today.askHowToday}</button>`;
@@ -65,6 +65,7 @@ function activePregnancyToday(pregnancy) {
     : { caption: copy.pregnancy.week, number: pregnancy.week, under: copy.pregnancy.ringWeeks(pregnancy.extraDays ? count(pregnancy.extraDays, 'day') : null) };
   return html`<div class="ring-wrap"><div class="ring" role="img" aria-label="${copy.pregnancy.ringLabel(counted.caption, counted.number)}">${pregnancyRing(true)}
       ${ringCentre({ ...counted, pill: html`${emoji('🤰')} ${copy.pregnancy.mode}`, pillPhase: 'pregnancy' })}</div></div>
+    ${featureParts('pregnancyCards')}
     <div class="card">
       <p class="eyebrow">${copy.pregnancy.mode}</p>
       <p class="m-0">${copy.pregnancy.onSince(shortDate(pregnancy.start), count(pregnancy.days, 'day'))}</p>
@@ -78,6 +79,7 @@ function activePregnancyToday(pregnancy) {
 function waitingAfterPregnancy(pregnancy) {
   return html`<div class="ring-wrap"><div class="ring" role="img" aria-label="${copy.pregnancy.waitingLabel}">${pregnancyRing(false)}
       ${ringCentre({ caption: copy.common.day, number: '?', under: copy.pregnancy.waitingShort })}</div></div>
+    ${featureParts('afterPregnancyCards', pregnancy)}
     <div class="due-prompt"><p class="headline">${emoji('🩸')} ${copy.pregnancy.periodBackQuestion}</p>
       <p class="foot before-buttons">${copy.pregnancy.endedOn(dayAndMonth(pregnancy.end), count(pregnancy.days, 'day'))}</p>
       <div class="btns"><button class="btn btn-period btn-sm" type="button" data-act="period-started-today">${copy.today.yesToday}</button><button class="btn btn-secondary btn-sm" type="button" data-act="add-period-start">${copy.pregnancy.startedEarlier}</button></div></div>
@@ -92,16 +94,18 @@ function duePrompt(daysLate) {
 }
 
 function comingUp() {
-  const { current, layout, predictions, confidence } = state.analysis;
+  const { current, layout, predictions, confidence, cyclesVary } = state.analysis;
   const next = predictions[0];
   const rows = [];
-  const change = current.daysLate ? null : nextPhaseChange(current.day, layout);
+  const change = current.daysLate || !current.phase ? null : nextPhaseChange(current.day, layout);
   const daysToPeriod = next && daysBetween(today(), next.start);
   if (change) {
     const inDays = change.startsOnDay - current.day;
     if (!next || inDays < daysToPeriod) rows.push(html`<div class="crow">${copy.today.phaseSoon(phaseLabel(change.phase), inDays, change.phase)}</div>`);
   }
-  if (next) {
+  if (!next) rows.push(html`<div class="crow">${featureParts('noPrediction')}</div>`);
+  else if (cyclesVary) rows.push(html`<div class="crow">${emoji('🩸')} ${featureParts('periodRange', next)}</div>`);
+  else {
     rows.push(html`<div class="crow">${emoji('🩸')} ${copy.today.periodExpected(dayAndMonth(next.start), daysToPeriod)}
       <span class="foot">${copy.today.periodMargin(count(next.margin, 'day'), copy.confidence.levels[confidence.level].toLowerCase())}</span></div>`);
   }
@@ -129,26 +133,47 @@ export function pregnancyChanceRow() {
     <p class="foot mt-4">${note}${copy.chance.disclaimer}</p>`;
 }
 
+const outlookRows = (phase) => (anyFeature('hidesPregnancyChance') || !phase
+  ? featureParts('todayRows', phase)
+  : [...featureParts('todayRows', phase), pregnancyChanceRow()]);
+
+function trackingWithoutPhases() {
+  const { current, predictions } = state.analysis;
+  const due = isDueNow();
+  const periodDay = periodDayToday(state.analysis);
+  const under = periodDay ? copy.today.periodDay(periodDay) : predictions.length > 0 && copy.today.ofAbout(current.length, false);
+  return html`<div class="ring-wrap"><div class="ring ring-static">${emptyRing()}
+      ${ringCentre({ caption: copy.common.day, number: current.day, under, pill: due && html`${emoji('🩸')} ${copy.today.periodDue}`, pillPhase: 'menstrual' })}</div></div>
+    ${featureParts('todayCards')}
+    <div class="card outlook">
+      ${due ? duePrompt(current.daysLate) : comingUp()}
+      ${outlookRows(null).map((row) => html`<hr class="hairline">${row}`)}
+    </div>
+    <div class="today-cta${due ? ' static' : ''}">${logButton()}</div>`;
+}
+
 function trackingToday() {
+  if (!state.analysis.phasesApply) return trackingWithoutPhases();
   const { current, periods, predictions } = state.analysis;
   const { phase } = current;
   const due = isDueNow();
   const periodDay = periodDayToday(state.analysis);
   const next = predictions[0];
-  let under = copy.today.ofAbout(current.length, periods.length < 2);
+  const { varyingRange } = state.analysis;
+  const expectedLength = varyingRange ? `${varyingRange.shortest}–${varyingRange.longest}` : current.length;
+  let under = copy.today.ofAbout(expectedLength, periods.length < 2);
   if (current.daysLate > 0) under = copy.today.daysLate(count(current.daysLate, 'day'));
   else if (periodDay) under = copy.today.periodDay(periodDay);
   const animate = !state.view.ringHasAnimated;
   state.view.ringHasAnimated = true;
   const ring = cycleRing({
     layout: state.analysis.layout,
-    day: current.day,
+    day: Math.min(current.day, current.length),
     phase,
     isLate: current.daysLate > 0,
     animate: animate && !prefersReducedMotion(),
     phaseEmoji: ringSize() >= SHOW_EMOJI_ON_RINGS_FROM ? phaseEmoji : null,
   });
-  const extraRows = anyFeature('hidesPregnancyChance') ? featureParts('todayRows', phase) : [...featureParts('todayRows', phase), pregnancyChanceRow()];
   return html`<div class="ring-wrap">
       <button class="ring" type="button" data-act="open-guide" data-phase="${phase}" aria-label="${copy.today.ringLabel(current.day, current.length, phaseName(phase), next && longDate(next.start))}" data-animate="${animate ? 1 : 0}">
         ${ring}
@@ -169,7 +194,7 @@ function trackingToday() {
       </button>
       <hr class="hairline">
       ${due ? duePrompt(current.daysLate) : comingUp()}
-      ${extraRows.map((row) => html`<hr class="hairline">${row}`)}
+      ${outlookRows(phase).map((row) => html`<hr class="hairline">${row}`)}
     </div>
     <div class="today-cta${due ? ' static' : ''}">${logButton()}</div>`;
 }

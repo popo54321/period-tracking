@@ -9,7 +9,7 @@ const PERIOD = 'unknown';
 const NO_FLOW = '';
 const HEAVINESS = ['light', 'medium', 'heavy'];
 
-const toggleIn = (list, item) => (list.includes(item) ? list.filter((other) => other !== item) : [...list, item]);
+export const toggleIn = (list, item) => (list.includes(item) ? list.filter((other) => other !== item) : [...list, item]);
 
 export const radio = (group, value, isChecked, label) =>
   html`<button type="button" role="radio" aria-checked="${isChecked}" data-log="${group}" data-value="${value}">${label}</button>`;
@@ -76,12 +76,12 @@ export function moodSection({ canPickSeveral = false, helper = null } = {}) {
   };
 }
 
-const chip = (group, item, isPressed) =>
+export const chip = (group, item, isPressed) =>
   html`<button type="button" class="chip" aria-pressed="${isPressed}" data-log="${group}" data-value="${item.id}">${hiddenEmoji(item.emoji)}${item.label}</button>`;
 
 export const symptomsSection = {
-  render: (draft) => html`<div class="section"><p class="eyebrow">${copy.log.symptoms}</p>
-      <div class="chips">${content.symptoms.map((symptom) => chip('symptom', symptom, draft.symptoms.includes(symptom.id)))}</div>
+  render: (draft, { data }) => html`<div class="section"><p class="eyebrow">${copy.log.symptoms}</p>
+      <div class="chips">${content.symptoms.filter((symptom) => draft.symptoms.includes(symptom.id) || (symptom.isOffered?.(data) ?? true)).map((symptom) => chip('symptom', symptom, draft.symptoms.includes(symptom.id)))}</div>
     </div>
     ${draft.symptoms.includes('cravings') && html`<div class="section craving-box"><p class="eyebrow">${copy.log.cravings}</p>
       <div class="chips">${content.cravings.map((craving) => chip('craving', craving, draft.cravings.includes(craving.id)))}</div>
