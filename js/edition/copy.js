@@ -34,7 +34,11 @@ export const copy = {
     moodOutlook: 'How you might feel',
     usualMood: (emoji, mood, share) => html`You've logged ${emoji} ${mood} on ${share}% of the days around now.`,
     comingUp: 'Coming up',
-    phaseSoon: (phase, days, name) => html`${phase}${name === 'premenstrual' ? ' days start' : ''} ${days === 1 ? 'from tomorrow' : `in ${days} days`}${name === 'follicular' ? '. Nearly there.' : ''}`,
+    phaseSoon: (phase, days, name) => {
+      const when = days === 1 ? 'tomorrow' : `in ${days} days`;
+      if (name === 'ovulation') return html`${phase} ${days === 1 ? 'maybe tomorrow' : `roughly ${when}`}, but it could be days out`;
+      return html`${phase}${name === 'premenstrual' ? ' days start' : ''} ${days === 1 ? 'from tomorrow' : when}${name === 'follicular' ? '. Nearly there.' : ''}`;
+    },
     periodExpected: (date, days) => `Period ~${date} · ${inDays(days)}`,
     periodLikely: (earliest, latest, confidence) => `likely ${earliest}–${latest} · ${confidence} confidence`,
     anyDayNow: (latest) => `Period any day now, most likely by ${latest}`,
