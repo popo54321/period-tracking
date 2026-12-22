@@ -12,7 +12,7 @@ import { noteSection } from './features/private-note.js';
 export const edition = {
   id: 'mycycle',
   name: 'My Cycle',
-  version: '1.0.1',
+  version: '1.0.2',
   wordmark: { text: 'MY CYCLE', mark: '.' },
   storageKey: 'mycycle.v1',
   copy,
