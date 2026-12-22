@@ -18,6 +18,8 @@ It then opens full screen with its own icon.
 - Everything is stored only in your phone's browser. No account, no server, no cloud.
 - It keeps its data separately from WATCHOUT!, even on the same phone.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
+- **A WATCHOUT! backup** can be imported in the same place. It replaces the log and leaves your settings alone.
+- A backup file is plain text and holds everything you've logged, private notes included. Think about who you send it to.
 
 ## What it does
 

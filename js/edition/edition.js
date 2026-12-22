@@ -19,11 +19,12 @@ import { pregnancyEnding } from './features/pregnancy-ending.js';
 export const edition = {
   id: 'mycycle',
   name: 'My Cycle',
-  version: '1.2.2',
+  version: '1.3.0',
   wordmark: { text: 'MY CYCLE', mark: '.' },
   storageKey: 'mycycle.v1',
   copy,
   content,
+  otherApp: { appName: 'WATCHOUT!' },
   features: [healthChecks, situation, hormoneGuide, workoutTips, selfCareTips, hardDaysHelp, tryingForABaby, pillTracker, whatHelped, doctorSummary, pregnancyEnding],
   logSheet: [flowSection({ heaviness: copy.log.heaviness }), heavySignsSection, painSection, energySection, pillSection, moodSection(), symptomsSection, whatHelpedSection, noteSection],
 };
