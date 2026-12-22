@@ -2,7 +2,7 @@
 
 A private period and cycle tracker for her, focused on self-care. It's a web app you add to your Home Screen. It works offline, and everything stays on your phone.
 
-My Cycle is the sister app of [WATCHOUT!](https://github.com/popo54321/period-tracking-for-gentlemen), the version for partners. WATCHOUT! is about watching out for her; My Cycle is about looking after yourself.
+My Cycle started as a copy of [WATCHOUT!](https://github.com/popo54321/period-tracking-for-gentlemen), an app for partners. They are now separate projects.
 
 **Open the app:** https://popo54321.github.io/period-tracking/
 
@@ -45,11 +45,11 @@ It then opens full screen with its own icon.
 
 ## For developers
 
-Plain HTML, CSS and JavaScript. There's no build step and no dependencies to install. Same code as WATCHOUT!, with its own wording, colours, icon, features and storage key (`mycycle.v1`).
+Plain HTML, CSS and JavaScript. There's no build step and no dependencies to install. Data is saved under the storage key `mycycle.v1`.
 
 ```
 index.html          page shell
-css/app.css         shared styles
+css/app.css         main styles
 css/edition.css     My Cycle's colours and the styles for its own features
 js/main.js          starts the app with this edition
 js/core/            cycle maths and storage, with no screen code
@@ -57,13 +57,13 @@ js/ui/              small screen helpers: templates, sheets, dialogs, the ring
 js/app/             screens, the log sheet and the app's actions
 js/edition/         what makes this My Cycle: wording, guide content and features
 sw.js               offline copy (bump VERSION when files change)
-tests/              shared tests, run with: npm test
+tests/              main tests, run with: npm test
 edition-tests/      tests for My Cycle's own features
-tools/              compare-shared-code.mjs checks the shared files match WATCHOUT!'s
+tools/              compare-shared-code.mjs is left over from the split and no longer needed
 docs/               phase guide and design spec (from WATCHOUT!)
 ```
 
-`css/app.css`, `js/main.js`, `js/core`, `js/ui`, `js/app`, `tests` and `tools` must stay identical in both repos. Each app differs only in `edition-tests`, `index.html`, the manifest, `sw.js`, `css/edition.css`, `js/edition`, its icons and its docs. After changing a shared file, copy it to the other repo and run `node tools/compare-shared-code.mjs ../period-tracking-for-gentlemen`.
+My Cycle started as a copy of WATCHOUT! but is now a separate project, so nothing here needs to match it.
 
 A feature in `js/edition/features` adds to the screens through named hooks (`todayCards`, `guideAfterAdvice`, `settingsSections` and others). Each part of the log sheet is a section listed in `js/edition/edition.js`.
 
