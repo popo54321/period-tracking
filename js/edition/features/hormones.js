@@ -100,7 +100,7 @@ function hormoneCard(phase) {
 }
 
 export const hormoneGuide = {
-  guideBeforeAdvice: (phase) => hormoneCard(phase),
+  guideBeforeAdvice: (phase) => (state.analysis.phasesApply ? hormoneCard(phase) : ''),
   actions: {
     'explain-hormones': () => openInfoSheet(copy.hormones.title, html`${hormones.list.map((hormone) => html`<p><b>${hormone.name}</b>: ${hormone.role}</p>`)}<p>${copy.hormones.chartNote}</p>`),
   },

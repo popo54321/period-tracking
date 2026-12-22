@@ -7,7 +7,7 @@ import { PHASES } from '../../core/phases.js';
 import { CYCLE_NOTE, LONGEST_TYPICAL_CYCLE } from '../../core/cycles.js';
 import { fertileWindow } from '../../core/fertility.js';
 import { needsAnswer } from '../../core/assessment.js';
-import { copy, featureParts } from '../edition.js';
+import { anyFeature, copy, featureParts } from '../edition.js';
 import { state, store, today } from '../state.js';
 import { render } from '../shell.js';
 import { cravingById, emoji, hiddenEmoji, moodById, phaseLabel } from '../phase-view.js';
@@ -19,12 +19,15 @@ const CYCLES_TO_UNLOCK_PATTERN = 3;
 const relativeDays = (date) => copy.common.inDays(daysBetween(today(), date));
 
 function nextPeriodCard() {
-  const { predictions, confidence } = state.analysis;
+  const { predictions, confidence, cyclesVary } = state.analysis;
   const next = predictions[0];
+  if (!next) {
+    return html`<div class="card"><p class="eyebrow">${copy.insights.nextPeriod}</p><p class="m-0">${featureParts('noPrediction')}</p></div>`;
+  }
   return html`<div class="card hero">
     <p class="eyebrow">${copy.insights.nextPeriod}</p>
-    <p class="hero-date">${shortDate(next.start)}</p>
-    <p class="sub mt-4">${copy.insights.likelyBetween(relativeDays(next.start), dayAndMonth(next.earliest), dayAndMonth(next.latest))}</p>
+    <p class="hero-date${cyclesVary ? ' range' : ''}">${cyclesVary ? `${dayAndMonth(next.earliest)} – ${dayAndMonth(next.latest)}` : shortDate(next.start)}</p>
+    ${!cyclesVary && html`<p class="sub mt-4">${copy.insights.likelyBetween(relativeDays(next.start), dayAndMonth(next.earliest), dayAndMonth(next.latest))}</p>`}
     <hr class="hairline">
     <div class="conf">${copy.confidence.title(copy.confidence.levels[confidence.level])}</div>
     <p class="foot mt-4 muted">${copy.confidence.reasons[confidence.reason](confidence)}</p>
@@ -34,7 +37,7 @@ function nextPeriodCard() {
 
 function laterPeriods() {
   const later = state.analysis.predictions.slice(1);
-  if (!later.length) return '';
+  if (!later.length || state.analysis.cyclesVary) return '';
   return html`<p class="eyebrow section-title follows-card">${copy.insights.then}</p><div class="card list-card">${later.map((prediction) => html`<div class="list-row"><span>${emoji('🩸')} ${shortDate(prediction.start)}</span><span class="r">±${count(prediction.margin, 'day')}</span></div>`)}</div>`;
 }
 
@@ -138,7 +141,11 @@ function cycleHistory() {
     ${rows.length > shown.length && html`<button class="btn-text center" type="button" data-act="show-all-history">${copy.insights.history.showAll(rows.length)}</button>`}`;
 }
 
-const learnedSoFar = () => html`${numbers()}<p class="eyebrow section-title">${copy.insights.pattern.title}</p>${patternSection()}${phaseTimingCard()}${cycleHistory()}`;
+const phasePattern = () => html`<p class="eyebrow section-title">${copy.insights.pattern.title}</p>${patternSection()}${phaseTimingCard()}`;
+
+const learnedSoFar = () => html`${numbers()}${state.analysis.phasesApply && phasePattern()}${cycleHistory()}${featureParts('insightsAfterHistory')}`;
+
+const showsFertility = () => state.analysis.phasesApply && !anyFeature('hidesFertility');
 
 function pregnancyCard(pregnancy) {
   return html`<div class="card hero">
@@ -157,8 +164,8 @@ function body() {
       <p class="sub">${copy.insights.emptyHint}</p></div>
       <button class="btn btn-primary" type="button" data-act="add-period-start">${copy.insights.addPeriodStart}</button>`;
   }
-  if (pregnancy) return html`${pregnancyCard(pregnancy)}${warningCards()}${learnedSoFar()}<p class="disclaimer">${copy.common.shortDisclaimer}</p>`;
-  return html`${nextPeriodCard()}${laterPeriods()}${warningCards()}${fertilityCard()}${featureParts('insightsCards')}${learnedSoFar()}
+  if (pregnancy) return html`${featureParts('insightsAlerts')}${pregnancyCard(pregnancy)}${warningCards()}${learnedSoFar()}<p class="disclaimer">${copy.common.shortDisclaimer}</p>`;
+  return html`${featureParts('insightsAlerts')}${nextPeriodCard()}${laterPeriods()}${warningCards()}${showsFertility() && fertilityCard()}${featureParts('insightsCards')}${learnedSoFar()}
     <p class="disclaimer">${copy.common.disclaimer}</p>`;
 }
 

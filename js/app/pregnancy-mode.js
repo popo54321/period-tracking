@@ -4,7 +4,7 @@ import { confirmAction } from '../ui/dialog.js';
 import { showToast } from '../ui/toast.js';
 import { vibrate } from '../ui/device.js';
 import { addDays, daysBetween } from '../core/dates.js';
-import { copy } from './edition.js';
+import { anyFeature, copy } from './edition.js';
 import { state, store, today } from './state.js';
 import { render } from './shell.js';
 import { switchRow, settingsGroup } from './settings-rows.js';
@@ -35,13 +35,18 @@ function turnOn() {
     onConfirm: () => changePregnancies((records) => {
       const latest = records.at(-1);
       const endedYesterdayOrLater = latest?.end && latest.end >= addDays(today(), -1);
-      if (endedYesterdayOrLater) latest.end = null;
-      else records.push({ start: today(), end: null });
+      if (endedYesterdayOrLater) {
+        latest.end = null;
+        delete latest.outcome;
+      } else records.push({ start: today(), end: null });
     }, { message: copy.pregnancy.turnedOn, vibration: 'confirm' }),
   });
 }
 
 function turnOff(record) {
+  const deleteRecord = () => changePregnancies((records) => records.splice(records.indexOf(record), 1), { message: copy.pregnancy.deletedMistake });
+  const end = (outcome, message) => changePregnancies(() => { Object.assign(record, { end: today(), outcome }); }, { message, vibration: 'confirm' });
+  if (anyFeature('asksHowPregnancyEnded', { end, deleteRecord })) return;
   confirmAction({
     title: copy.pregnancy.turnOffTitle,
     message: copy.pregnancy.turnOffMessage(count(daysBetween(record.start, today()) + 1, 'day')),
@@ -50,7 +55,7 @@ function turnOff(record) {
     alternative: {
       label: copy.pregnancy.deleteMistake,
       tone: 'danger',
-      onSelect: () => changePregnancies((records) => records.splice(records.indexOf(record), 1), { message: copy.pregnancy.deletedMistake }),
+      onSelect: deleteRecord,
     },
     onConfirm: () => changePregnancies(() => { record.end = today(); }, { message: copy.pregnancy.turnedOff, vibration: 'confirm' }),
   });

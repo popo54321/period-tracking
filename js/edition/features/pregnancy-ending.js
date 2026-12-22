@@ -1,0 +1,50 @@
+import { html } from '../../ui/html.js';
+import { openSheet } from '../../ui/sheet.js';
+import { emoji } from '../../app/phase-view.js';
+import { remember, recall } from '../../app/device-memory.js';
+import { render } from '../../app/shell.js';
+import { copy } from '../copy.js';
+
+const OUTCOMES = ['birth', 'ended', 'private'];
+const AFTER_CLOSING_MS = 50;
+const HIDDEN_CARD = 'pregnancyCardHidden';
+
+function askWhatHappened({ end, deleteRecord }) {
+  const choose = (sheet, action) => () => {
+    sheet.close();
+    setTimeout(action, AFTER_CLOSING_MS);
+  };
+  openSheet({
+    title: copy.pregnancyEnding.title,
+    body: () => html`<p class="sub">${copy.pregnancyEnding.hint}</p>
+      <div class="ending-choices">${OUTCOMES.map((outcome) => html`<button class="btn btn-secondary" type="button" data-outcome="${outcome}">${copy.pregnancyEnding.outcomes[outcome].label}</button>`)}
+      <button class="btn-text danger center" type="button" data-mistake>${copy.pregnancy.deleteMistake}</button></div>`,
+    onRender(element, sheet) {
+      for (const button of element.querySelectorAll('[data-outcome]')) {
+        const { outcome } = button.dataset;
+        button.onclick = choose(sheet, () => end(outcome, copy.pregnancyEnding.outcomes[outcome].toast));
+      }
+      element.querySelector('[data-mistake]').onclick = choose(sheet, deleteRecord);
+    },
+  });
+  return true;
+}
+
+function afterCard({ outcome, end }) {
+  const card = copy.pregnancyEnding.outcomes[outcome]?.card;
+  if (!card || recall(HIDDEN_CARD) === end) return '';
+  return html`<div class="card"><p class="headline m-0">${emoji(card.emoji)} ${card.title}</p>
+    ${card.lines.map((line) => html`<p class="sub mt-8">${line}</p>`)}
+    <div class="card-link-end"><button class="btn-text" type="button" data-act="hide-pregnancy-card" data-end="${end}">${copy.pregnancyEnding.hide}</button></div></div>`;
+}
+
+export const pregnancyEnding = {
+  asksHowPregnancyEnded: askWhatHappened,
+  afterPregnancyCards: afterCard,
+  actions: {
+    'hide-pregnancy-card': ({ dataset: { end } }) => {
+      remember(HIDDEN_CARD, end);
+      render({ keepScroll: true });
+    },
+  },
+};
