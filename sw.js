@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-1.3.0';
+const VERSION = 'mycycle-1.4.0';
 const FILES = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const FILES = [
   './js/app/late-period.js',
   './js/app/log-sections.js',
   './js/app/log-sheet.js',
+  './js/app/other-app.js',
   './js/app/phase-view.js',
   './js/app/pregnancy-mode.js',
   './js/app/screens/calendar.js',
@@ -42,6 +43,7 @@ const FILES = [
   './js/core/phases.js',
   './js/core/pregnancy.js',
   './js/core/set-aside.js',
+  './js/core/shared-log.js',
   './js/core/statistics.js',
   './js/core/store.js',
   './js/edition/content.js',

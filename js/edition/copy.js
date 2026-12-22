@@ -212,6 +212,7 @@ export const copy = {
   },
 
   log: {
+    severalMoods: 'Pick all that fit. Mixed days are normal.',
     today: (date) => `Today · ${date}`,
     previousDay: 'Previous day',
     nextDay: 'Next day',
@@ -390,7 +391,7 @@ export const copy = {
     yourData: 'Your data',
     exportBackup: 'Export backup',
     importBackup: 'Import backup',
-    dataNote: "It all lives on this phone. Export a backup now and then so a lost phone doesn't mean a lost history. You can import a WATCHOUT! backup here too. A backup holds everything you've logged, private notes included, so think about who you send it to.",
+    dataNote: "It all lives on this phone. Export a backup now and then so a lost phone doesn't mean a lost history. If WATCHOUT! is on this phone too, both apps show the same log. You can also import a WATCHOUT! backup from another phone. A backup holds everything you've logged, private notes included, so think about who you send it to.",
     about: 'About',
     howPredictionsWork: 'How predictions work',
     researchLabels: 'What the research labels mean',
@@ -404,7 +405,7 @@ export const copy = {
     aboutNote: "Not medical advice. Not contraception. Every body is different, and you know yours best.",
     erase: 'Erase all data',
     eraseTitle: 'Erase everything?',
-    eraseMessage: "All your cycles, moods, notes and settings on this phone will be gone. You can't undo this.",
+    eraseMessage: "All your cycles, moods, notes and settings here will be gone. If WATCHOUT! is on this phone, its log goes too. You can't undo this.",
     eraseConfirm: 'Hold to erase everything',
     exportFirst: 'Export a backup first',
     erased: 'All clear. Fresh start.',

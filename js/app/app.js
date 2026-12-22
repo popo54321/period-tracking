@@ -1,4 +1,5 @@
 import { createStore } from '../core/store.js';
+import { SHARED_LOG_KEY } from '../core/shared-log.js';
 import { keepBehindLayers } from '../ui/layers.js';
 import { fitToScreen } from '../ui/fit-to-screen.js';
 import { edition, useEdition } from './edition.js';
@@ -10,6 +11,7 @@ import { installActions } from './install-hint.js';
 import { infoActions } from './info-sheets.js';
 import { pregnancyActions } from './pregnancy-mode.js';
 import { bleedActions } from './bleed-question.js';
+import { followTheOtherApp } from './other-app.js';
 import { backupActions } from './backup.js';
 import { todayActions, todayScreen } from './screens/today.js';
 import { guideActions, guideScreen } from './screens/guide.js';
@@ -35,11 +37,13 @@ const SHARED_ACTIONS = [
 function storeFor({ storageKey, name, logSheet, features, otherApp }) {
   return createStore({
     key: storageKey,
+    logKey: SHARED_LOG_KEY,
     appName: name,
     logFields: logSheet.flatMap((section) => section.fields ?? []),
     settings: Object.assign({}, ...features.map((feature) => feature.settings)),
     deviceOnly: features.flatMap((feature) => feature.deviceOnly ?? []),
     otherApp,
+    speaksForHer: true,
   });
 }
 
@@ -67,6 +71,7 @@ export function startApp(chosenEdition) {
     if (state.data.onboarded) render({ keepScroll: true });
   });
   rerenderWhenTheDayChanges();
+  followTheOtherApp();
   for (const feature of edition.features) feature.install?.();
   showTabFromAddress();
   passGatesThenRender();

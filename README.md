@@ -18,6 +18,7 @@ It then opens full screen with its own icon.
 - Everything is stored only in your phone's browser. No account, no server, no cloud.
 - It keeps its data separately from WATCHOUT!, even on the same phone.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
+- **One log with WATCHOUT!:** if both apps are installed from the same browser on one phone (Android), they show and edit the same log. Each app keeps its own settings, and WATCHOUT! never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
 - **A WATCHOUT! backup** can be imported in the same place. It replaces the log and leaves your settings alone.
 - A backup file is plain text and holds everything you've logged, private notes included. Think about who you send it to.
 
@@ -25,7 +26,7 @@ It then opens full screen with its own icon.
 
 - **Today:** a ring showing your cycle day and phase, a mood outlook, what's coming up and how to move today.
 - **Guide:** for each phase: what your hormones are doing (with a chart lined up to your cycle), workout ideas, food, sleep and mind tips, "Be kind to yourself" tips, and 18 categories on how you may feel. Each is labelled with how strong the evidence is.
-- **Daily log:** period (with light/medium/heavy and signs of heavy bleeding), pelvic pain and whether it stopped you doing things, energy, mood, symptoms, cravings, what helped, an optional pill tick and a short private note. Works for any past day.
+- **Daily log:** period (with light/medium/heavy and signs of heavy bleeding), pelvic pain and whether it stopped you doing things, energy, moods (as many as fit), symptoms, cravings, what helped, an optional pill tick and a short private note. Works for any past day.
 - **Calendar:** colour-coded phases, logged and predicted periods, estimated ovulation, pill days.
 - **Insights:** next 3 periods with date ranges, how confident the app is, your stats, your own mood pattern, and your pill record.
 - **Worth mentioning to your doctor:** Insights points out patterns such as repeated heavy bleeding, severe period pain or bleeding after sex. A few signs, like strong pain when a period is late, say to get help today.

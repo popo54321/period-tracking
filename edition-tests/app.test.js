@@ -53,7 +53,7 @@ async function open(t, data) {
     }, { key: KEY, value: JSON.stringify({ onboarded: true, settings: {}, logs: periodLogs(STARTS, { days: 4 }), ...data }) });
   }
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  const saved = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), KEY);
+  const saved = () => page.evaluate((key) => ({ ...JSON.parse(localStorage.getItem(key)), ...JSON.parse(localStorage.getItem('cyclelog.v1') ?? '{}') }), KEY);
   const body = () => page.innerText('#app');
   const shot = (name, fullPage = false) => SHOTS && page.waitForTimeout(400).then(() => page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage }));
   const visitEveryTab = async () => {
@@ -77,10 +77,11 @@ test('pain, heavy signs and what helped can be logged, and a repeat raises a che
   await page.click('[data-log=helped][data-value=heat]');
   await shot('log');
   await page.click('[data-save]');
-  await page.waitForFunction(({ key, date }) => JSON.parse(localStorage.getItem(key)).logs[date], { key: KEY, date: TODAY });
+  await page.waitForFunction(({ date }) => JSON.parse(localStorage.getItem('cyclelog.v1'))?.logs[date], { key: KEY, date: TODAY });
   const entry = (await saved()).logs[TODAY];
   assert.deepEqual([entry.pain, entry.limited, entry.signs, entry.helped], ['severe', true, ['soaked'], ['heat']]);
   await page.click('[data-tab=insights]');
+  await page.click('[data-act=answer-bleed][data-answer=period]');
   assert.match(await body(), /Signs of heavy or long bleeding in 2 of your last 3 periods/);
   await shot('insights-check');
   assert.deepEqual(errors, []);
@@ -169,7 +170,7 @@ test('ending pregnancy mode asks gently and remembers the answer', { skip }, asy
   await shot('ending');
   await page.fill('[data-date-field]', '2026-12-18');
   await page.click('[data-outcome=ended]');
-  await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).pregnancies[0].end, KEY);
+  await page.waitForFunction((key) => JSON.parse(localStorage.getItem('cyclelog.v1'))?.pregnancies[0].end, KEY);
   assert.deepEqual((await saved()).pregnancies[0], { start: '2026-12-15', end: '2026-12-18', outcome: 'ended' });
   await page.click('[data-tab=today]');
   assert.match(await body(), /Take the time you need/);
@@ -182,11 +183,11 @@ test('ending pregnancy mode asks gently and remembers the answer', { skip }, asy
 test('a short bleed soon after a period is asked about', { skip }, async (t) => {
   const logs = { ...periodLogs(STARTS, { days: 4 }), ...periodLogs(['2026-12-19'], { days: 1 }) };
   const { page, errors, body, saved } = await open(t, { logs });
-  assert.match(await body(), /Day 15/);
+  assert.match(await body(), /day\s+15\b/i);
   await page.click('[data-act=answer-bleed][data-answer=period]');
-  await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).bleedNotes?.['2026-12-19'], KEY);
+  await page.waitForFunction((key) => JSON.parse(localStorage.getItem('cyclelog.v1'))?.bleedNotes?.['2026-12-19'], KEY);
   assert.equal((await saved()).bleedNotes['2026-12-19'], 'period');
-  assert.match(await body(), /Day 3/);
+  assert.match(await body(), /day\s+3\b/i);
   assert.deepEqual(errors, []);
 });
 
