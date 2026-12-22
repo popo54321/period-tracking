@@ -59,7 +59,6 @@ js/edition/         what makes this My Cycle: wording, guide content and feature
 sw.js               offline copy (bump VERSION when files change)
 tests/              main tests, run with: npm test
 edition-tests/      tests for My Cycle's own features
-tools/              compare-shared-code.mjs is left over from the split and no longer needed
 docs/               phase guide and design spec (from WATCHOUT!)
 ```
 

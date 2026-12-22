@@ -486,7 +486,7 @@ export const copy = {
     urgentTitle: 'Get this checked today',
     note: "This isn't a diagnosis. It only means your log shows something doctors like to know about. If you feel faint or have sudden strong pain, get medical help straight away.",
     items: {
-      pregnancy: () => 'Bleeding or strong pain in pregnancy should always be checked. Call your midwife, doctor or maternity unit today. If the bleeding is heavy, the pain is severe or you feel faint, get emergency help.',
+      pregnancy: () => 'Bleeding or strong pain in pregnancy should always be checked. Call your midwife, doctor or maternity unit today. Call an ambulance if you soak a pad soon after putting it on, have severe tummy pain or pain in your shoulder, or feel faint.',
       heavyBleeding: ({ periodsAffected, periodsCompared }) => `Signs of heavy bleeding in ${periodsAffected} of your last ${periodsCompared} periods. There are treatments that help, and a blood test can check your iron.`,
       periodPain: ({ periodsAffected, periodsCompared }) => `Severe pain, or pain that stopped you doing things, in ${periodsAffected} of your last ${periodsCompared} periods. You don't have to just put up with it.`,
       painBetween: ({ days }) => `Bad pelvic pain on ${days} days outside your period in the last 3 months.`,
@@ -554,8 +554,8 @@ export const copy = {
           lines: [
             "Bleeding in the first weeks after birth isn't a period. Log it as spotting so I don't count it.",
             'You can get pregnant again before your first period, even while breastfeeding.',
-            'Feeling low for more than 2 weeks? Tell your midwife or doctor. It\'s common and there is help.',
-            'Very heavy bleeding, a fever, or strong pain: get medical help straight away.',
+            'Feeling low for more than 2 weeks, or struggling to cope sooner? Tell your midwife or doctor. It\'s common and there is help.',
+            'Very heavy bleeding, a fever, strong pain or feeling faint: get medical help straight away.',
           ],
         },
       },
@@ -568,7 +568,7 @@ export const copy = {
           lines: [
             "However you feel about it is okay. If it's hard, talk to someone you trust or your doctor.",
             'You may bleed for a while. Log it as spotting so I don\'t count it as a period.',
-            'Very heavy bleeding, a fever, or strong pain: get medical help straight away.',
+            'Very heavy bleeding, a fever, strong pain or feeling faint: get medical help straight away.',
             'You can get pregnant again before your first period comes back.',
           ],
         },
