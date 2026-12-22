@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-1.2.1';
+const VERSION = 'mycycle-1.2.2';
 const FILES = [
   './',
   './index.html',
@@ -100,14 +100,18 @@ self.addEventListener('activate', (event) => {
 
 function fetchAndRemember(request) {
   return fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' }).then((response) => {
+    if (!response.ok) throw new Error(`${request.url} answered ${response.status}`);
     const saved = response.clone();
     caches.open(VERSION).then((cache) => cache.put(request, saved));
     return response;
   });
 }
 
-function fromCache(request) {
-  return caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'));
+// Only a page may fall back to index.html. A script that gets a page instead would leave the screen blank.
+async function fromCache(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  return (request.mode === 'navigate' && await caches.match('./index.html')) || Response.error();
 }
 
 self.addEventListener('fetch', (event) => {

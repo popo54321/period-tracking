@@ -97,9 +97,9 @@ Day numbers are for a 28-day cycle with a 5-day period. The app shifts them to f
 #### 👀 Jealousy
 
 - **Menstrual:** No clear pattern here. [Little research]
-- **Follicular:** No clear pattern here either. [Little research]
+- **Follicular:** No clear pattern here. [Little research]
 - **Ovulation:** Studies don't agree on this one. [Little research]
-- **Luteal:** No clear pattern here either. [Little research]
+- **Luteal:** No clear pattern here. [Little research]
 - **Pre-period:** If you're feeling low, it's easier to read too much into a late reply or a "like". Check the facts first. [Little research]
 
 ### DECISIONS & MONEY

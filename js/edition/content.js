@@ -303,9 +303,9 @@ export const topics = [
     name: 'Jealousy',
     byPhase: {
       menstrual: { text: 'No clear pattern here.', research: 'little' },
-      follicular: { text: 'No clear pattern here either.', research: 'little' },
+      follicular: { text: 'No clear pattern here.', research: 'little' },
       ovulation: { text: "Studies don't agree on this one.", research: 'little' },
-      luteal: { text: 'No clear pattern here either.', research: 'little' },
+      luteal: { text: 'No clear pattern here.', research: 'little' },
       premenstrual: {
         text: 'If you\'re feeling low, it\'s easier to read too much into a late reply or a "like". Check the facts first.',
         research: 'little',
