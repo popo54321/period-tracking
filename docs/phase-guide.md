@@ -1,237 +1,245 @@
-# My Cycle – Phase guide (draft for review)
+# My Cycle: phase guide
 
-This is the text the app shows when you tap a phase. Each line has an
-evidence label so nobody mistakes a rough tendency for a rule. The app shows
-these labels as "Well researched", "Some research" and "Little research":
+This is the text the app shows when you tap a phase. It's copied from `js/edition/content.js`. If the two ever differ, the app is right.
 
-- **[Strong]** (Well researched) – many studies agree, and most women notice it
-- **[Moderate]** (Some research) – a few studies found it, or lots of women report it
-- **[Weak]** (Little research) – small or mixed studies; plenty of women won't notice it
+Each line has a label for how much research backs it up:
 
-Every woman is different. After a few logged cycles, the app replaces these
-general lines with your own pattern where it has enough data.
+- **Well researched:** lots of studies agree. It still won't be true for everyone.
+- **Some research:** a few studies found it, or lots of women report it.
+- **Little research:** small or mixed studies, or hardly any.
 
-Day numbers assume a 28-day cycle. The app shifts them to fit your real cycle
-length: the second half (ovulation to next period) stays about 14 days, and
-the first half stretches or shrinks.
+Day numbers are for a 28-day cycle with a 5-day period. The app shifts them to fit your own cycle: the days after ovulation stay close to the same, and the first half stretches or shrinks. Where the dates come from is in [science.md](science.md).
 
 ---
 
 ## The five phases
 
-| # | Phase | Days (28-day cycle) | One-line summary |
-|---|---|---|---|
-| 1 | 🩸 Menstrual | 1–5 | Low battery. Time to rest and be cosy. |
-| 2 | 🌱 Follicular | 6–12 | Your energy and mood are climbing. |
-| 3 | ✨ Ovulation | 13–16 | Your top energy, confidence and desire. |
-| 4 | 🌙 Luteal | 17–22 | Calmer and slowing down. Tiredness may creep in. |
-| 5 | 🌧️ PMS | 23–28 | Feelings run closer to the surface. Go gently. |
+| Phase | Days (28-day cycle) | Summary |
+|---|---|---|
+| 🩸 Menstrual | 1–5 | Low battery for lots of us. Rest and get cosy. |
+| 🌱 Follicular | 6–12 | Some of us feel lighter and brighter. |
+| ✨ Ovulation | 13–16 | Desire is often higher. Some of us feel a bit brighter too. |
+| 🌙 Luteal | 17–22 | Some of us slow down and feel more tired. |
+| 🌧️ Pre-period | 23–28 | Feelings can sit closer to the surface. When it's hard, it's often called PMS. Go gently. |
 
 ---
 
-## Categories
+## How you may feel
 
 ### YOUR MOOD
 
 #### 💧 Emotions
-- **Menstrual:** Relief that the run-up is over, but you may feel tired and low. Mood often lifts after day 2–3. [Moderate]
-- **Follicular:** Often your most stable, positive mood. Things roll off more easily. [Moderate]
-- **Ovulation:** Often upbeat and outgoing. [Moderate]
-- **Luteal:** Calmer and more inward. Small things may start to land harder. [Moderate]
-- **PMS:** Feelings can hit harder now: quicker tears, mood swings. It's real, and it's common. [Strong]
+
+- **Menstrual:** If the run-up was hard, this can be a relief. You might still feel tired or low. It often eases within a few days. [Some research]
+- **Follicular:** Some of us feel brighter and steadier now. [Some research]
+- **Ovulation:** You might feel a little brighter and more outgoing. It's usually a small lift. [Some research]
+- **Luteal:** Often much the same as any other week. For some of us, the pre-period feelings start here. [Little research]
+- **Pre-period:** Some of us get quicker tears and mood swings. Some of us feel no different. Both are normal, and if it's hard for you, it's real. [Well researched]
 
 #### 🧨 Patience
-- **Menstrual:** Patience may run low on heavy or painful days. [Moderate]
-- **Follicular:** Patience high. [Moderate]
-- **Ovulation:** Patience high. [Moderate]
-- **Luteal:** Patience may slowly shrink. [Moderate]
-- **PMS:** Shortest fuse. Things you shrug off all month (dishes, loud chewing, lateness) may suddenly get to you. [Strong]
+
+- **Menstrual:** Runs low on heavy or painful days. [Some research]
+- **Follicular:** It might be easier to find. [Little research]
+- **Ovulation:** Often still easy to find. [Little research]
+- **Luteal:** It may start to run a bit shorter. [Little research]
+- **Pre-period:** Your fuse may be shorter. Things you shrug off all month (dishes, loud chewing, people being late) can suddenly get to you. [Some research]
 
 #### 🪞 Self-worth
-- **Menstrual:** You may feel puffy or less attractive. It passes. [Moderate]
-- **Follicular:** Confidence returning. [Moderate]
-- **Ovulation:** You may feel your most attractive and want to dress up or take photos. [Moderate]
-- **Luteal:** Confidence steady, maybe slipping a little. [Weak]
-- **PMS:** You may be harder on yourself about looks, work or your relationship. Try not to trust that voice too much. [Moderate]
+
+- **Menstrual:** You might feel puffy or less attractive. It passes. [Some research]
+- **Follicular:** Confidence may pick up a little. [Some research]
+- **Ovulation:** Lots of us feel a bit more attractive now. It's a small lift, and not everyone gets it. [Some research]
+- **Luteal:** Confidence steady, maybe slipping a little. [Little research]
+- **Pre-period:** You might be harder on yourself about your looks, work or relationship. Don't believe everything that voice says. [Some research]
 
 #### 🌋 Reactions
-- **Menstrual:** Pain can make you quicker to snap. [Moderate]
-- **Follicular:** Reactions feel in proportion. [Moderate]
-- **Ovulation:** Reactions in proportion, maybe more playful. [Weak]
-- **Luteal:** You may start taking things more personally. [Weak]
-- **PMS:** Strongest reactions. Your feelings are real, even if the trigger seems small. A pause before replying can help. [Strong]
+
+- **Menstrual:** Pain can make you quicker to snap. [Some research]
+- **Follicular:** It may be easier to take things in your stride. [Little research]
+- **Ovulation:** You might feel a bit more playful. [Little research]
+- **Luteal:** You might start taking things more personally. [Little research]
+- **Pre-period:** You may react more strongly than usual. That doesn't mean you're wrong. Take a breath before you reply. [Some research]
 
 #### 🌀 Stress
-- **Menstrual:** Moderate; physical discomfort adds to it. [Moderate]
-- **Follicular:** You may handle stress best now. [Moderate]
-- **Ovulation:** Stress tends to feel manageable. [Weak]
-- **Luteal:** Stress may feel harder to handle. [Weak]
-- **PMS:** You may worry more, overthink or feel overwhelmed sooner. [Strong]
+
+- **Menstrual:** Pain and tiredness can make stress feel heavier. [Some research]
+- **Follicular:** Stress may feel easier to handle. [Little research]
+- **Ovulation:** Stress may still feel manageable. [Little research]
+- **Luteal:** Stress might be a bit harder to shake off. [Little research]
+- **Pre-period:** You may worry more, or feel overwhelmed sooner. [Some research]
 
 ### RELATIONSHIPS
 
 #### 🔥 Sex & desire
-- **Menstrual:** Often lower, though some women feel more desire during or just after. [Moderate]
-- **Follicular:** Desire building. [Moderate]
-- **Ovulation:** Highest desire of the cycle for many women. You may feel flirtier and notice attraction more. [Strong]
-- **Luteal:** Desire may drop off. Cuddles can appeal more than sex. [Moderate]
-- **PMS:** Often low; bloating and sore breasts don't help. It's fine to say no. [Moderate]
+
+- **Menstrual:** Often lower, though some of us want it more during or just after. [Some research]
+- **Follicular:** Desire may start to build. [Some research]
+- **Ovulation:** On average, desire is highest around now. You might notice it, or you might not. [Well researched]
+- **Luteal:** Desire often dips a little. Cuddles can win over sex. [Some research]
+- **Pre-period:** It may be lower. Bloating and sore breasts don't help. Any day of the month, you don't owe anyone a yes. [Some research]
 
 #### 🫂 Closeness
-- **Menstrual:** You may want comfort: blankets, a hot water bottle, being looked after. [Moderate]
-- **Follicular:** You may feel sociable and want to see friends. [Moderate]
-- **Ovulation:** You may feel most affectionate and enjoy attention. [Moderate]
-- **Luteal:** Home-body mode. Quiet nights in. [Moderate]
-- **PMS:** You may swing between "hold me" and "leave me alone" in the same hour. It's fine to say which you need. [Moderate]
+
+- **Menstrual:** You might want comfort: blankets, a hot water bottle, being looked after. [Little research]
+- **Follicular:** You might feel more like seeing your friends. [Some research]
+- **Ovulation:** You might feel more affectionate, and enjoy a bit of attention. [Little research]
+- **Luteal:** A quiet night in might appeal. [Little research]
+- **Pre-period:** You might want a hug one minute and space the next. Tell people which one you need. [Little research]
 
 #### 🗣️ Conflict
-- **Menstrual:** Heavy talks can wait on painful days. [Moderate]
-- **Follicular:** Often the best time to talk through problems calmly. [Moderate]
-- **Ovulation:** Good for talking things through; you may feel more forgiving. [Weak]
-- **Luteal:** OK for talks, but keep them short. [Weak]
-- **PMS:** Things may feel bigger now. If it can wait, note it down and raise it in a week or two. [Strong]
+
+- **Menstrual:** Heavy talks can wait on painful days. [Little research]
+- **Follicular:** A good time to talk things through, if you feel up to it. [Little research]
+- **Ovulation:** Also fine for talking things through. [Little research]
+- **Luteal:** Fine for talks. Pick a moment when you're not tired. [Little research]
+- **Pre-period:** Things can feel bigger now. If it can wait and you'd like it to, write it down and come back to it. If someone is treating you badly, that's not your cycle, and it doesn't have to wait. [Little research]
 
 #### 👀 Jealousy
-- **Menstrual:** Low to moderate. [Weak]
-- **Follicular:** You may feel secure. [Weak]
-- **Ovulation:** You may notice other people more, and feel a bit more jealous of rivals. [Weak]
-- **Luteal:** Secure, or wanting a little more closeness. [Weak]
-- **PMS:** You may read more into a late reply or a "like". Check the facts before you act on the feeling. [Moderate]
+
+- **Menstrual:** No clear pattern here. [Little research]
+- **Follicular:** No clear pattern here either. [Little research]
+- **Ovulation:** Studies don't agree on this one. [Little research]
+- **Luteal:** No clear pattern here either. [Little research]
+- **Pre-period:** If you're feeling low, it's easier to read too much into a late reply or a "like". Check the facts first. [Little research]
 
 ### DECISIONS & MONEY
 
 #### 🎲 Impulse: saying yes to things
-- **Menstrual:** Comfort-driven: treats, takeaway, "I deserve this" buys. [Weak]
-- **Follicular:** More up for new things and saying yes to plans, while still thinking it through. [Weak]
-- **Ovulation:** You may feel most adventurous, keener on spontaneous plans and bold ideas. [Weak]
-- **Luteal:** Back to cautious and routine. [Weak]
-- **PMS:** Impulses can be emotional: "treat myself" buys and snap decisions to feel better. Sleep on anything big. [Moderate]
+
+- **Menstrual:** Comfort might win: treats, takeaway, "I deserve this" buys. [Little research]
+- **Follicular:** You might be more up for new things. [Little research]
+- **Ovulation:** Spontaneous plans might appeal more. [Little research]
+- **Luteal:** Probably much the same as usual. [Little research]
+- **Pre-period:** If you're feeling low, a quick treat can be tempting. Sleep on anything big. [Little research]
 
 #### 🗺️ Openness to plans
-- **Menstrual:** You may not feel like plans. Easy, cosy things suit this time. [Moderate]
-- **Follicular:** A good time to plan trips or try something new. Curiosity tends to rise. [Moderate]
-- **Ovulation:** Probably up for going out and meeting people. Great for outings and dates. [Moderate]
-- **Luteal:** You may prefer routine and staying in. [Weak]
-- **PMS:** New ideas may feel like pressure. It's fine to say "let's talk next week". [Moderate]
+
+- **Menstrual:** You might not feel like plans. Easy, cosy things suit this week. [Some research]
+- **Follicular:** You might feel readier for plans or something new. [Little research]
+- **Ovulation:** You might feel more like going out and meeting people. [Some research]
+- **Luteal:** Routine and staying in might feel good. [Little research]
+- **Pre-period:** You may feel less sociable. "Let's talk next week" is a fine answer. [Some research]
 
 #### 🧠 Thinking & decisions
-Research finds no real change in reasoning, memory or intelligence across the cycle. What changes is mood, and mood colours how things feel.
-- **Menstrual:** Your thinking is clear, but tiredness and pain can make focus harder. [Moderate]
-- **Follicular:** You may feel focused and motivated. A good time to plan and decide. [Weak]
-- **Ovulation:** You may feel confident and willing to take a bit more risk. [Weak]
-- **Luteal:** Steady and detail-focused. [Weak]
-- **PMS:** Your logic is the same, but feelings are louder. Some women notice brain fog. Write things down and revisit them. [Moderate]
+
+- **Menstrual:** Your thinking is clear, but tiredness and pain can make it harder to focus. [Some research]
+- **Follicular:** You may feel more motivated. [Little research]
+- **Ovulation:** You might feel a bit bolder. The studies are small and don't agree. [Little research]
+- **Luteal:** Your thinking is as good as any other week. [Some research]
+- **Pre-period:** Your logic is the same, your feelings are just louder. Some of us get brain fog. Write things down and come back to them. [Some research]
+
+Big studies find no clear change in reasoning, memory or intelligence across the cycle. What can change is mood, and mood colours how things feel.
 
 #### 🛍️ Spending
-- **Menstrual:** Comfort buys: food, cosy things, treats. [Weak]
-- **Follicular:** Normal spending. [Weak]
-- **Ovulation:** Some studies find more spending on clothes, beauty and looks. [Moderate]
-- **Luteal:** Normal to rising. [Weak]
-- **PMS:** More impulse buying. Sales and online baskets can be harder to resist. [Moderate]
+
+- **Menstrual:** Maybe a few comfort buys: food, cosy things, treats. [Little research]
+- **Follicular:** Probably no different. [Little research]
+- **Ovulation:** You may have heard we buy more clothes now. The research is thin. [Little research]
+- **Luteal:** One survey found we're a little looser with money in the second half of the cycle. The effect was small. [Little research]
+- **Pre-period:** Some of us shop to cheer ourselves up. Not sure? Leave it in the basket overnight. [Little research]
 
 ### BODY
 
 #### ⚡ Energy
-- **Menstrual:** You may feel tired and heavy. Cramps and back pain are common. [Strong]
-- **Follicular:** Energy rises day by day. You may feel lighter. [Moderate]
-- **Ovulation:** Highest energy of the cycle for many women. [Moderate]
-- **Luteal:** Energy dips. Your body runs slightly warmer, so you may feel hot. [Moderate]
-- **PMS:** Bloating, sore breasts, headaches and heavy legs are common. [Strong]
+
+- **Menstrual:** Often tired and heavy, with cramps or backache. Bloating often peaks around day 1. [Well researched]
+- **Follicular:** Lots of us feel lighter once our period is over. [Little research]
+- **Ovulation:** Some of us feel more energetic now, others feel no different. Go by your own days. [Little research]
+- **Luteal:** You might feel a bit more tired. Your body runs slightly warmer, so you might feel hot. [Some research]
+- **Pre-period:** Tiredness is common, and so are bloating, sore breasts and headaches. [Well researched]
 
 #### 🍫 Appetite
-- **Menstrual:** Comfort food, warm meals and chocolate often appeal. [Moderate]
-- **Follicular:** Appetite normal or lower. Often the easiest time to eat well. [Moderate]
-- **Ovulation:** Appetite at its lowest for many women. [Moderate]
-- **Luteal:** You may get hungrier; your body burns a little more energy now. [Moderate]
-- **PMS:** Strong cravings for sweet, salty and carbs are common. Regular meals and snacks can keep you steady. [Strong]
+
+- **Menstrual:** You might still want comfort food and chocolate. Cravings usually ease as your period goes on. [Some research]
+- **Follicular:** Appetite is often normal or a bit lower, with fewer cravings. [Some research]
+- **Ovulation:** Some of us eat a little less around now. It's a small change, if any. [Little research]
+- **Luteal:** You might get hungrier. On average we eat a bit more now, and that's normal. [Some research]
+- **Pre-period:** Cravings are very common, sweet and salty ones especially. Regular meals and snacks can help keep you steady. [Well researched]
 
 #### 🛌 Sleep
-- **Menstrual:** Pain can disturb sleep, and you may need more of it. [Moderate]
-- **Follicular:** You may sleep well. [Moderate]
-- **Ovulation:** Sleep tends to be good. [Weak]
-- **Luteal:** You may feel warmer at night, and sleep can get lighter. [Moderate]
-- **PMS:** Worst sleep for many women: restless nights, waking up, tired in the day. [Moderate]
+
+- **Menstrual:** Pain can disturb your sleep in the first few days, so you might feel you need more. [Some research]
+- **Follicular:** Often the easiest time to sleep well. [Some research]
+- **Ovulation:** Sleep is usually good. [Little research]
+- **Luteal:** Most of us run a little warmer at night, and some of us sleep more lightly. [Little research]
+- **Pre-period:** Some of us sleep worse in the days before a period: restless nights, waking up, tired in the day. Others notice no change. [Some research]
 
 #### 🏃 Exercise
-- **Menstrual:** Gentle walks and stretching may feel best. No need to push. [Moderate]
-- **Follicular:** A great time for hard workouts and trying new sports. [Moderate]
-- **Ovulation:** You may feel strongest now. [Weak]
-- **Luteal:** Moderate exercise suits many women. [Weak]
-- **PMS:** Lighter activity. A walk can help your mood, but rest is fine too. [Moderate]
+
+- **Menstrual:** Regular exercise through the month can ease period pain. On the day, gentle is fine, and so is your normal workout. [Some research]
+- **Follicular:** If you feel lighter now, enjoy it. Your body can train well at any point in your cycle. [Some research]
+- **Ovulation:** Some studies find we're a little stronger around now, others don't. Go by how you feel. [Little research]
+- **Luteal:** Carry on as you like. Most of us run a little warmer, so take it easy in hot weather. [Some research]
+- **Pre-period:** Regular exercise may ease PMS. A walk counts, and rest is fine too. [Some research]
 
 #### 🧴 Skin
-- **Menstrual:** Skin can be dull or spotty. [Moderate]
-- **Follicular:** Skin clearing. [Moderate]
-- **Ovulation:** "Glow": skin often at its best. [Moderate]
-- **Luteal:** Skin may start to get oilier. [Moderate]
-- **PMS:** Breakouts are common, especially on the chin and jaw. Be gentle with your skin. [Strong]
+
+- **Menstrual:** Spots from before your period can hang around for a few days. [Some research]
+- **Follicular:** Skin often clears up after your period. [Some research]
+- **Ovulation:** Some of us love our skin now, but there isn't much research on it. [Little research]
+- **Luteal:** Some of us notice oilier skin. Studies don't agree on when. [Little research]
+- **Pre-period:** Breakouts are common in the week before a period. Be gentle with your skin. [Well researched]
 
 ---
 
-## Self-care (shown as TRY / GO EASY ON per phase)
+## Be kind to yourself
 
 | Phase | Try | Go easy on |
 |---|---|---|
-| 🩸 Menstrual | Heat pad and painkillers to hand, Your favourite comfort food, Leave chores for later | Packing your diary, Pushing hard workouts, Skipping meals |
-| 🌱 Follicular | Plan trips and new things, Sort out anything on your mind, Try a new class or hobby | Using all that energy on chores |
-| ✨ Ovulation | A night out or a date, Wearing what makes you feel great, Seeing friends | Overcommitting while you feel unstoppable |
-| 🌙 Luteal | Plan a cosy night in, Cook something warm, An early night | Overbooking the calendar |
-| 🌧️ PMS | Keep snacks handy, Sleep on big purchases, Tell people close to you what you need, A walk or a bath | Big decisions late at night, Serious talks that can wait, Being hard on yourself, Too much caffeine or alcohol |
+| 🩸 Menstrual | Heat pad and painkillers to hand, Your favourite comfort food, Leave the chores for later | Packing your diary, Forcing a workout when you feel rough, Skipping meals |
+| 🌱 Follicular | Plan trips and new things, Sort out whatever's on your mind, Try a new class or hobby | Spending all that energy on chores |
+| ✨ Ovulation | A night out or a date, Wearing what makes you feel great, Seeing friends | Saying yes to everything just because you feel good today |
+| 🌙 Luteal | A cosy night in, Cooking something warm, An early night | Overbooking the calendar |
+| 🌧️ Pre-period | Keep snacks handy, Sleep on big purchases, Tell people close to you what you need, A walk or a bath, Tell your doctor if this week is hard every month | Big decisions late at night, Serious talks, if you'd rather wait, Being hard on yourself, Too much alcohol, or caffeine late in the day |
 
 ---
 
 ## Your hormones
 
-- **Oestrogen:** Tends to lift your energy, mood and confidence, and builds up the womb lining.
-- **Progesterone:** Rises after ovulation; it can make you feel calmer and sleepier, and a bit warmer.
-- **LH:** The hormone that triggers the release of an egg (ovulation) when it surges.
-- **FSH:** Helps eggs grow in the ovaries at the start of each cycle.
-- **Testosterone:** Present in small amounts; it plays a part in desire, drive and energy.
+- **Oestrogen:** Builds up the womb lining. When it gets high enough, it sets off the LH surge. For some of us, mood is a bit brighter when it's higher.
+- **Progesterone:** Rises after ovulation and gets the womb lining ready for a pregnancy. It makes you a bit warmer, and can make you sleepy.
+- **LH:** When it surges, it triggers the release of an egg (ovulation).
+- **FSH:** Helps an egg grow. It starts to rise just before your period.
+- **Testosterone:** There in small amounts, and it only changes a little over the month. What it does for our mood, energy and desire isn't clear yet.
 
 | Phase | Oestrogen | Progesterone | LH | FSH | Testosterone |
 |---|---|---|---|---|---|
-| 🩸 Menstrual | low | low | low | rising | low |
-| 🌱 Follicular | rising | low | low | falling | rising |
-| ✨ Ovulation | peak | rising | peak | peak | peak |
-| 🌙 Luteal | rising | peak | low | low | falling |
-| 🌧️ PMS | falling | falling | low | low | low |
+| 🩸 Menstrual | low | low | low | rising | steady |
+| 🌱 Follicular | rising | low | low | falling | steady |
+| ✨ Ovulation | peak | rising | peak | peak | steady |
+| 🌙 Luteal | rising | peak | low | low | steady |
+| 🌧️ Pre-period | falling | falling | low | low | steady |
 
-- **🩸 Menstrual:** Your hormones are at their lowest, which can leave you tired and flat. FSH starts rising to get the next cycle going.
-- **🌱 Follicular:** Oestrogen climbs day by day, and many women feel their energy and mood lift with it.
-- **✨ Ovulation:** Oestrogen peaks and an LH surge triggers ovulation. Testosterone also rises a little, so you may feel your most confident and flirty.
-- **🌙 Luteal:** Progesterone takes over and oestrogen has a second, smaller rise. You may feel calmer, warmer and a bit sleepier.
-- **🌧️ PMS:** Oestrogen and progesterone both drop before your period. That fall is linked to feeling more sensitive, bloated or tired.
+- **Menstrual:** Oestrogen and progesterone are at their lowest. FSH has started to rise, getting the next egg ready. Feeling tired now is common.
+- **Follicular:** Oestrogen climbs, fastest in the last few days before ovulation. Some of us notice our mood lifting with it.
+- **Ovulation:** Oestrogen peaks, then an LH surge triggers ovulation. Some of us feel more outgoing now, and some of us notice nothing at all.
+- **Luteal:** Progesterone takes over and oestrogen has a second, smaller rise. Most of us run a little warmer, and might feel sleepier.
+- **Pre-period:** Oestrogen and progesterone both drop before your period. That may be part of why some of us feel more sensitive, bloated or tired.
 
 ---
 
 ## Workouts
 
-Research on matching training to your cycle is mostly thin or mixed. Go by how you feel, whatever the calendar says.
-
-| Phase | Intensity | Ideas | Tip | Evidence |
+| Phase | How hard | Ideas | Tip | Research |
 |---|---|---|---|---|
-| 🩸 Menstrual | Gentle | Walking, Yoga, Stretching, Easy swim | Gentle movement may ease cramps and lift your mood. If you feel good, there is no need to hold back. | Moderate |
-| 🌱 Follicular | Strong | Strength training, Running, HIIT, A new class | Many women feel ready to push harder now. A good time to try something new, if your body agrees. | Weak |
-| ✨ Ovulation | Peak | Heavy lifting, Sprints, Team sports, Dance | You may feel strongest now. Warm up well, and go by how your body feels on the day. | Weak |
-| 🌙 Luteal | Steady | Steady cardio, Pilates, Cycling, Moderate weights | You may run warmer and tire sooner, so steady sessions and extra water can help. | Weak |
-| 🌧️ PMS | Moderate | Brisk walks, Yoga, Light weights, Swimming | Regular exercise may help with PMS symptoms like low mood and bloating. Go lighter if you need to; rest days count too. | Moderate |
+| 🩸 Menstrual | Your pace | Walking, Yoga, Easy swim, Your usual workout | Do what feels good. Gentle is fine, and so is your normal workout. Keeping active through the month can ease period pain. | Some research |
+| 🌱 Follicular | If you fancy it | Strength training, Running, HIIT, A new class | Some of us feel fresher after our period. A good time to try something new, if you fancy it. | Little research |
+| ✨ Ovulation | Your choice | Strength training, Running, Team sports, Dance | Feeling good? Go for it. Feeling flat? That's normal too. Warm up well either way. | Little research |
+| 🌙 Luteal | Your usual | Strength training, Cycling, Pilates, Steady cardio | You can train as normal. Most of us run slightly warmer, so drink enough and take it easy in the heat. | Little research |
+| 🌧️ Pre-period | What feels good | Brisk walks, Yoga, Weights, Swimming | Regular exercise may help with PMS. Go lighter if you need to. Rest days count too. | Some research |
 
 ---
 
-## Self-care: food, sleep, mind
+## Look after yourself
 
 | Phase | Food | Sleep | Mind |
 |---|---|---|---|
-| 🩸 Menstrual | Iron-rich foods like leafy greens, beans or red meat may help replace what you lose. | You may need more sleep; a heat pad in bed can help with cramps. | Lower the bar this week and let rest count as doing something. |
-| 🌱 Follicular | Your appetite is calmer, so it can be an easy time to try fresh, new meals. | You may sleep well now; a steady bedtime helps keep it that way. | Use the extra energy to plan and start things you're excited about. |
-| ✨ Ovulation | You may eat less now, but regular meals keep your energy steady. | Busy weeks can eat into sleep, so protect a few early nights. | Enjoy feeling confident, and leave some space so you don't overcommit. |
-| 🌙 Luteal | You may get hungrier; filling meals with protein and fibre can help. | You may run warmer at night, so a cooler room and lighter bedding can help. | Start winding down your plans and make room for quiet time. |
-| 🌧️ PMS | Regular meals with complex carbs, and magnesium-rich foods like nuts and dark chocolate, may ease cravings and mood dips. | Sleep can get lighter, so cut back on late caffeine and give yourself a calm bedtime. | If everything feels bigger, it may just be this phase. Be kind to yourself. |
+| 🩸 Menstrual | Iron-rich food like leafy greens, beans or red meat helps replace what you lose. If your periods are heavy or you're always worn out, ask your doctor for a blood test. | You might need more sleep. A wrapped heat pad for 10 to 15 minutes before bed can ease cramps. Take it off before you fall asleep, so it doesn't burn you. | Lower the bar this week. Resting counts as doing something. |
+| 🌱 Follicular | Cravings are often quieter now, so it can be an easy time to try new meals. | Lots of us sleep well now. A steady bedtime helps keep it that way. | If you have more energy, use it to start the things you're excited about. |
+| ✨ Ovulation | Eat as you normally would. Regular meals keep you going. | Busy weeks eat into sleep, so protect a few early nights. | Enjoy feeling confident, and leave some space so you don't overcommit. |
+| 🌙 Luteal | You might get hungrier, and that's normal. Filling meals can help. | Most of us run a little warmer at night, so a cooler room and lighter bedding might help. | Start winding your plans down and make room for quiet time. |
+| 🌧️ Pre-period | Smaller, more regular meals can help. Enjoy the chocolate if you fancy it. It won't fix PMS, but it doesn't have to. | You might sleep more lightly, so skip late caffeine and give yourself a calm bedtime. | Things can feel bigger now. Be kind to yourself, and if it feels too heavy, tell someone. |
 
 ---
 
-## Notes for the app
-
-- Text above is **general**. Once you have 3+ logged cycles, the phase card adds
-  a "Your pattern" line, e.g. "You logged 😤 Irritable on 5 of your last 6 day-25s".
-- The app always shows a footer: "Not medical advice. Not contraception."
+The app always shows: "Not medical advice. Not contraception."

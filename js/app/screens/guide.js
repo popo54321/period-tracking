@@ -15,7 +15,7 @@ function phaseTiming(phase) {
   if (!current?.phase) return '';
   const [first, last] = layout.phases[phase];
   const range = copy.guide.dayRange(first, last);
-  if (current.daysLate > 0) return phase === 'premenstrual' ? copy.guide.nowLate(range) : range;
+  if (current.daysPast >= 0) return phase === 'premenstrual' ? copy.guide.nowLate(range) : range;
   if (phase === current.phase) return copy.guide.nowOnDay(range, current.day - first + 1, last - first + 1);
   const startsIn = first - current.day > 0 ? first - current.day : first - current.day + current.length;
   return copy.guide.startsIn(range, startsIn);

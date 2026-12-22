@@ -12,12 +12,11 @@ export function periodDayToday({ current, periods, stats, today }) {
   return day <= Math.max(stats.periodLength, latest.length) ? day : null;
 }
 
-export function isPeriodDue({ current, predictions, today, cyclesVary }, todaysFlow) {
-  if (!current || !predictions.length || isBleeding(todaysFlow)) return false;
+export function isPeriodDue({ current, predictions, cyclesVary, phasesApply }, todaysFlow) {
+  if (!current || isBleeding(todaysFlow) || current.mayBeMenopause) return false;
   if (cyclesVary) return current.daysLate > 0;
-  const next = predictions[0];
-  const insideExpectedWindow = today >= addDays(next.start, -1) && today <= next.latest;
-  return current.daysLate > 0 || insideExpectedWindow || current.daysToNextPeriod <= 1;
+  if (!predictions.length) return phasesApply && current.daysLate > 0;
+  return current.daysToNextPeriod <= 1;
 }
 
 export function mayHaveEnded(analysis, todaysFlow) {
@@ -53,8 +52,9 @@ export function assumedPeriodDays({ periods, stats }, logs) {
   return days;
 }
 
-export function predictedPeriodDays({ predictions, stats }) {
+export function predictedPeriodDays({ predictions, stats, cyclesVary }) {
   const days = new Set();
+  if (cyclesVary) return days;
   for (const prediction of predictions) {
     for (let offset = 0; offset < stats.periodLength; offset++) days.add(addDays(prediction.start, offset));
   }

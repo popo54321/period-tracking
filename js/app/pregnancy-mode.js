@@ -45,8 +45,8 @@ function turnOn() {
 
 function turnOff(record) {
   const deleteRecord = () => changePregnancies((records) => records.splice(records.indexOf(record), 1), { message: copy.pregnancy.deletedMistake });
-  const end = (outcome, message) => changePregnancies(() => { Object.assign(record, { end: today(), outcome }); }, { message, vibration: 'confirm' });
-  if (anyFeature('asksHowPregnancyEnded', { end, deleteRecord })) return;
+  const end = (outcome, message, endedOn = today()) => changePregnancies(() => { Object.assign(record, { end: endedOn, outcome }); }, { message, vibration: 'confirm' });
+  if (anyFeature('asksHowPregnancyEnded', { end, deleteRecord, startedOn: record.start })) return;
   confirmAction({
     title: copy.pregnancy.turnOffTitle,
     message: copy.pregnancy.turnOffMessage(count(daysBetween(record.start, today()) + 1, 'day')),

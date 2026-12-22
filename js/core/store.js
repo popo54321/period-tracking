@@ -2,6 +2,7 @@ import { isIsoDate } from './dates.js';
 import { FLOWS } from './periods.js';
 import { CYCLE_NOTE } from './cycles.js';
 import { PREGNANCY_OUTCOMES } from './pregnancy.js';
+import { BLEED_ANSWER } from './set-aside.js';
 
 const THEMES = ['system', 'light', 'dark'];
 const LEGACY_FORGOTTEN_PREFIX = 'missed:';
@@ -39,6 +40,11 @@ function cleanCycleNotes(notes, legacyAcknowledgements) {
   return clean;
 }
 
+function cleanBleedNotes(notes) {
+  const answers = Object.values(BLEED_ANSWER);
+  return Object.fromEntries(Object.entries(isObject(notes) ? notes : {}).filter(([start, note]) => isIsoDate(start) && answers.includes(note)));
+}
+
 function cleanPregnancies(records) {
   return (Array.isArray(records) ? records : [])
     .filter((record) => isObject(record) && isIsoDate(record.start) && (record.end == null || isIsoDate(record.end)))
@@ -58,6 +64,7 @@ export function createStore({ key, appName, logFields = [], settings = {}, devic
       onboarded: false,
       settings: { ...defaultSettings },
       cycleNotes: {},
+      bleedNotes: {},
       pregnancies: [],
       logs: {},
       ...Object.fromEntries(deviceOnly.map((name) => [name, null])),
@@ -101,6 +108,7 @@ export function createStore({ key, appName, logFields = [], settings = {}, devic
       onboarded: Boolean(raw.onboarded),
       settings: cleanSettings(raw.settings),
       cycleNotes: cleanCycleNotes(raw.cycleNotes, raw.ack),
+      bleedNotes: cleanBleedNotes(raw.bleedNotes),
       pregnancies: cleanPregnancies(raw.pregnancies),
       logs: cleanLogs(raw.logs),
       ...Object.fromEntries(deviceOnly.map((name) => [name, raw[name] ?? null])),

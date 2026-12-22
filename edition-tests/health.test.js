@@ -93,8 +93,56 @@ test('the summary reports what was logged and leaves pregnancies out', () => {
 test('a pill break is told apart from missed pills', () => {
   const dates = Array.from({ length: 28 }, (_, index) => addDays('2026-12-01', index));
   const without = (...missing) => (date) => !missing.includes(dates.indexOf(date));
-  assert.equal(splitGaps(dates, without(3, 10, 11, 12, 13, 14, 15, 16), true).breakDays.length, 7);
-  assert.deepEqual(splitGaps(dates, without(3, 10, 11, 12, 13, 14, 15, 16), true).missed, [dates[3]]);
-  assert.deepEqual(splitGaps(dates, without(10, 11, 12, 13, 14, 15, 16, 17), true).missed, [dates[17]]);
-  assert.equal(splitGaps(dates, without(10, 11, 12, 13), false).missed.length, 4);
+  assert.equal(splitGaps(dates, without(3, 21, 22, 23, 24, 25, 26, 27), 7).breakDays.length, 7);
+  assert.deepEqual(splitGaps(dates, without(3, 21, 22, 23, 24, 25, 26, 27), 7).missed, [dates[3]]);
+  assert.deepEqual(splitGaps(dates, without(21, 22, 23, 24, 25, 26, 27), 4).missed, [dates[25], dates[26], dates[27]]);
+  assert.equal(splitGaps(dates, without(10, 11, 12, 13), 7).missed.length, 4, 'pills missed mid-pack are not a break');
+  assert.equal(splitGaps(dates, without(21, 22, 23, 24), 0).missed.length, 4);
+});
+
+test('strong pain while a period is late is urgent, and stops once the period is logged', () => {
+  const today = '2027-01-08';
+  const hurt = (add) => add(today, { pain: 'severe' });
+  assert.deepEqual(kinds(hurt, { today }), ['latePain']);
+  assert.deepEqual(kinds((add) => add('2026-12-20', { pain: 'severe' })), []);
+  assert.deepEqual(kinds((add) => add(today, { pain: 'severe', flow: 'medium' }), { today }), []);
+  assert.deepEqual(kinds(hurt, { today, options: { phasesApply: false } }), []);
+});
+
+test('bleeding logged just before pregnancy mode went on still counts, and so does pain when weeing', () => {
+  const data = { pregnancies: [{ start: TODAY, end: null }] };
+  assert.deepEqual(kinds((add) => add('2026-12-19', { flow: 'spotting' }), { data }), ['pregnancy']);
+  assert.deepEqual(kinds((add) => add('2026-12-20', { signs: ['weePain'] }), { data }), ['pregnancyWee']);
+});
+
+test('heavy bleeding after a pregnancy is urgent for 12 weeks', () => {
+  const data = { pregnancies: [{ start: '2026-06-01', end: '2026-12-15', outcome: 'birth' }] };
+  const setup = { data, starts: ['2026-04-01', '2026-04-29'] };
+  assert.deepEqual(kinds((add) => add('2026-12-20', { flow: 'heavy', signs: ['soaked'] }), setup), ['afterPregnancy']);
+  assert.deepEqual(kinds((add) => add('2026-12-20', { flow: 'medium' }), setup), []);
+});
+
+test('bleeding after a year is raised for a few spots and stays after the next bleed', () => {
+  const spots = (add) => add('2026-12-10', { flow: 'spotting' });
+  assert.deepEqual(kinds(spots, { starts: ['2025-10-01'], perimenopause: true }), ['bleedingAfterYear']);
+  assert.deepEqual(kinds(() => {}, { starts: ['2025-09-01', '2026-11-01', '2026-12-01'], perimenopause: true }), ['bleedingAfterYear']);
+  const data = { pregnancies: [{ start: '2025-11-01', end: '2026-08-01', outcome: 'birth' }] };
+  assert.deepEqual(kinds(spots, { starts: ['2025-10-01'], perimenopause: true, data }), []);
+});
+
+test('long gaps in perimenopause get their own words', () => {
+  assert.deepEqual(kinds(() => {}, { today: '2027-03-20', perimenopause: true }), ['noPeriodInPerimenopause']);
+  assert.deepEqual(kinds(() => {}, { today: '2027-12-20', perimenopause: true }), ['noPeriodForAYear']);
+});
+
+test('periods over a week count towards heavy or long bleeding', () => {
+  const logs = periodLogs(STARTS, { days: 9 });
+  assert.deepEqual(healthChecks({ logs, analysis: analyse({ logs }, TODAY) }).map((check) => check.kind), ['heavyBleeding']);
+});
+
+test('migraine is mentioned only with hormonal contraception', () => {
+  const logs = { ...periodLogs(STARTS, { days: 4 }), '2026-12-15': { symptoms: ['migraine'] } };
+  const analysis = analyse({ logs }, TODAY, { phasesApply: false });
+  assert.deepEqual(healthChecks({ logs, analysis, usesHormones: true }).map((check) => check.kind), ['migraine']);
+  assert.deepEqual(healthChecks({ logs, analysis }), []);
 });

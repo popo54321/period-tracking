@@ -3,8 +3,9 @@ import { hiddenEmoji } from '../../app/phase-view.js';
 import { state } from '../../app/state.js';
 import { healthChecks as findChecks } from '../health/checks.js';
 import { copy } from '../copy.js';
+import { usesHormones } from './situation.js';
 
-const checksNow = () => findChecks({ logs: state.data.logs, analysis: state.analysis, perimenopause: state.data.settings.perimenopause });
+const checksNow = () => findChecks({ logs: state.data.logs, analysis: state.analysis, perimenopause: state.data.settings.perimenopause, usesHormones: usesHormones(state.data) });
 
 const urgentCard = (check) => html`<div class="card warn-card"><h3>${hiddenEmoji('⚠️')}${copy.checks.urgentTitle}</h3><p>${copy.checks.items[check.kind](check)}</p></div>`;
 
@@ -19,6 +20,8 @@ function mentionCard(checks) {
 const urgentCards = () => checksNow().filter((check) => check.isUrgent).map(urgentCard);
 
 export const healthChecks = {
+  todayCards: urgentCards,
+  afterPregnancyCards: urgentCards,
   pregnancyCards: urgentCards,
   insightsAlerts: () => [...urgentCards(), mentionCard(checksNow().filter((check) => !check.isUrgent))],
 };

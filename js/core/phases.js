@@ -1,21 +1,27 @@
 import { clamp } from './statistics.js';
 
 export const PHASES = ['menstrual', 'follicular', 'ovulation', 'luteal', 'premenstrual'];
-export const OVULATION_DAYS_BEFORE_PERIOD = 14;
 export const PREMENSTRUAL_DAYS = 6;
 
 const SHORTEST_PERIOD = 2;
 const LONGEST_PERIOD = 9;
 const DAYS_BETWEEN_PERIOD_AND_OVULATION = 3;
-const DAYS_AFTER_OVULATION = 6;
+const FEWEST_DAYS_AFTER_OVULATION = 6;
+const DAYS_AFTER_OVULATION = { shortest: 10, longest: 13, base: 5.3, perCycleDay: 0.27 };
+
+// Counts the days after ovulation day up to the last day of the cycle. Sources are in docs/science.md.
+export function daysAfterOvulation(cycleLength) {
+  const { shortest, longest, base, perCycleDay } = DAYS_AFTER_OVULATION;
+  return clamp(Math.round(base + perCycleDay * cycleLength), shortest, longest);
+}
 
 export function phaseLayout(cycleLength, periodLength, timing = {}) {
   const length = Math.round(cycleLength);
   const periodDays = clamp(Math.round(periodLength), SHORTEST_PERIOD, LONGEST_PERIOD);
   const ovulationDay = clamp(
-    length - Math.round(timing.ovulationDaysBeforePeriod || OVULATION_DAYS_BEFORE_PERIOD),
+    length - daysAfterOvulation(length),
     periodDays + DAYS_BETWEEN_PERIOD_AND_OVULATION,
-    length - DAYS_AFTER_OVULATION,
+    length - FEWEST_DAYS_AFTER_OVULATION,
   );
   const premenstrualDays = Math.min(
     Math.round(timing.premenstrualDays || PREMENSTRUAL_DAYS),
@@ -29,7 +35,6 @@ export function phaseLayout(cycleLength, periodLength, timing = {}) {
   return {
     cycleLength: length,
     ovulationDay,
-    fertileDays: [Math.max(1, ovulationDay - 5), ovulationDay + 1],
     phases: { menstrual, follicular, ovulation, luteal, premenstrual },
   };
 }

@@ -22,5 +22,5 @@ export const wordmark = (big = false) =>
 export function phaseNow() {
   const { current } = state.analysis;
   if (!current?.phase) return null;
-  return current.daysLate ? 'premenstrual' : current.phase;
+  return current.daysPast >= 0 ? 'premenstrual' : current.phase;
 }

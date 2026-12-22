@@ -25,21 +25,26 @@ It then opens full screen with its own icon.
 - **Guide:** for each phase: what your hormones are doing (with a chart lined up to your cycle), workout ideas, food, sleep and mind tips, "Be kind to yourself" tips, and 18 categories on how you may feel. Each is labelled with how strong the evidence is.
 - **Daily log:** period (with light/medium/heavy and signs of heavy bleeding), pelvic pain and whether it stopped you doing things, energy, mood, symptoms, cravings, what helped, an optional pill tick and a short private note. Works for any past day.
 - **Calendar:** colour-coded phases, logged and predicted periods, estimated ovulation, pill days.
-- **Insights:** next 3 periods with date ranges, how confident the app is, your stats, your personal mood pattern, and your pill record.
-- **Worth mentioning to your doctor:** Insights points out patterns such as repeated heavy bleeding, severe period pain or bleeding after sex. It never names a condition.
+- **Insights:** next 3 periods with date ranges, how confident the app is, your stats, your own mood pattern, and your pill record.
+- **Worth mentioning to your doctor:** Insights points out patterns such as repeated heavy bleeding, severe period pain or bleeding after sex. A few signs, like strong pain when a period is late, say to get help today.
 - **Summary for your doctor:** 3 or 6 months of cycles, bleeding, pain and symptoms to print, save or share. Private notes stay out unless you add them.
-- **My situation (Settings):** hormonal contraception hides phases, ovulation and pregnancy chance; irregular cycles and perimenopause show a range of dates instead of one day.
-- **Trying for a baby (Settings):** puts your best days to try on Today.
-- **Pill tracker (Settings):** a daily "Took it" tick with missed days shown in Insights, and break days if your pill has them.
+- **My situation (Settings):** hormonal contraception hides phases, ovulation and pregnancy chance. When you stop, it asks for the date and starts fresh. Irregular cycles and perimenopause show a range of dates and hide the phases.
+- **Trying for a baby (Settings):** puts good days to try on Today.
+- **Pill tracker (Settings):** a daily "Took it" tick with missed days shown in Insights, and a 4 or 7-day break if your pill has one.
 - **Pregnancy mode (Settings):** pauses predictions and late warnings. Earlier data is never changed, and any record can be deleted. When it ends you can say what happened, or not.
 
 ## How the predictions work
 
-- **Next period:** the average gap between period starts, with recent cycles counting more. With little data it leans on a 28-day default.
+- **Next period:** the average gap between period starts, with recent cycles counting a bit more and a gentle pull towards a typical cycle until there's enough logged. The range is meant to catch about 8 in 10 periods.
+- **Late:** only shown once the likely range has passed. Before that, it's "due any day now".
 - **Odd gaps:** long or short gaps are left out of the averages until you say what happened ("I forgot to log a period" or "My cycle really was that long").
-- **Phases:** worked back from the next period, with ovulation about 14 days before it. As you log your mood, the phase timing shifts towards your real pattern.
+- **Bleeds that may not be periods:** a day or two of bleeding soon after a period, or in the weeks after a pregnancy, is set aside and asked about.
+- **Phases:** worked back from the next period, with ovulation about 14 days before it, a little less in short cycles. Mood logs only change when the pre-period days start. They never move ovulation.
 - **Hormone chart:** a typical cycle stretched to your cycle length. Real levels vary; only a blood test shows yours.
-- **Pregnancy chance:** based on published data on the chance of conception on each day around ovulation, widened to allow for an uncertain ovulation date.
+- **Chance of pregnancy:** based on published data on the chance of conception on each day around ovulation, spread over all the days ovulation could fall on. It's hidden when dates can't support it.
+- **Fresh start:** after a pregnancy or after stopping hormonal contraception, only new cycles count, and the ranges stay wide for the first 3.
+
+The studies behind each number, where they disagree and how this version compares with the last are in [docs/science.md](docs/science.md).
 
 **Not medical advice, not a contraception guide.**
 
@@ -59,7 +64,7 @@ js/edition/         what makes this My Cycle: wording, guide content and feature
 sw.js               offline copy (bump VERSION when files change)
 tests/              main tests, run with: npm test
 edition-tests/      tests for My Cycle's own features
-docs/               phase guide and design spec (from WATCHOUT!)
+docs/               the science behind the numbers, the phase guide and the design spec
 ```
 
 My Cycle started as a copy of WATCHOUT! but is now a separate project, so nothing here needs to match it.
