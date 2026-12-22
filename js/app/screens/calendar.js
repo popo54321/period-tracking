@@ -97,9 +97,10 @@ function subtitle() {
 }
 
 function legend() {
+  const { phasesApply, cyclesVary } = state.analysis;
   return html`<div class="legend" aria-label="${copy.calendar.legend}">
-    ${state.analysis.phasesApply && PHASES.map((phase) => html`<span><i class="lg-dot" data-phase="${phase}"></i>${copy.calendar.legendPrefix[phase] ?? ''}${phaseName(phase)}</span>`)}
-    <span><i class="lg-solid"></i>${copy.calendar.logged}</span><span><i class="lg-dash"></i>${copy.calendar.predicted}</span>${state.analysis.phasesApply && !state.analysis.cyclesVary && html`<span><i class="lg-ov"></i>${copy.calendar.ovulationKey}</span>`}${state.analysis.pregnancies.length > 0 && html`<span><i class="lg-preg"></i>${copy.calendar.pregnancyKey}</span>`}${sectionParts('legend', state.data)}
+    ${phasesApply && html`<div class="legend-row"><b>${copy.calendar.phasesKey}</b>${PHASES.map((phase) => html`<span><i class="lg-bar" data-phase="${phase}"></i>${copy.calendar.legendPrefix[phase] ?? ''}${phaseName(phase)}</span>`)}</div>`}
+    <div class="legend-row"><b>${copy.calendar.daysKey}</b><span><i class="lg-solid"></i>${copy.calendar.logged(!phasesApply)}</span><span><i class="lg-dash"></i>${copy.calendar.predicted(!phasesApply)}</span>${phasesApply && !cyclesVary && html`<span><i class="lg-ov"></i>${copy.calendar.ovulationKey}</span>`}${state.analysis.pregnancies.length > 0 && html`<span><i class="lg-preg"></i>${copy.calendar.pregnancyKey}</span>`}${sectionParts('legend', state.data)}</div>
   </div>`;
 }
 

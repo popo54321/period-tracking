@@ -7,7 +7,7 @@
   --text-2: #4F5A63;
   --text-3: #69737B;
   --brand: #D14D7A;
-  --phase-ovulation-track: #EFDCB0;
+  --phase-ovulation-track: #A9DFC4;
 }
 
 [data-theme=dark] {
@@ -21,7 +21,7 @@
   --brand: #F0789E;
   --thumb: #36424C;
   --grabber: #43505B;
-  --phase-ovulation-track: #564620;
+  --phase-ovulation-track: #2D5C47;
 }
 
 @media (prefers-color-scheme: dark) {
