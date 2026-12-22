@@ -20,6 +20,8 @@ function flowChoice(draft) {
 }
 
 function flowHelper(draft, { date, analysis, data }) {
+  if (analysis.pregnancy?.isActive && date >= analysis.pregnancy.start) return '';
+  if (draft.flow && analysis.pregnancy) return copy.log.flowNotes.afterPregnancy;
   const note = flowNote(analysis.periods, date, draft.flow, startsNewPeriod(data.logs, date, draft.flow));
   if (note === 'start') return copy.log.flowNotes.start(count(analysis.stats.periodLength, 'day'));
   return note ? copy.log.flowNotes[note] : copy.log.flowStates[flowChoice(draft)];

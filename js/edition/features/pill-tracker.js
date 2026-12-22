@@ -9,12 +9,27 @@ import { render } from '../../app/shell.js';
 import { switchRow } from '../../app/settings-rows.js';
 import { hiddenEmoji } from '../../app/phase-view.js';
 import { splitGaps } from '../health/pill-gaps.js';
+import { turnHormonesOn } from './situation.js';
 import { copy } from '../copy.js';
 
-const DAYS_LOOKED_BACK = 28;
+const DAYS_SHOWN = 28;
+const DAYS_READ = 84;
+const BREAK_LENGTHS = [0, 4, 7];
+const USUAL_BREAK = 7;
+const NOT_CHOSEN = -1;
 const MISSED_DAYS_LISTED = 3;
 
 const isTracking = () => state.data.settings.pill;
+
+function breakLength() {
+  const { pillBreakDays, pillBreaks } = state.data.settings;
+  if (pillBreakDays !== NOT_CHOSEN) return pillBreakDays;
+  return pillBreaks ? USUAL_BREAK : 0;
+}
+
+const breakPicker = () => html`<div class="row pill-breaks"><span class="lbl">${copy.pillTracker.breakQuestion}</span>
+  <div class="seg small" role="radiogroup" aria-label="${copy.pillTracker.breakQuestion}">${BREAK_LENGTHS.map((days) => html`<button type="button" role="radio" aria-checked="${breakLength() === days}" data-act="choose-pill-break" data-days="${days}">${days || copy.pillTracker.noBreak}</button>`)}</div></div>`;
+
 const tookPillOn = (date) => state.data.logs[date]?.pill === true;
 
 function pillToday() {
@@ -30,18 +45,22 @@ function missedList(missed) {
 }
 
 function pillCard() {
-  const days = Array.from({ length: DAYS_LOOKED_BACK }, (_, index) => addDays(today(), index - DAYS_LOOKED_BACK + 1));
+  const days = Array.from({ length: DAYS_READ }, (_, index) => addDays(today(), index - DAYS_READ + 1));
   const firstTaken = days.findIndex(tookPillOn);
   if (firstTaken === -1) return html`<div class="card"><p class="eyebrow">${copy.pillTracker.title}</p><p class="m-0">${copy.pillTracker.nothingYet}</p></div>`;
-  const tracked = days.slice(firstTaken);
-  const taken = tracked.filter(tookPillOn).length;
-  const hasBreaks = state.data.settings.pillBreaks;
-  const { missed, breakDays } = splitGaps(tracked.filter((date) => date < today() || tookPillOn(date)), tookPillOn, hasBreaks);
+  const known = days.slice(firstTaken).filter((date) => date < today() || tookPillOn(date));
+  const isShown = (date) => date >= addDays(today(), 1 - DAYS_SHOWN);
+  const shown = days.slice(firstTaken).filter(isShown);
+  const taken = shown.filter(tookPillOn).length;
+  const hasBreaks = breakLength() > 0;
+  const gaps = splitGaps(known, tookPillOn, breakLength());
+  const missed = gaps.missed.filter(isShown);
+  const breakDays = gaps.breakDays.filter(isShown);
   return html`<div class="card"><p class="eyebrow">${copy.pillTracker.lastFourWeeks}</p>
-    <div class="list-row"><span>${copy.pillTracker.takenRow}</span><span class="r">${copy.pillTracker.takenOf(taken, tracked.length)}</span></div>
+    <div class="list-row"><span>${copy.pillTracker.takenRow}</span><span class="r">${copy.pillTracker.takenOf(taken, shown.length)}</span></div>
     ${hasBreaks && html`<div class="list-row"><span>${copy.pillTracker.breakRow}</span><span class="r">${count(breakDays.length, 'day')}</span></div>`}
     <div class="list-row"><span>${copy.pillTracker.missedRow}</span><span class="r">${missedList(missed)}</span></div>
-    <p class="foot mt-8">${hasBreaks ? copy.pillTracker.noteWithBreaks : copy.pillTracker.note}</p></div>`;
+    <p class="foot mt-8">${copy.pillTracker.onlyCountsTicks}</p></div>`;
 }
 
 function tickToday() {
@@ -71,26 +90,27 @@ export const pillSection = {
 };
 
 export const pillTracker = {
-  settings: { pill: false, pillBreaks: false },
+  settings: { pill: false, pillBreaks: false, pillBreakDays: NOT_CHOSEN },
   todayRows: () => (isTracking() ? pillToday() : []),
   insightsCards: () => (isTracking() ? pillCard() : ''),
   settingsSections: () => ({
     title: copy.tracking,
     rows: [
       switchRow({ act: 'toggle-pill-tracking', emoji: '💊', label: copy.pillTracker.settingsSwitch, isOn: isTracking() }),
-      ...(isTracking() ? [switchRow({ act: 'toggle-pill-breaks', label: copy.pillTracker.breaksSwitch, isOn: state.data.settings.pillBreaks })] : []),
+      ...(isTracking() ? [breakPicker()] : []),
     ],
-    note: copy.pillTracker.settingsNote,
+    note: isTracking() ? copy.pillTracker.breakNote : copy.pillTracker.settingsNote,
   }),
   actions: {
     'log-pill-today': tickToday,
-    'toggle-pill-breaks': () => {
-      state.data.settings.pillBreaks = !state.data.settings.pillBreaks;
+    'choose-pill-break': ({ dataset: { days } }) => {
+      state.data.settings.pillBreakDays = Number(days);
       persist();
       vibrate('select');
       render({ keepScroll: true });
     },
     'toggle-pill-tracking': () => {
+      if (state.data.settings.contraception === '') turnHormonesOn();
       state.data.settings.pill = !isTracking();
       persist();
       vibrate('select');

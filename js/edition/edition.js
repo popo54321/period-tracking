@@ -4,6 +4,7 @@ import { copy } from './copy.js';
 import { hormoneGuide } from './features/hormones.js';
 import { workoutTips } from './features/workouts.js';
 import { selfCareTips } from './features/self-care.js';
+import { hardDaysHelp } from './features/hard-days-help.js';
 import { tryingForABaby } from './features/trying-for-a-baby.js';
 import { pillSection, pillTracker } from './features/pill-tracker.js';
 import { energySection } from './features/energy.js';
@@ -18,11 +19,11 @@ import { pregnancyEnding } from './features/pregnancy-ending.js';
 export const edition = {
   id: 'mycycle',
   name: 'My Cycle',
-  version: '1.1.0',
+  version: '1.2.0',
   wordmark: { text: 'MY CYCLE', mark: '.' },
   storageKey: 'mycycle.v1',
   copy,
   content,
-  features: [situation, hormoneGuide, workoutTips, selfCareTips, tryingForABaby, pillTracker, healthChecks, whatHelped, doctorSummary, pregnancyEnding],
+  features: [healthChecks, situation, hormoneGuide, workoutTips, selfCareTips, hardDaysHelp, tryingForABaby, pillTracker, whatHelped, doctorSummary, pregnancyEnding],
   logSheet: [flowSection({ heaviness: copy.log.heaviness }), heavySignsSection, painSection, energySection, pillSection, moodSection(), symptomsSection, whatHelpedSection, noteSection],
 };

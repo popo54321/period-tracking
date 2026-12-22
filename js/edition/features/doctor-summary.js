@@ -32,8 +32,19 @@ function situationLine() {
 
 const rangeText = (range) => (range ? text.range(range) : text.notEnough);
 
+function cycleDays({ cycleDays: days, gapDays, gapIsReal, isLatest }) {
+  if (days) return days;
+  if (gapDays) return gapIsReal ? gapDays : text.unsureGap(gapDays);
+  return isLatest ? text.current : text.notCounted;
+}
+
+function signsText(summary) {
+  const signs = listOf(summary.signs, signLabel);
+  return summary.painSignsNearPeriod ? `${signs}. ${text.painSignsNearPeriod(count(summary.painSignsNearPeriod, 'day'))}` : signs;
+}
+
 function periodRow(row) {
-  return html`<tr><td>${dayAndMonth(row.start)}</td><td>${row.periodDays ?? text.unknown}</td><td>${row.cycleDays ?? (row.isLatest ? text.current : text.notCounted)}</td>
+  return html`<tr><td>${dayAndMonth(row.start)}</td><td>${row.periodDays ?? text.unknown}</td><td>${cycleDays(row)}</td>
     <td>${row.heavyDays || '–'}</td><td>${listOf(row.heavySigns, signLabel) || '–'}</td><td>${row.worstPain ? painLabel(row.worstPain) : '–'}</td><td>${row.limitedDays || '–'}</td></tr>`;
 }
 
@@ -51,9 +62,10 @@ function summaryPage(summary, { withNotes }) {
     <p><b>${text.cycleLength}:</b> ${rangeText(summary.cycleLength)}</p>
     <p><b>${text.periodLength}:</b> ${rangeText(summary.periodLength)}</p>
     ${summary.periods.length > 0 && html`<h2>${text.periods}</h2><div class="table-scroll"><table><thead><tr>${text.columns.map((column) => html`<th scope="col">${column}</th>`)}</tr></thead><tbody>${summary.periods.map(periodRow)}</tbody></table></div>`}
+    ${summary.otherBleeds.length > 0 && section(text.otherBleeds, summary.otherBleeds.map(({ start, days }) => `${dayAndMonth(start)} (${count(days, 'day')})`).join(', '))}
     ${section(text.pain, painText(summary))}
     ${summary.limitedDays > 0 && section(text.limited, count(summary.limitedDays, 'day'))}
-    ${section(text.signs, listOf(summary.signs, signLabel))}
+    ${section(text.signs, signsText(summary))}
     ${summary.spottingDays > 0 && section(text.spotting, count(summary.spottingDays, 'day'))}
     ${section(text.symptoms, listOf(summary.symptoms.slice(0, SYMPTOMS_SHOWN), symptomLabel))}
     ${section(text.helped, listOf(summary.helped, remedyLabel))}

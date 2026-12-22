@@ -1,16 +1,19 @@
 import { daysBetween } from './dates.js';
-import { PHASES, phaseLayout, phaseOnDay, OVULATION_DAYS_BEFORE_PERIOD, PREMENSTRUAL_DAYS } from './phases.js';
+import { PHASES, phaseLayout, phaseOnDay, PREMENSTRUAL_DAYS } from './phases.js';
 import { SHORTEST_REAL_CYCLE } from './cycles.js';
 import { clamp } from './statistics.js';
 
 export const HARD_MOODS = ['sensitive', 'sad', 'anxious', 'irritable', 'angry'];
-export const GOOD_MOODS = ['happy', 'affectionate'];
 
 const LONGEST_CYCLE_TO_LEARN_FROM = 60;
 const WEIGHT_OF_A_GUESS = 1;
 const WEIGHT_OF_A_FIRST_HAND_ANSWER = 2;
 const CYCLES_UNTIL_FULLY_PERSONAL = 6;
-const DAYS_BEFORE_PERIOD_TRACKED = 22;
+const DAYS_BEFORE_PERIOD_TRACKED = 14;
+const LAST_DAYS_THAT_COUNT_FOR_TIMING = 10;
+const CYCLES_TO_TRUST_A_DAY = 2;
+const DAYS_TO_COMPARE_WITH = 4;
+const HARDER_THAN_AFTER_HER_PERIOD_BY = 0.3;
 
 const weightOf = (entry) => (entry.source === 'guess' ? WEIGHT_OF_A_GUESS : WEIGHT_OF_A_FIRST_HAND_ANSWER);
 const recordsFeelings = (entry) => entry && (entry.moods?.length || entry.symptoms?.length || entry.cravings?.length);
@@ -18,7 +21,7 @@ const increment = (counts, key, by) => counts.set(key, (counts.get(key) ?? 0) + 
 const ranked = (counts) => [...counts].sort((a, b) => b[1] - a[1]);
 
 function emptyPhaseTally() {
-  return { moods: new Map(), symptoms: new Map(), cravings: new Map(), moodWeight: 0, cravingDays: 0, cyclesWithMoods: new Set(), cyclesWithCravings: new Set() };
+  return { moods: new Map(), symptoms: new Map(), cravings: new Map(), moodWeight: 0, hardWeight: 0, moodDays: 0, cravingDays: 0, cyclesWithMoods: new Set(), cyclesWithCravings: new Set() };
 }
 
 function locateInCycle(date, periods, layout, timing) {
@@ -37,6 +40,7 @@ function tallyLogs({ logs, periods, layout, today, timing, isPregnantOn }) {
   const phases = Object.fromEntries(PHASES.map((phase) => [phase, emptyPhaseTally()]));
   const moodsByDaysBefore = new Map();
   const cyclesWithMoods = new Set();
+  const cyclesWithLateMoods = new Set();
   let moodLogs = 0;
   for (const [date, entry] of Object.entries(logs)) {
     if (!recordsFeelings(entry) || date > today || isPregnantOn(date)) continue;
@@ -47,16 +51,20 @@ function tallyLogs({ logs, periods, layout, today, timing, isPregnantOn }) {
     const moods = entry.moods ?? [];
     if (moods.length) {
       for (const mood of moods) increment(tally.moods, mood, weight);
+      const isHard = moods.some((mood) => HARD_MOODS.includes(mood));
       tally.moodWeight += weight;
+      tally.hardWeight += isHard ? weight : 0;
+      tally.moodDays += 1;
       tally.cyclesWithMoods.add(place.cycle);
       cyclesWithMoods.add(place.cycle);
       moodLogs += 1;
       const before = place.daysBeforeNextPeriod;
+      if (before >= 1 && before <= LAST_DAYS_THAT_COUNT_FOR_TIMING) cyclesWithLateMoods.add(place.cycle);
       if (before >= 1 && before <= DAYS_BEFORE_PERIOD_TRACKED) {
-        const day = moodsByDaysBefore.get(before) ?? { hard: 0, good: 0, total: 0 };
+        const day = moodsByDaysBefore.get(before) ?? { hard: 0, total: 0, cycles: new Set() };
         day.total += weight;
-        if (moods.some((mood) => HARD_MOODS.includes(mood))) day.hard += weight;
-        if (moods.some((mood) => GOOD_MOODS.includes(mood))) day.good += weight;
+        day.cycles.add(place.cycle);
+        if (isHard) day.hard += weight;
         moodsByDaysBefore.set(before, day);
       }
     }
@@ -67,12 +75,12 @@ function tallyLogs({ logs, periods, layout, today, timing, isPregnantOn }) {
       for (const craving of entry.cravings) increment(tally.cravings, craving, weight);
     }
   }
-  return { phases, moodsByDaysBefore, cyclesWithMoods: cyclesWithMoods.size, moodLogs };
+  return { phases, moodsByDaysBefore, cyclesWithMoods: cyclesWithMoods.size, cyclesWithLateMoods: cyclesWithLateMoods.size, moodLogs };
 }
 
 function summarisePhase(tally) {
   return {
-    hasEnoughMoods: tally.moodWeight >= 4 && tally.cyclesWithMoods.size >= 2,
+    hasEnoughMoods: tally.moodDays >= 5 && tally.cyclesWithMoods.size >= 3,
     topMoods: ranked(tally.moods).slice(0, 3).map(([mood, weight]) => ({ mood, share: weight / tally.moodWeight })),
     topSymptoms: ranked(tally.symptoms).slice(0, 3).map(([symptom]) => symptom),
     hasEnoughCravings: tally.cravingDays >= 3 && tally.cyclesWithCravings.size >= 2,
@@ -80,38 +88,30 @@ function summarisePhase(tally) {
   };
 }
 
-function findHardestStretch(moodsByDaysBefore) {
+function hardShareAfterHerPeriod({ follicular }) {
+  return follicular.moodDays >= DAYS_TO_COMPARE_WITH ? follicular.hardWeight / follicular.moodWeight : null;
+}
+
+function findHardestStretch({ moodsByDaysBefore, phases }) {
+  const usually = hardShareAfterHerPeriod(phases);
+  if (usually === null) return null;
   const isHard = (daysBefore) => {
     const day = moodsByDaysBefore.get(daysBefore);
-    return day && day.total >= 2 && day.hard / day.total >= 0.5;
+    return day && day.cycles.size >= CYCLES_TO_TRUST_A_DAY && day.hard / day.total >= 0.5;
   };
   const closest = [1, 2, 3, 4].find(isHard);
   if (!closest) return null;
   let furthest = closest;
   let quietDays = 0;
-  for (let daysBefore = closest + 1; daysBefore <= 14; daysBefore++) {
+  for (let daysBefore = closest + 1; daysBefore <= DAYS_BEFORE_PERIOD_TRACKED; daysBefore++) {
     if (isHard(daysBefore)) { furthest = daysBefore; quietDays = 0; }
     else if (++quietDays > 1) break;
   }
-  return furthest > closest ? { fromDaysBefore: furthest, toDaysBefore: closest } : null;
-}
-
-function findBestStretch(moodsByDaysBefore) {
-  let best = null;
-  let mostGood = 0;
-  for (let closest = 8; closest <= 19; closest++) {
-    let good = 0;
-    let total = 0;
-    for (let daysBefore = closest; daysBefore < closest + 4; daysBefore++) {
-      good += moodsByDaysBefore.get(daysBefore)?.good ?? 0;
-      total += moodsByDaysBefore.get(daysBefore)?.total ?? 0;
-    }
-    if (total >= 4 && good / total >= 0.5 && good > mostGood) {
-      mostGood = good;
-      best = { fromDaysBefore: closest + 3, toDaysBefore: closest };
-    }
-  }
-  return best;
+  if (furthest === closest) return null;
+  const stretch = [...moodsByDaysBefore].filter(([daysBefore]) => daysBefore >= closest && daysBefore <= furthest).map(([, day]) => day);
+  const sumOf = (key) => stretch.reduce((sum, day) => sum + day[key], 0);
+  const isClearlyHarder = sumOf('hard') / sumOf('total') - usually >= HARDER_THAN_AFTER_HER_PERIOD_BY;
+  return isClearlyHarder ? { fromDaysBefore: furthest, toDaysBefore: closest } : null;
 }
 
 export function learnMoodPattern(input) {
@@ -119,31 +119,20 @@ export function learnMoodPattern(input) {
   return {
     ready: tally.cyclesWithMoods >= 3 && tally.moodLogs >= 10,
     cyclesWithMoods: tally.cyclesWithMoods,
+    cyclesWithLateMoods: tally.cyclesWithLateMoods,
     phases: Object.fromEntries(PHASES.map((phase) => [phase, summarisePhase(tally.phases[phase])])),
-    hardestStretch: findHardestStretch(tally.moodsByDaysBefore),
-    bestStretch: findBestStretch(tally.moodsByDaysBefore),
+    hardestStretch: findHardestStretch(tally),
   };
 }
 
 const blend = (standard, personal, share) => Math.round((1 - share) * standard + share * personal);
 
-export function personaliseTiming(pattern) {
-  const cycles = pattern.cyclesWithMoods;
-  const share = cycles < 2 ? 0 : Math.min(1, cycles / CYCLES_UNTIL_FULLY_PERSONAL);
-  const timing = {
+// Only the start of the pre-period days is learned. Mood can't show when she ovulates.
+export function personaliseTiming({ cyclesWithLateMoods, hardestStretch }) {
+  const isLearned = Boolean(hardestStretch) && cyclesWithLateMoods >= 2;
+  const share = isLearned ? Math.min(1, cyclesWithLateMoods / CYCLES_UNTIL_FULLY_PERSONAL) : 0;
+  return {
     personalShare: share,
-    premenstrualDays: PREMENSTRUAL_DAYS,
-    ovulationDaysBeforePeriod: OVULATION_DAYS_BEFORE_PERIOD,
-    learnedOvulation: false,
+    premenstrualDays: isLearned ? blend(PREMENSTRUAL_DAYS, clamp(hardestStretch.fromDaysBefore, 3, 10), share) : PREMENSTRUAL_DAYS,
   };
-  if (share === 0) return timing;
-  if (pattern.hardestStretch) {
-    timing.premenstrualDays = blend(PREMENSTRUAL_DAYS, clamp(pattern.hardestStretch.fromDaysBefore, 3, 10), share);
-  }
-  if (pattern.bestStretch) {
-    const personalOvulation = clamp(pattern.bestStretch.fromDaysBefore - 2, 10, 18);
-    timing.ovulationDaysBeforePeriod = blend(OVULATION_DAYS_BEFORE_PERIOD, personalOvulation, share);
-    timing.learnedOvulation = timing.ovulationDaysBeforePeriod !== OVULATION_DAYS_BEFORE_PERIOD;
-  }
-  return timing;
 }

@@ -1,5 +1,7 @@
 import { html } from '../../ui/html.js';
 import { openSheet } from '../../ui/sheet.js';
+import { dateField, readDateField } from '../../ui/date-field.js';
+import { today } from '../../app/state.js';
 import { emoji } from '../../app/phase-view.js';
 import { remember, recall } from '../../app/device-memory.js';
 import { render } from '../../app/shell.js';
@@ -9,7 +11,8 @@ const OUTCOMES = ['birth', 'ended', 'private'];
 const AFTER_CLOSING_MS = 50;
 const HIDDEN_CARD = 'pregnancyCardHidden';
 
-function askWhatHappened({ end, deleteRecord }) {
+function askWhatHappened({ end, deleteRecord, startedOn }) {
+  const possible = { earliest: startedOn, latest: today(), fallback: today() };
   const choose = (sheet, action) => () => {
     sheet.close();
     setTimeout(action, AFTER_CLOSING_MS);
@@ -17,12 +20,16 @@ function askWhatHappened({ end, deleteRecord }) {
   openSheet({
     title: copy.pregnancyEnding.title,
     body: () => html`<p class="sub">${copy.pregnancyEnding.hint}</p>
+      ${dateField({ label: copy.pregnancyEnding.when, value: today(), ...possible })}
       <div class="ending-choices">${OUTCOMES.map((outcome) => html`<button class="btn btn-secondary" type="button" data-outcome="${outcome}">${copy.pregnancyEnding.outcomes[outcome].label}</button>`)}
       <button class="btn-text danger center" type="button" data-mistake>${copy.pregnancy.deleteMistake}</button></div>`,
     onRender(element, sheet) {
       for (const button of element.querySelectorAll('[data-outcome]')) {
         const { outcome } = button.dataset;
-        button.onclick = choose(sheet, () => end(outcome, copy.pregnancyEnding.outcomes[outcome].toast));
+        button.onclick = () => {
+          const endedOn = readDateField(element, possible);
+          choose(sheet, () => end(outcome, copy.pregnancyEnding.outcomes[outcome].toast, endedOn))();
+        };
       }
       element.querySelector('[data-mistake]').onclick = choose(sheet, deleteRecord);
     },

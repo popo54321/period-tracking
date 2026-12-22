@@ -2,7 +2,7 @@ import { addDays, daysBetween } from '../../core/dates.js';
 import { SPOTTING } from '../../core/periods.js';
 import { isDuringPregnancy } from '../../core/pregnancy.js';
 import { average } from '../../core/statistics.js';
-import { HEAVY_SIGNS, OTHER_SIGNS, PAIN_LEVELS, signsOn } from './signs.js';
+import { HEAVY_SIGNS, OTHER_SIGNS, PAIN_LEVELS, PAIN_SIGNS, signsOn } from './signs.js';
 
 const PAIN_CAN_START_DAYS_BEFORE = 2;
 
@@ -33,6 +33,8 @@ export function summarise({ logs, analysis, from }) {
       start: period.start,
       periodDays: period.ended || period.loggedDays > 1 ? period.length : null,
       cycleDays: cycle?.kind === 'counted' ? cycle.length : null,
+      gapDays: cycle && !['counted', 'pregnancy'].includes(cycle.kind) && !cycle.markedForgotten ? cycle.length : null,
+      gapIsReal: Boolean(cycle?.confirmedReal),
       isLatest: !cycle,
       heavyDays: bleeding.filter((entry) => entry.flow === 'heavy').length,
       heavySigns: tally(bleeding.flatMap(signsOn).filter((sign) => HEAVY_SIGNS.includes(sign))),
@@ -41,15 +43,18 @@ export function summarise({ logs, analysis, from }) {
     };
   });
   const entries = days.map(([, entry]) => entry);
-  const isInPeriod = (date) => periods.some((period) => date >= addDays(period.start, -PAIN_CAN_START_DAYS_BEFORE) && date <= period.end);
+  const otherBleeds = analysis.setAside.filter((bleed) => bleed.start >= from && !isDuringPregnancy(bleed.start, pregnancies));
+  const isInPeriod = (date) => [...periods, ...otherBleeds].some((period) => date >= addDays(period.start, -PAIN_CAN_START_DAYS_BEFORE) && date <= period.end);
   return {
     from,
     to: today,
     daysInRange: daysBetween(from, today) + 1,
     daysLogged: days.length,
     periods: rows.reverse(),
+    otherBleeds: otherBleeds.map(({ start, length }) => ({ start, days: length })).reverse(),
     cycleLength: range(rows.map((row) => row.cycleDays).filter(Boolean)),
     periodLength: range(rows.map((row) => row.periodDays).filter(Boolean)),
+    painSignsNearPeriod: days.filter(([date, entry]) => isInPeriod(date) && signsOn(entry).some((sign) => PAIN_SIGNS.includes(sign))).length,
     spottingDays: entries.filter((entry) => entry.flow === SPOTTING).length,
     pain: PAIN_LEVELS.map((level) => ({ id: level, days: entries.filter((entry) => entry.pain === level).length })).filter(({ days: amount }) => amount),
     painOutsidePeriods: days.filter(([date, entry]) => entry.pain && !isInPeriod(date)).length,

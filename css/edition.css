@@ -99,3 +99,14 @@
   .print-page table { width: 100%; min-width: 0; font-size: 9pt; }
   .print-page :is(th, td) { border-color: #999; }
 }
+
+.bleed-answers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bleed-answers .btn { flex: 1 1 40%; }
+.strong-helper { color: var(--text-1); font-weight: 600; }
+
+.date-field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: .8125rem; font-weight: 600; color: var(--text-2); }
+.date-field input { width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; min-height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-1); font: inherit; font-size: 1rem; font-weight: 400; padding: 0 14px; }
+.date-field input:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+.pill-breaks { gap: 12px; }
+.pill-breaks .seg { flex: 0 0 156px; }

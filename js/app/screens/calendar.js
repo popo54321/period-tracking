@@ -86,16 +86,20 @@ export function weekdayHeadings() {
 const blanks = (amount) => Array.from({ length: amount }, () => html`<div class="cal-cell blank"></div>`);
 
 function subtitle() {
-  const { pregnancy, current, predictions } = state.analysis;
+  const { pregnancy, current, predictions, cyclesVary, waitingAfterHormones } = state.analysis;
   if (pregnancy) return pregnancy.isActive ? copy.calendar.pregnancyDay(pregnancy.days) : copy.calendar.waitingAfterPregnancy;
-  if (current) return copy.calendar.today(current.day, predictions[0] && dayAndMonth(predictions[0].start));
+  if (waitingAfterHormones) return copy.pregnancy.waitingShort;
+  const next = predictions[0];
+  if (current && next && cyclesVary) return copy.calendar.todayInRange(current.day, dayAndMonth(next.earliest), dayAndMonth(next.latest));
+  if (current && next?.isAnyDayNow) return copy.calendar.todayAnyDay(current.day);
+  if (current) return copy.calendar.today(current.day, next && dayAndMonth(next.start), !state.analysis.phasesApply);
   return copy.calendar.noPeriods;
 }
 
 function legend() {
   return html`<div class="legend" aria-label="${copy.calendar.legend}">
     ${state.analysis.phasesApply && PHASES.map((phase) => html`<span><i class="lg-dot" data-phase="${phase}"></i>${copy.calendar.legendPrefix[phase] ?? ''}${phaseName(phase)}</span>`)}
-    <span><i class="lg-solid"></i>${copy.calendar.logged}</span><span><i class="lg-dash"></i>${copy.calendar.predicted}</span>${state.analysis.phasesApply && html`<span><i class="lg-ov"></i>${copy.calendar.ovulationKey}</span>`}${state.analysis.pregnancies.length > 0 && html`<span><i class="lg-preg"></i>${copy.calendar.pregnancyKey}</span>`}${sectionParts('legend', state.data)}
+    <span><i class="lg-solid"></i>${copy.calendar.logged}</span><span><i class="lg-dash"></i>${copy.calendar.predicted}</span>${state.analysis.phasesApply && !state.analysis.cyclesVary && html`<span><i class="lg-ov"></i>${copy.calendar.ovulationKey}</span>`}${state.analysis.pregnancies.length > 0 && html`<span><i class="lg-preg"></i>${copy.calendar.pregnancyKey}</span>`}${sectionParts('legend', state.data)}
   </div>`;
 }
 

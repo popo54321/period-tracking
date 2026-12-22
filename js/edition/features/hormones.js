@@ -1,28 +1,29 @@
 import { html } from '../../ui/html.js';
 import { openInfoSheet } from '../../ui/sheet.js';
-import { PHASES, OVULATION_DAYS_BEFORE_PERIOD, phaseIsEmpty } from '../../core/phases.js';
+import { PHASES, daysAfterOvulation, phaseIsEmpty } from '../../core/phases.js';
 import { STANDARD_CYCLE_LENGTH } from '../../core/analysis.js';
 import { state } from '../../app/state.js';
 import { copy } from '../copy.js';
 import { hormones } from '../content.js';
 
 const TYPICAL_LEVELS = {
-  oestrogen: [[1, 0.15], [5, 0.18], [9, 0.38], [12, 0.75], [13, 1], [15, 0.45], [17, 0.4], [21, 0.62], [25, 0.4], [28, 0.18]],
-  progesterone: [[1, 0.06], [13, 0.06], [15, 0.15], [18, 0.55], [21, 0.92], [23, 0.85], [26, 0.35], [28, 0.08]],
-  lh: [[1, 0.12], [11, 0.14], [12.5, 0.3], [14, 1], [15.5, 0.25], [17, 0.12], [28, 0.1]],
-  fsh: [[1, 0.38], [3, 0.46], [7, 0.32], [11, 0.26], [14, 0.62], [15.5, 0.24], [24, 0.16], [28, 0.32]],
+  oestrogen: [[1, 0.15], [6, 0.18], [8, 0.27], [9.5, 0.4], [10.5, 0.53], [11.5, 0.7], [12.5, 1], [13.5, 0.7], [14.5, 0.34], [15.5, 0.29], [17.5, 0.43], [20.5, 0.58], [23.5, 0.52], [25, 0.34], [26.5, 0.18], [28, 0.15]],
+  progesterone: [[1, 0.03], [12.5, 0.02], [13.5, 0.06], [14.5, 0.12], [15.5, 0.3], [17.5, 0.72], [20.5, 0.98], [23.5, 0.75], [25, 0.32], [26.5, 0.12], [28, 0.05]],
+  lh: [[1, 0.1], [10.5, 0.13], [11.5, 0.18], [12.5, 0.3], [13.5, 1], [14.5, 0.36], [15.5, 0.19], [18, 0.12], [28, 0.08]],
+  fsh: [[1, 0.3], [3, 0.33], [6, 0.32], [8, 0.26], [10.5, 0.21], [12.5, 0.25], [13.5, 0.62], [14.5, 0.39], [15.5, 0.25], [18, 0.19], [21, 0.14], [24.5, 0.12], [26.5, 0.18], [28, 0.25]],
 };
 const COLOUR_PHASE = { oestrogen: 'menstrual', progesterone: 'luteal', lh: 'ovulation', fsh: 'follicular' };
 const BOLD_LINES = ['oestrogen', 'progesterone'];
 const DASHED_LINE = 'fsh';
-const LEVEL_SYMBOLS = { low: '▽', rising: '↗', high: '●', peak: '▲', falling: '↘' };
+const LEVEL_SYMBOLS = { low: '▽', rising: '↗', high: '●', peak: '▲', falling: '↘', steady: '→' };
 
-const TYPICAL_OVULATION_DAY = STANDARD_CYCLE_LENGTH - OVULATION_DAYS_BEFORE_PERIOD;
+const TYPICAL_OVULATION_DAY = STANDARD_CYCLE_LENGTH - daysAfterOvulation(STANDARD_CYCLE_LENGTH);
+const DAYS_OF_RUN_UP = 6;
 const WIDTH = 320;
 const HEIGHT = 120;
 const BAND_GAP = 14;
 const PLOT_BOTTOM = HEIGHT - BAND_GAP;
-const POINTS_PER_LINE = 80;
+const POINTS_PER_LINE = 160;
 
 function levelOn(points, day) {
   const next = points.findIndex(([pointDay]) => day <= pointDay);
@@ -37,8 +38,13 @@ function chartGeometry() {
   const { current, layout } = state.analysis;
   const cycleLength = current?.length ?? STANDARD_CYCLE_LENGTH;
   const { ovulationDay } = layout;
+  const runUp = Math.min(DAYS_OF_RUN_UP, Math.floor((ovulationDay - 1) / 2));
+  const runUpStart = ovulationDay - runUp;
+  const beforeOvulation = (day) => (day >= runUpStart
+    ? TYPICAL_OVULATION_DAY - (ovulationDay - day)
+    : 1 + ((day - 1) * (TYPICAL_OVULATION_DAY - runUp - 1)) / Math.max(1, runUpStart - 1));
   const typicalDay = (day) => (day <= ovulationDay
-    ? 1 + ((day - 1) * (TYPICAL_OVULATION_DAY - 1)) / Math.max(1, ovulationDay - 1)
+    ? beforeOvulation(day)
     : TYPICAL_OVULATION_DAY + ((day - ovulationDay) * (STANDARD_CYCLE_LENGTH - TYPICAL_OVULATION_DAY)) / Math.max(1, cycleLength - ovulationDay));
   const x = (day) => ((day - 1) / (cycleLength - 1)) * WIDTH;
   return { cycleLength, layout, typicalDay, x };
@@ -68,7 +74,7 @@ function hormoneLines({ cycleLength, typicalDay, x }) {
 
 function todayLine({ cycleLength, x }) {
   const { current } = state.analysis;
-  if (!current || current.daysLate) return '';
+  if (!current?.phase || current.daysPast >= 0) return '';
   const left = x(Math.min(cycleLength, current.day)).toFixed(1);
   return html`<line x1="${left}" y1="0" x2="${left}" y2="${PLOT_BOTTOM}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="${left}" cy="3" r="3" fill="var(--ink)"/>`;
 }
@@ -90,7 +96,7 @@ function hormoneRow(hormone, level) {
 function hormoneCard(phase) {
   const { current } = state.analysis;
   const { levels, summary } = hormones.byPhase[phase];
-  const showsToday = Boolean(current) && !current.daysLate;
+  const showsToday = Boolean(current?.phase) && current.daysPast < 0;
   return html`<div class="card"><p class="eyebrow">${copy.hormones.title}</p>
     ${chart(phase)}
     <p class="foot hormone-note">${copy.hormones.typicalCycle}${showsToday && ` ${copy.hormones.todayLine}`} ${copy.hormones.everyoneDiffers}</p>

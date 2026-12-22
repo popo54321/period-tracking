@@ -100,17 +100,20 @@ test('every day of every likely cycle falls in exactly one phase', () => {
 test('a 28-day cycle matches the guide', () => {
   const layout = phaseLayout(28, 5);
   assert.deepEqual(layout.phases.menstrual, [1, 5]);
-  assert.equal(layout.ovulationDay, 14);
+  assert.equal(layout.ovulationDay, 15);
+  assert.deepEqual(layout.phases.ovulation, [13, 16]);
   assert.deepEqual(layout.phases.premenstrual, [23, 28]);
+});
+
+test('ovulation is about 14 days before the next period, a little less in short cycles', () => {
+  const daysBeforeNextPeriod = (length) => length + 1 - phaseLayout(length, 5).ovulationDay;
+  assert.deepEqual([21, 24, 28, 35, 45].map(daysBeforeNextPeriod), [12, 13, 14, 14, 14]);
 });
 
 test('extreme personal timing still covers every day once', () => {
   for (let cycleLength = 21; cycleLength <= 40; cycleLength++) {
-    for (const ovulationDaysBeforePeriod of [10, 14, 18]) {
-      for (const premenstrualDays of [3, 6, 10]) {
-        const layout = phaseLayout(cycleLength, 5, { ovulationDaysBeforePeriod, premenstrualDays });
-        assertEveryDayInOnePhase(layout, `cycle ${cycleLength}, ovulation ${ovulationDaysBeforePeriod}, premenstrual ${premenstrualDays},`);
-      }
+    for (const premenstrualDays of [3, 6, 10]) {
+      assertEveryDayInOnePhase(phaseLayout(cycleLength, 5, { premenstrualDays }), `cycle ${cycleLength}, premenstrual ${premenstrualDays},`);
     }
   }
 });
@@ -123,6 +126,7 @@ test('mood logs reveal the hardest days before a period', () => {
       ...[2, 3, 4, 5].map((daysBefore) => [daysBefore, { moods: ['irritable'], source: 'guess' }]),
       [18, { moods: ['happy'], source: 'her' }],
       [14, { moods: ['affectionate'] }],
+      [19, { moods: ['fine'] }],
     ]),
   };
   const analysis = analyse({ logs }, '2026-09-25');
@@ -141,30 +145,30 @@ test('every mood on a day counts towards the pattern', () => {
   assert.deepEqual(moods.sort(), ['irritable', 'tired']);
 });
 
-test('phases shift towards what her mood logs show', () => {
+test('pre-period days shift towards what her mood logs show, and ovulation never does', () => {
   const starts = startsEvery('2026-01-05', 9, 30);
   const logs = {
     ...periodLogs(starts, { days: 5 }),
     ...moodLogs(starts, [
       ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((daysBefore) => [daysBefore, { moods: ['irritable'] }]),
-      ...[17, 18, 19, 20].map((daysBefore) => [daysBefore, { moods: ['happy'] }]),
+      ...[17, 18, 19, 20, 21].map((daysBefore) => [daysBefore, { moods: ['happy'] }]),
       [12, { moods: ['fine'] }],
     ]),
   };
   const analysis = analyse({ logs }, addDays(starts[8], 2));
   assert.equal(analysis.timing.personalShare, 1);
   assert.equal(analysis.timing.premenstrualDays, 9);
-  assert.equal(analysis.timing.ovulationDaysBeforePeriod, 18);
+  assert.equal(analysis.layout.ovulationDay, phaseLayout(30, 5).ovulationDay);
   assert.deepEqual(analysis.layout.phases.premenstrual, [22, 30]);
   assertEveryDayInOnePhase(analysis.layout);
 });
 
 test('personal timing grows gradually with more cycles', () => {
   const hardestStretch = { fromDaysBefore: 10, toDaysBefore: 1 };
-  const threeCycles = personaliseTiming({ cyclesWithMoods: 3, hardestStretch, bestStretch: null });
+  const threeCycles = personaliseTiming({ cyclesWithLateMoods: 3, hardestStretch });
   assert.equal(threeCycles.personalShare, 0.5);
   assert.equal(threeCycles.premenstrualDays, 8);
-  assert.equal(personaliseTiming({ cyclesWithMoods: 1, hardestStretch, bestStretch: null }).premenstrualDays, 6);
+  assert.equal(personaliseTiming({ cyclesWithLateMoods: 1, hardestStretch }).premenstrualDays, 6);
 });
 
 test('the chance of pregnancy peaks around ovulation', () => {
@@ -292,14 +296,16 @@ test('after pregnancy mode ends it waits for a period, then leaves the gap out',
   assert.equal(waiting.pregnancy.isActive, false);
   assert.deepEqual(waiting.predictions, []);
 
-  logs['2027-02-15'] = { flow: 'unknown' };
-  const back = analyse({ logs, pregnancies }, '2027-02-20');
+  logs['2027-03-15'] = { flow: 'unknown' };
+  const back = analyse({ logs, pregnancies }, '2027-03-20');
   assert.equal(back.pregnancy, null);
   assert.equal(back.current.day, 6);
   assert.ok(back.predictions.length > 0);
   assert.equal(back.cycles.find((cycle) => cycle.start === '2026-04-23').kind, 'pregnancy');
   assert.ok(!back.warnings.some(needsAnswer));
-  assert.equal(Math.round(back.stats.cycleLength), 28);
+  assert.equal(back.stats.countedCycles, 0);
+  assert.equal(back.cyclesVary, true);
+  assert.equal(back.confidence.reason, 'freshStart');
 });
 
 const VARYING_STARTS = ['2026-01-01', '2026-02-10', '2026-03-08', '2026-05-07', '2026-06-06'];
@@ -309,14 +315,14 @@ test('varying cycles count long gaps, widen the range and wait before calling a 
   const standard = analyse({ logs }, '2026-07-20');
   const varying = analyse({ logs }, '2026-07-20', { cyclesVary: true });
   assert.ok(varying.stats.countedCycles > standard.stats.countedCycles);
-  assert.deepEqual(varying.varyingRange, { shortest: 26, longest: 60 });
-  assert.equal(varying.predictions[0].latest, '2026-08-05');
+  assert.deepEqual(varying.range, { shortest: 23, longest: 65 });
+  assert.equal(varying.predictions[0].latest, '2026-08-10');
   assert.ok(daysBetween('2026-08-04', analyse({ logs }, '2026-08-04', { cyclesVary: true }).predictions[0].latest) >= 5);
   assert.ok(standard.current.daysLate > 0);
   assert.equal(varying.current.daysLate, 0);
   assert.ok(varying.predictions[0].earliest > '2026-07-20');
   assert.ok(varying.predictions[0].latest >= varying.predictions[0].start);
-  assert.deepEqual(varying.warnings, []);
+  assert.deepEqual(varying.warnings.map((warning) => [warning.kind, warning.level]), [['outsideTypicalRange', 'info']]);
   assert.ok(analyse({ logs }, '2026-10-20', { cyclesVary: true }).warnings.some((warning) => warning.kind === 'late'));
 });
 

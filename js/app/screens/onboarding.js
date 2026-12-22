@@ -24,8 +24,10 @@ const welcomeStep = {
       <button class="btn-text center" type="button" data-act="finish-onboarding">${copy.onboarding.skip}</button></div>`,
 };
 
+const markedStarts = () => [...state.analysis.periods, ...state.analysis.setAside].map((bleed) => bleed.start);
+
 function miniCalendar(month) {
-  const starts = new Set(state.analysis.periods.map((period) => period.start));
+  const starts = new Set(markedStarts());
   const blanks = Array.from({ length: weekdayOffsetFromMonday(month) }, () => html`<div class="cal-cell blank"></div>`);
   const days = datesInMonth(month).map((date) => {
     const isFuture = date > today();
@@ -38,7 +40,7 @@ function miniCalendar(month) {
 const firstPeriodStep = {
   render({ isLast }) {
     const month = (state.view.onboardingMonth ??= monthOf(today()));
-    const starts = state.analysis.periods.length;
+    const starts = markedStarts().length;
     const onward = isLast ? 'finish-onboarding' : 'onboarding-next';
     return html`<div class="grow">
         <h1 class="title2">${copy.onboarding.whenTitle}</h1>
@@ -86,7 +88,7 @@ export const onboardingActions = {
     render();
   },
   'onboarding-toggle-start': ({ dataset: { date } }) => {
-    const isStart = state.analysis.periods.some((period) => period.start === date);
+    const isStart = markedStarts().includes(date);
     editDay(date, (entry) => { entry.flow = isStart ? null : 'unknown'; }, { vibration: 'select' });
   },
 };

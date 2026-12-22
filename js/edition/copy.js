@@ -2,7 +2,7 @@ import { html } from '../ui/html.js';
 import { count, dayAndMonth } from '../ui/format.js';
 
 const inDays = (days) => (days <= 1 ? 'tomorrow' : `in ${days} days`);
-const variesBy = (days) => `cycle length varies by about ${count(days, 'day')}`;
+const span = ({ shortest, longest }) => (shortest === longest ? `all ${shortest} days long` : `from ${shortest} to ${longest} days long`);
 
 export const copy = {
   appName: 'My Cycle',
@@ -10,7 +10,7 @@ export const copy = {
   common: {
     day: 'Day',
     inDays,
-    disclaimer: 'Not medical advice, not a contraception guide.',
+    disclaimer: 'Not medical advice. Not contraception.',
     shortDisclaimer: 'Not medical advice.',
   },
 
@@ -24,22 +24,28 @@ export const copy = {
     ofAbout: (length, isGuess) => `of ~${length}${isGuess ? ' (guess)' : ''}`,
     daysLate: (days) => `~${days} late`,
     periodDay: (day) => `Period · day ${day}`,
+    ofBetween: (shortest, longest) => `usually ${shortest}–${longest}`,
+    anyDay: 'due any day now',
+    pastRange: 'later than usual',
     periodDue: 'Period due',
+    bleedDue: 'Bleed due',
     ringLabel: (day, length, phase, expected) =>
       `Day ${day} of about ${length}. Phase: ${phase}. ${expected ? `Period expected around ${expected}.` : ''} Opens the phase guide.`,
-    moodOutlook: 'Mood forecast',
-    usualMood: (emoji, mood, share) => html`You're usually ${emoji} ${mood} around now (${share}% of your logs).`,
+    moodOutlook: 'How you might feel',
+    usualMood: (emoji, mood, share) => html`You've logged ${emoji} ${mood} on ${share}% of the days around now.`,
     comingUp: 'Coming up',
-    phaseSoon: (phase, days, name) => html`${phase} ${days === 1 ? 'from tomorrow' : `in ${days} days`}${name === 'follicular' ? '. Nearly there.' : ''}`,
+    phaseSoon: (phase, days, name) => html`${phase}${name === 'premenstrual' ? ' days start' : ''} ${days === 1 ? 'from tomorrow' : `in ${days} days`}${name === 'follicular' ? '. Nearly there.' : ''}`,
     periodExpected: (date, days) => `Period ~${date} · ${inDays(days)}`,
-    periodMargin: (margin, confidence) => `±${margin} · ${confidence} confidence`,
-    dueQuestion: "Your period's due. Has it started?",
+    periodLikely: (earliest, latest, confidence) => `likely ${earliest}–${latest} · ${confidence} confidence`,
+    anyDayNow: (latest) => `Period any day now, most likely by ${latest}`,
+    bleedExpected: (date) => `Bleed around ${date}`,
+    dueQuestion: "Your period's due any day now. Has it started?",
+    bleedDueQuestion: 'A bleed is due about now. Has it started?',
     lateQuestion: (days) => `About ${days} late. Has it started?`,
+    pastRangeQuestion: 'Your period is later than usual, even for you. Has it started?',
     yesToday: 'Yes, today',
     notYet: 'Not yet',
     startedEarlier: 'It started earlier…',
-    veryLate: "That's later than your usual range. Stress, illness and travel can all hold a period up. If it carries on, do a pregnancy test or see your doctor.",
-    cyclesDrift: 'Cycles drift. Stress, travel and being ill can all shift them.',
     stillGoing: (day) => `Period day ${day}. Still going?`,
     endedToday: 'It ended today',
     stillOn: 'Still on',
@@ -51,11 +57,45 @@ export const copy = {
     loggedMoods: (moods) => `${moods} today · Edit`,
   },
 
+  late: {
+    test: "If you could be pregnant, you can do a test now. If it's negative and your period still hasn't come in a few days, test again.",
+    testWhenVarying: "Could you be pregnant? Do a test 21 days or more after you last had sex without protection. You don't have to wait for a late period.",
+    veryLate: "That's well past your usual range. Stress, illness and travel can hold a period up. If you could be pregnant, do a test. If it's negative and your period still doesn't come, see your doctor.",
+    noDate: "I can't give you a good date this time. Did a period go unlogged? If not, log it when it comes.",
+    maybeUnlogged: 'Did one go unlogged? You can still add it.',
+    maybeMenopause: "It's been a year or more since your last period, so I've stopped guessing dates. If you bleed again, even a little, tell your doctor.",
+    afterHormones: "I'm waiting for your first period since you stopped hormonal contraception. The bleed in the first week after stopping doesn't count.",
+    beforeFirstPeriod: 'You can get pregnant before that first period. If you could be, do a test.',
+  },
+
+  varying: {
+    chosen: "Your cycles vary, so I can't tell from dates when you ovulate, or if you did this month. You can get pregnant at any point.",
+    fromLogs: "Your last few cycles jump around a lot, so I'm showing a range and hiding the phases for now. You can get pregnant at any point.",
+    settling: "Your cycles are starting fresh, so I'm showing a wide range and hiding the phases until you've logged 3 new ones. You can get pregnant at any point.",
+    guideNotice: "When your cycles vary, nobody can tell from dates alone when you ovulate, or if you did this month. Read this as a general guide, not a timetable.",
+  },
+
+  bleeds: {
+    asks: {
+      between: { title: 'Was this a period or spotting?', body: (date) => `The bleed from ${date} came soon after your last period and was short, so I haven't started a new cycle.` },
+      afterPregnancy: { title: 'Is this your period?', body: (date) => `You bled from ${date}. It could be your first period, or still the bleeding after your pregnancy. I'm not counting it until you say.` },
+    },
+    explains: {
+      between: { title: 'Not counted as a period', body: (date) => `The bleed from ${date} is in your log, but it doesn't start a new cycle.` },
+      afterPregnancy: { title: "I'm not counting this as a period", body: (date) => `Bleeding this soon after a pregnancy usually isn't one. What you logged from ${date} is saved.` },
+      afterHormones: { title: "I'm not counting this as a period", body: (date) => `The bleed from ${date} came within a week of stopping hormonal contraception. That's usually from the hormones wearing off, and your own cycle starts later.` },
+    },
+    isPeriod: "It's my period",
+    isNotPeriod: 'Not a period',
+    countedToast: 'Counted as a period.',
+    notCountedToast: "Okay, I won't count it.",
+  },
+
   chance: {
-    today: 'Pregnancy chance today',
-    levels: { veryLow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', unknown: 'Unknown' },
-    lateNote: "Your period's late, so this estimate doesn't apply any more.",
-    disclaimer: "A rough estimate. Don't use it as contraception.",
+    today: 'Chance of getting pregnant from sex today',
+    levels: { veryLow: 'Lower, not zero', low: 'Possible', medium: 'Medium', high: 'High', unknown: "Can't say" },
+    dueNote: "Your period's due, so I can't guess the chance any more. You could be pregnant, or ovulate late and still get pregnant.",
+    disclaimer: "A rough guess from dates. It can't tell you a day is safe.",
   },
 
   confidence: {
@@ -63,11 +103,13 @@ export const copy = {
     levels: { none: 'No data', low: 'Low', medium: 'Medium', high: 'High' },
     reasons: {
       noPeriods: () => 'Add the day your last period started to get going.',
-      onePeriod: () => "Only one period so far, so I'm assuming a typical 28-day cycle for now.",
+      onePeriod: () => 'Only one period so far, so this is a wide guess. Most periods come 24 to 35 days after the last one, but earlier or later is common too.',
+      freshStart: () => "Your cycles are starting fresh, so I'm only counting the new ones. Give me 3 and I'll get closer.",
+      late: () => "This one's running later than I expected, so I'm less sure about dates.",
       fewCycles: ({ countedCycles }) => `Only ${count(countedCycles, 'full cycle')} so far. Predictions get sharper from 3.`,
-      irregular: ({ countedCycles, variation }) => `${countedCycles} cycles logged, but your ${variesBy(variation)}, so treat the dates as rough.`,
-      steady: ({ countedCycles, variation }) => `${countedCycles} cycles logged and your ${variesBy(variation)}.`,
-      settling: ({ countedCycles, variation }) => `${countedCycles} cycles logged. Your ${variesBy(variation)}.`,
+      irregular: (facts) => `${facts.countedCycles} cycles logged, ${span(facts)}, so treat the dates as rough.`,
+      steady: (facts) => `${facts.countedCycles} cycles logged, ${span(facts)}.`,
+      settling: (facts) => `${facts.countedCycles} cycles logged, ${span(facts)}.`,
     },
   },
 
@@ -82,11 +124,15 @@ export const copy = {
     },
     shortGap: {
       title: () => 'Very short gap',
-      body: ({ length, from, to }) => `Only ${length} days between the periods on ${dayAndMonth(from)} and ${dayAndMonth(to)}. One of them may have been spotting or a mis-tap. Left out of the averages.`,
+      body: ({ length, from, to }) => `Only ${length} days between the periods on ${dayAndMonth(from)} and ${dayAndMonth(to)}. One of them may have been spotting or a mis-tap. Left out of the averages. If you keep bleeding between periods, see your doctor.`,
+    },
+    manyLongGaps: {
+      title: () => 'Several long gaps lately',
+      body: () => "If you didn't forget to log, your cycles may be irregular. Turn on 'My cycles are irregular' in Settings and tell your doctor.",
     },
     irregular: {
       title: () => 'Irregular cycles',
-      body: ({ variation }) => `Your cycle length varies by about ${variation} days, so predictions are rough. If it keeps jumping around, mention it to your doctor.`,
+      body: ({ cycles, shortest, longest }) => `Your last ${cycles} cycles ran from ${shortest} to ${longest} days, and they often jump by a week or more. It's worth telling your doctor, especially if this is new for you.`,
     },
     unusualLastCycle: {
       title: () => 'Last cycle was unusual',
@@ -94,13 +140,13 @@ export const copy = {
     },
     outsideTypicalRange: {
       title: () => 'Outside the typical range',
-      body: ({ average }) => `Your average cycle is ${average} days. The typical range is 21 to 35. If it stays like this, mention it to your doctor.`,
+      body: ({ average }) => `Your average cycle is ${average} days. The typical range is 21 to 35, or up to 45 in the first 3 years of having periods. If it stays like this, mention it to your doctor.`,
     },
     late: {
       title: ({ days }) => `Period ${days} days late`,
       body: ({ veryLate }) => (veryLate
-        ? "That's later than your usual range. Stress, illness and travel can all hold a period up. If it carries on, do a pregnancy test or see your doctor."
-        : 'A bit later than expected. A few days late is common. Log it when it starts.'),
+        ? copy.late.veryLate
+        : "Later than your usual range, which happens to most of us now and then. If you could be pregnant, you can do a test now. If it's negative, test again in a few days."),
     },
     longPeriod: {
       title: () => 'Long period',
@@ -115,16 +161,16 @@ export const copy = {
     ringWeeks: (extraDays) => (extraDays ? `and ${extraDays} (approx.)` : 'approx.'),
     ringLabel: (caption, number) => `Pregnancy mode. ${caption} ${number}.`,
     onSince: (date, days) => `On since ${date} · ${days} so far.`,
-    weekExplained: (week, lastPeriod) => `About week ${week}, counted from the start of your last period (${lastPeriod}). That's how your midwife or doctor will count it too. Treat it as a rough guide.`,
+    weekExplained: (week, lastPeriod) => `About ${week} weeks, counted from the first day of your last period (${lastPeriod}). Your scan at around 12 weeks gives a better date, so go with that once you have it. If your cycles are long or irregular, or you'd just stopped hormonal contraception, this can be out by weeks.`,
     pausedOnToday: 'Period predictions, late warnings and the pregnancy chance are on hold. You can still log your mood. Turn it off in Settings.',
     waitingLabel: 'Waiting for your first period after pregnancy mode',
     waitingShort: 'Waiting for your period',
     periodBackQuestion: 'Has your period come back?',
-    endedOn: (date, days) => `Pregnancy mode ended on ${date} after ${days}. Predictions start again from your first period after that.`,
+    endedOn: (date) => `The pregnancy ended on ${date}. The first few cycles after can be all over the place, so I'll start fresh and keep the dates wide.`,
     startedEarlier: 'Started earlier',
     waiting: 'Waiting',
     insightsActive: (date, week) => `On since ${date}${week === null ? '' : ` · about week ${week}`}`,
-    insightsEnded: (date, days) => `Ended ${date} after ${days}. Log your first period to get predictions going again.`,
+    insightsEnded: (date, days) => `Ended ${date} after ${days}. Log your first period and I'll start fresh from there.`,
     historyKept: (date) => `Predictions are on hold. Your earlier cycles are kept, and nothing before ${date} changes.`,
     switchLabel: "I'm pregnant",
     now: 'now',
@@ -150,7 +196,7 @@ export const copy = {
     phases: 'Phases',
     now: ' (now)',
     dayRange: (first, last) => (first === last ? `Day ${first}` : `Days ${first}–${last}`),
-    nowLate: (range) => `${range} · now (period is late)`,
+    nowLate: (range) => `${range} · now (period is due)`,
     nowOnDay: (range, day, days) => `${range} · now, day ${day} of ${days}`,
     startsIn: (range, days) => `${range} · ${days === 1 ? 'starts tomorrow' : `starts in ${days} days`}`,
     pattern: 'Your pattern',
@@ -173,9 +219,10 @@ export const copy = {
       '': 'Not on your period today.',
       unknown: "You're on your period today.",
       end: 'Your period finished today.',
-      spotting: "Just a few drops, not a proper period. It's common around ovulation or just before your period, and it doesn't count as a period start.",
+      spotting: "Just a few drops, not a proper period. It's common in the few days before a period, and sometimes happens around ovulation. It doesn't count as a period start. If it keeps happening between periods, tell your doctor.",
     },
     flowNotes: {
+      afterPregnancy: "↳ Log what you see. Bleeding soon after a pregnancy isn't counted as a period unless you tell me it is.",
       cameBack: '↳ Came back after it "ended"? That happens. I\'ll count it as the same period.',
       lastDayWithoutStart: '↳ Last day marked. Add the first day too if you know it, so I learn how long your periods last.',
       lastDay: "↳ Marked as your last day. If it comes back in the next few days, just log it and I'll count it as the same period.",
@@ -197,6 +244,7 @@ export const copy = {
     signs: {
       heavyTitle: 'Is it a lot today?',
       otherTitle: 'Anything else?',
+      soakedHelp: 'Soaking through a pad or tampon every hour for more than 2 hours? Call a doctor straight away. If you feel faint too, get emergency help.',
       options: {
         soaked: 'Changing every 1–2 hours',
         double: 'Needing two products at once',
@@ -235,17 +283,19 @@ export const copy = {
     },
     moods: (labels) => `${labels.length === 1 ? 'Mood' : 'Moods'}: ${labels.join(', ')}`,
     phase: (name, isPredicted) => `Phase: ${name}${isPredicted ? ' (predicted)' : ''}`,
-    ovulation: 'Estimated ovulation',
+    ovulation: 'Estimated ovulation, could be days out',
     pregnancyDay: (days) => `🤰 Pregnancy mode · day ${days}`,
     waitingAfterPregnancy: 'Waiting for your first period after pregnancy mode',
-    today: (day, nextPeriod) => `Day ${day} today${nextPeriod ? ` · period ~${nextPeriod}` : ''}`,
+    today: (day, next, isBleed) => `Day ${day} today${next ? ` · ${isBleed ? 'bleed' : 'period'} ~${next}` : ''}`,
+    todayInRange: (day, earliest, latest) => `Day ${day} today · period between ${earliest} and ${latest}`,
+    todayAnyDay: (day) => `Day ${day} today · period due any day now`,
     noPeriods: 'No periods logged yet',
     hint: html`Tap the first day of any past period. <b>Long-press</b> to add starts quickly.`,
     legend: 'Legend',
     legendPrefix: {},
     logged: 'logged',
     predicted: 'predicted',
-    ovulationKey: 'ovulation',
+    ovulationKey: 'ovulation (rough guess)',
     pregnancyKey: 'pregnancy',
     pillKey: 'pill',
     pillTaken: 'Pill taken',
@@ -264,7 +314,12 @@ export const copy = {
     emptyHint: "Predictions need at least one period start. Two is better. Six is chef's kiss.",
     addPeriodStart: 'Add a period start',
     nextPeriod: 'Next period',
+    nextBleed: 'Next bleed',
     likelyBetween: (when, earliest, latest) => `${when} · likely ${earliest}–${latest}`,
+    laterRange: (earliest, latest) => `${earliest}–${latest}`,
+    anyDayNow: 'Any day now',
+    mostLikelyBy: (latest) => `Most likely by ${latest}`,
+    bleedNote: 'Worked out from the gaps between your bleeds. On many hormonal methods bleeds come and go, so a missed one is common.',
     howItWorks: 'How it works ›',
     then: 'Then',
     whatHappened: 'What happened?',
@@ -275,26 +330,27 @@ export const copy = {
     forgottenToast: "Got it. Try to log each one when it comes. It keeps your dates accurate.",
     realToast: 'Got it. Counted as a real, longer cycle.',
     fertility: {
-      title: 'Pregnancy chance (rough)',
+      title: 'Chance of pregnancy from sex (rough)',
       today: 'Today',
-      windowNow: 'Fertile window now (est.)',
-      nextWindow: 'Next fertile window (est.)',
-      note: 'Based on research into the chance of pregnancy from unprotected sex on each day around ovulation, widened because your ovulation date is only an estimate. Never use it as contraception.',
+      windowNow: 'You could be fertile now',
+      nextWindow: 'Next likely fertile days',
+      note: "The dates are wide because nobody can tell your ovulation day from a calendar. You can get pregnant outside them too. The chance is for having sex once without protection. It comes from studies of women trying for a baby, and it gets lower with age. Never use it as contraception.",
+      emergency: "Had sex without protection and don't want to get pregnant? Don't go by these numbers. Ask a pharmacist or doctor about emergency contraception as soon as you can. Some types work up to 5 days after. If you take it, ignore these dates this cycle, because you can still get pregnant later in it.",
     },
     numbers: {
       title: 'Your numbers',
       days: (days) => `${days} days`,
       averageCycle: 'Avg cycle',
       averageCycleNeedsData: 'Avg cycle (need 2 starts)',
-      variation: 'Variation',
+      shortestToLongest: 'Shortest–longest',
       averagePeriod: 'Avg period',
       cyclesLogged: 'Cycles logged',
     },
     timing: {
       title: 'Phase timing',
-      standard: 'Using the standard timing for now. Log your mood for 2+ cycles and the phases start shifting to fit you.',
-      personal: (share, premenstrualDays, ovulationDays) =>
-        `Phases are ${share}% based on your logs. PMS starts about ${premenstrualDays} days before your period${ovulationDays ? `, and ovulation is about ${ovulationDays} days before it` : ''}.`,
+      standard: 'Using the standard timing for now. Log your mood before and after a few periods and your pre-period days shift to fit you.',
+      personal: (share, premenstrualDays) =>
+        `Your pre-period days are ${share}% based on your logs. They start about ${premenstrualDays} days before your period. Ovulation is still a guess from your dates.`,
       progress: 'Phase timing personalised',
     },
     pattern: {
@@ -302,7 +358,7 @@ export const copy = {
       moodShare: (mood, share) => `${mood} · ${share}% of logs`,
       notEnough: 'Not enough logs yet',
       cravings: (cravings) => `Before your period you mostly crave ${cravings}.`,
-      hardestStretch: (days) => `Your toughest stretch: the last ${days} days before your period.`,
+      hardestStretch: (days) => `Your harder days tend to start about ${days} days before your period.`,
       locked: 'Log your mood for 3 cycles to unlock your pattern.',
       progress: 'Cycles of mood logs',
       cyclesSoFar: (cycles, needed) => `${cycles} / ${needed} cycles`,
@@ -341,7 +397,7 @@ export const copy = {
     updating: 'Updating. The app will restart in a moment.',
     upToDate: "You've got the latest version.",
     updateOffline: "Couldn't check. Are you online?",
-    aboutNote: "Not medical advice, not a contraception guide. Every body is different, and you know yours best.",
+    aboutNote: "Not medical advice. Not contraception. Every body is different, and you know yours best.",
     erase: 'Erase all data',
     eraseTitle: 'Erase everything?',
     eraseMessage: "All your cycles, moods, notes and settings on this phone will be gone. You can't undo this.",
@@ -374,16 +430,17 @@ export const copy = {
 
   info: {
     predictionsTitle: 'How predictions work',
-    predictions: html`<p>I take the gaps between your period starts, count recent cycles a bit more, and add a range based on how much they vary. With little data I lean on a typical 28-day cycle.</p>
-      <p>Phases are worked back from your next period, with ovulation about 14 days before it. As you log your mood, the phases shift to match when you feel your best and when the harder days start. After about 6 cycles of mood logs, the timing is all yours.</p>
-      <p>Gaps that look like a missed entry, or are far too short or long, are left out of the averages and flagged.</p>
-      <p>The more starts you log, the closer it gets. It's still an estimate, so never use it as contraception.</p>`,
+    predictions: html`<p>I take the gaps between your period starts, count recent cycles a bit more, and lean on a typical cycle until I know yours. The range is where I'd expect most periods to start. Roughly 1 in 5 will still come earlier or later, and that's normal.</p>
+      <p>Phases are worked back from your next period. Ovulation is usually 10 to 16 days before it, and I use about 14, or a day or two less if your cycles are short. The real day moves around even if your periods are regular, so it can easily be a few days out. Some cycles have no ovulation at all, even with a normal bleed.</p>
+      <p>Your mood logs only change when your pre-period days start. They never move ovulation or the pregnancy chance, because mood can't show when we ovulate.</p>
+      <p>Gaps that look like a missed entry, or are far too short or long, are left out of the averages and flagged. After a pregnancy or hormonal contraception I start fresh and only count the new cycles.</p>
+      <p>Dates can't show when you ovulate. Even fertility awareness methods, which are taught and usually track more than dates, are only about 76% effective when they're not followed exactly. That's about 1 in 4 women pregnant in a year. This app only knows your dates, so never use it as contraception.</p>`,
     researchLabelsTitle: 'Research labels',
     researchLabels: (label) => html`<p>Each line in the guide has a label for how much research backs it up.</p>
-      <p>${label('well')} Lots of studies agree, and most of us notice it.</p>
-      <p>${label('some')} A few studies found it, or lots of women say it happens to them.</p>
-      <p>${label('little')} Small or mixed studies. Plenty of us never notice it.</p>
-      <p>Everyone is different. After 3 cycles of mood logs, "Your pattern" on the Insights tab shows what's true for you.</p>`,
+      <p>${label('well')} Lots of studies agree. It still won't be true for every one of us.</p>
+      <p>${label('some')} A few studies found it, or lots of women report it. Studies may not all agree.</p>
+      <p>${label('little')} Small or mixed studies, or hardly any. Plenty of us never notice it.</p>
+      <p>Everyone is different. After 3 cycles of mood logs, "Your pattern" on the Insights tab shows what you've logged so far.</p>`,
   },
 
   onboarding: {
@@ -392,7 +449,7 @@ export const copy = {
     features: [
       ['🗓', 'Know what day of your cycle it is'],
       ['🔮', 'See your next period coming'],
-      ['🧭', 'Get a mood forecast and ideas for looking after yourself'],
+      ['🧭', 'See how you might feel, with ideas for looking after yourself'],
     ],
     private: '🔒 Private. Everything stays on this phone. No account, no cloud.',
     start: "Let's go",
@@ -415,9 +472,9 @@ export const copy = {
     typicalCycle: 'A typical cycle, lined up with yours.',
     todayLine: 'The dotted line is today.',
     everyoneDiffers: "Everyone's levels are different.",
-    levels: { low: 'Low', rising: 'Rising', high: 'High', peak: 'Peak', falling: 'Falling' },
+    levels: { low: 'Low', rising: 'Rising', high: 'High', peak: 'Peak', falling: 'Falling', steady: 'Steady' },
     whatEachDoes: 'What does each one do? ›',
-    chartNote: 'The chart shows a typical cycle, stretched to your cycle length and estimated ovulation. Real levels vary a lot between women and from month to month. Only a blood test shows your actual levels.',
+    chartNote: "The chart shows a typical cycle where an egg is released, stretched to your cycle length and estimated ovulation. Each line has its own scale, so you can't compare their heights. Real levels vary a lot between women and from month to month. Only a blood test shows your actual levels on a given day.",
   },
 
   workouts: {
@@ -431,15 +488,22 @@ export const copy = {
 
   tryingForABaby: {
     title: '👶 Trying for a baby',
-    bestDaysNow: 'Best days to try',
-    nextBestDays: 'Next best days',
+    goodDaysNow: 'Good days to try',
+    nextGoodDays: 'Next good days to try',
     nowUntil: (end) => `Now, until ${end}`,
     upcoming: (start, end, days) => `${start}–${end} · in ${days}`,
     chanceToday: 'Chance today',
-    note: 'Estimated from your cycle. Ovulation tests give a firmer answer.',
+    note: "This is a guess from your dates. Sex every 2 to 3 days all through your cycle works well, so there's no need to chase one day. Ovulation tests can help you spot it.",
+    whenVarying: "Your cycles vary, so I can't pick out good days from dates. Sex every 2 to 3 days all through your cycle gives you the best chance. If your periods are very far apart, talk to your doctor early.",
+    whenDue: "Your period's due any day now, so I can't guess the next good days yet. They come back once you log it. Think you might be pregnant? You can test from the first day your period is late.",
+    goodToKnow: 'Good to know ›',
+    goodToKnowTitle: 'Trying for a baby',
+    advice: html`<p><b>Folic acid.</b> Take 400 micrograms every day, ideally from 3 months before you get pregnant until week 12. Some of us need a stronger dose, for example with diabetes, epilepsy medicine, or a blood condition like sickle cell or thalassaemia, so ask your doctor.</p>
+      <p><b>When to ask for help.</b> See your doctor after a year of trying. Go sooner if you're 36 or over, your periods are irregular, or you or your partner have a health problem that could affect fertility.</p>
+      <p><b>Ovulation tests.</b> They pick up the hormone rise that comes a day or two before ovulation. They can be wrong now and then, so don't stop trying because one was negative.</p>`,
     settingsSwitch: 'Trying for a baby',
-    settingsNote: 'Trying for a baby puts your best days to try on Today.',
-    turnedOn: 'Good luck! Your best days now show on Today.',
+    settingsNote: 'Trying for a baby puts good days to try on Today.',
+    turnedOn: 'Good luck! Good days to try now show on Today.',
     turnedOff: 'Trying for a baby off.',
   },
 
@@ -453,17 +517,18 @@ export const copy = {
     nothingYet: 'Tick "Took it" on Today and your pill days show up here.',
     takenRow: 'Taken',
     takenOf: (taken, days) => `${taken} of ${days} days`,
-    missedRow: 'Missed',
-    noneMissed: 'None 🎉',
+    missedRow: 'Not ticked',
+    noneMissed: 'None',
     andMore: (more) => ` +${more}`,
     breakRow: 'Break',
-    breaksSwitch: 'My pill has break days',
-    noteWithBreaks: "Gaps of 4 to 7 days count as your break. Its first 3 days show as missed until day 4. Check your pill's leaflet for what to do if you miss one.",
-    note: 'Does your pill have a break week? Turn on break days in Settings. Check your pill\'s leaflet for what to do if you miss one.',
+    breakQuestion: 'Break days',
+    noBreak: 'None',
+    breakNote: "Break days: how many days your pack has with no pills. If it has dummy pills, choose None and tick those too.",
+    onlyCountsTicks: "This only counts ticks. It can't tell if you took one late, and it can't tell you if you're protected. Missed one, been sick, or started a pack late? Check your leaflet or ask a pharmacist today.",
     settingsSwitch: 'Pill tracker',
-    settingsNote: 'Pill tracker adds a daily "Took it" tick to Today, and counts as hormonal contraception unless you turn that off under My situation.',
+    settingsNote: 'Pill tracker adds a daily "Took it" tick to Today and turns on hormonal contraception under My situation.',
     turnedOn: 'Pill tracker on. Tick it on Today.',
-    turnedOff: 'Pill tracker off. Past ticks are kept.',
+    turnedOff: 'Pill tracker off, past ticks kept. Stopped the pill? Turn off hormonal contraception too.',
   },
 
   situation: {
@@ -471,14 +536,23 @@ export const copy = {
     askTitle: 'Does any of this fit you?',
     askHint: 'It changes what I show you. Leave them all off if none fit. You can change this any time in Settings.',
     hormones: 'I use hormonal contraception',
-    hormonesNote: "pill, patch, ring, implant, injection or hormonal coil. These change or stop ovulation, so I hide the phases, ovulation and pregnancy chance. The copper coil isn't hormonal.",
+    hormonesNote: "pill, mini pill, patch, ring, implant, injection or hormonal coil. Some stop ovulation and some don't, but with all of them bleeding can't tell me where you are in your cycle. So I hide the phases, ovulation and pregnancy chance. The copper coil isn't hormonal.",
+    stopped: {
+      title: 'When did you stop?',
+      date: 'Date you stopped',
+      hint: "I'll start fresh from there and only count your own cycles. They may take a few months to settle.",
+      fertileAtOnce: 'You can get pregnant as soon as you stop, even before your first period. After the injection it can take up to a year or more.',
+      never: "I wasn't using it",
+      save: 'Save',
+    },
+    stoppedOn: (date) => `You stopped hormonal contraception on ${date}, so only cycles after that count.`,
     irregular: 'My cycles are irregular',
-    irregularNote: 'shows a range of dates instead of one day, and waits longer before calling a period late.',
+    irregularNote: "shows a range of dates instead of one day. I hide the phases and the pregnancy chance because I can't work them out when cycles vary. You can still get pregnant at any time. If you haven't talked to a doctor about your cycles yet, it's worth doing.",
     perimenopause: "I'm in perimenopause",
-    perimenopauseNote: 'does the same, and adds symptoms like hot flushes and night sweats to your log.',
+    perimenopauseNote: "does the same, and adds symptoms like hot flushes and night sweats to your log. You can still get pregnant. Doctors say to keep using contraception until 2 years after your last period if you're in your 40s, or 1 year if you're 50 or over. Under 40, or on hormones? Ask your doctor.",
     periodRange: (earliest, latest) => `Period likely between ${earliest} and ${latest}`,
-    noPrediction: "No bleed when I expected one. That's common with many hormonal methods. If you missed a pill or dose, or you're unsure, do a pregnancy test.",
-    guideNotice: "Hormonal contraception changes your natural phases, so this guide may not match how you feel. It's here if you want to read it.",
+    noPrediction: "No bleed when I expected one. That's common on many hormonal methods. If you've missed two in a row, missed or been late with a pill or dose, been sick, or you're worried, do a pregnancy test. If you also have strong tummy pain, see a doctor today.",
+    guideNotice: "On hormonal contraception your body may not follow these phases. With a hormonal coil or some mini pills you may still ovulate, so parts may ring true. It's here if you want to read it.",
   },
 
   checks: {
@@ -486,15 +560,21 @@ export const copy = {
     urgentTitle: 'Get this checked today',
     note: "This isn't a diagnosis. It only means your log shows something doctors like to know about. If you feel faint or have sudden strong pain, get medical help straight away.",
     items: {
-      pregnancy: () => 'Bleeding or strong pain in pregnancy should always be checked. Call your midwife, doctor or maternity unit today. Call an ambulance if you soak a pad soon after putting it on, have severe tummy pain or pain in your shoulder, or feel faint.',
-      heavyBleeding: ({ periodsAffected, periodsCompared }) => `Signs of heavy bleeding in ${periodsAffected} of your last ${periodsCompared} periods. There are treatments that help, and a blood test can check your iron.`,
+      pregnancy: () => 'Bleeding or strong pain in pregnancy should always be checked. Call your midwife, doctor or maternity unit today. Call an ambulance if you soak a pad soon after putting it on, have severe tummy pain or pain in the tip of your shoulder, or you\'re bleeding and feel faint, dizzy or sick.',
+      pregnancyWee: () => 'Pain when weeing in pregnancy needs a quick check for infection. Call your midwife or doctor today.',
+      latePain: () => "Strong tummy pain when your period is late should be taken seriously. If there's any chance you could be pregnant, do a test and speak to a doctor today, even if the test is negative. Sometimes a pregnancy grows outside the womb and needs quick treatment. Call an ambulance if the pain is sudden and very strong, you feel faint, or you have pain in the tip of your shoulder.",
+      afterPregnancy: () => 'Heavy bleeding, big clots or strong pain after a pregnancy should be checked today. Call your midwife, doctor or maternity unit. Call an ambulance if blood soaks a pad soon after you put it on, or you feel faint.',
+      heavyBleeding: ({ periodsAffected, periodsCompared }) => `Signs of heavy or long bleeding in ${periodsAffected} of your last ${periodsCompared} periods. There are treatments that help, and a blood test can check your iron.`,
       periodPain: ({ periodsAffected, periodsCompared }) => `Severe pain, or pain that stopped you doing things, in ${periodsAffected} of your last ${periodsCompared} periods. You don't have to just put up with it.`,
       painBetween: ({ days }) => `Bad pelvic pain on ${days} days outside your period in the last 3 months.`,
-      painSigns: ({ days }) => `Pain during sex or when using the toilet on ${days} days in the last 3 months.`,
+      painSigns: ({ days, hurtsToWee }) => `Pain during sex or when using the toilet on ${days} days in the last 3 months. If it comes with your period, say so, because it can be a sign of endometriosis.${hurtsToWee ? " If it hurts to wee, don't wait: a pharmacist or doctor can check for an infection." : ''}`,
+      migraine: () => "You've logged migraines and use hormonal contraception. If you get warning signs first, like zigzag lines, blind spots or tingling, tell your doctor or pharmacist soon. Some types, like the combined pill, patch or ring, may not suit you.",
       bleedingAfterSex: () => "Bleeding after sex. It's often nothing serious, but it should be checked.",
       spotting: ({ periodsAffected }) => `Spotting between periods in ${periodsAffected} recent cycles. It's often harmless, but worth a mention.`,
       noPeriod: ({ days }) => `No period logged for ${days} days. If you haven't just forgotten to log one, do a pregnancy test if there's any chance, and see your doctor.`,
-      bleedingAfterYear: () => 'Bleeding after a year or more without a period. If you really had none in that time, see your doctor soon.',
+      noPeriodInPerimenopause: ({ days }) => `No period for ${days} days. Long gaps are common in perimenopause, but you can still get pregnant, so do a test if there's any chance. Under 45, or worried? See your doctor.`,
+      noPeriodForAYear: () => "A year without a period. If you're over 45, this usually means menopause. Under 45, see your doctor. You may still need contraception for a while. Any bleeding from now on, even a little, needs a doctor's check.",
+      bleedingAfterYear: () => "Bleeding after a year or more without a period, even a few spots, should be checked. It's not usually serious, but if you really had none in that time, see your doctor soon. If you take HRT, ask whether this bleeding is expected.",
     },
   },
 
@@ -529,6 +609,9 @@ export const copy = {
     unknown: 'not logged',
     current: 'current',
     notCounted: 'not counted',
+    unsureGap: (days) => `${days} (may include a missed period)`,
+    painSignsNearPeriod: (days) => `Pain with sex or using the toilet on ${days} during or just before a period`,
+    otherBleeds: 'Other bleeding, not counted as a period',
     pain: 'Period or pelvic pain',
     outsidePeriods: (days) => `Outside periods: ${days}.`,
     limited: 'Stopped usual activities',
@@ -540,7 +623,16 @@ export const copy = {
     footer: 'Self-reported in the My Cycle app. Days without a log are not counted, so real totals may be higher. Not a diagnosis.',
   },
 
+  hardDays: {
+    title: "If it's more than a rough few days",
+    lines: [
+      "If low mood, worry or anger before your period makes life hard most months, tell your doctor. It could be PMDD, a severe kind of PMS. It's real, and there is treatment. Mood logs from two cycles can help you explain.",
+      "If you ever think about suicide or hurting yourself, don't wait for your period to pass. Tell someone you trust and contact a doctor or helpline now. You can find one for your country at findahelpline.com. If you might act on it, call your emergency number.",
+    ],
+  },
+
   pregnancyEnding: {
+    when: 'When did it happen?',
     title: 'Turning off pregnancy mode',
     hint: "What happened? It only changes what I say to you next. It stays on this phone, and you don't have to say.",
     hide: 'Hide this',
@@ -552,8 +644,8 @@ export const copy = {
           emoji: '💗',
           title: 'Look after yourself too',
           lines: [
-            "Bleeding in the first weeks after birth isn't a period. Log it as spotting so I don't count it.",
-            'You can get pregnant again before your first period, even while breastfeeding.',
+            "Bleeding after birth isn't a period. It's often heavy at first, then fades over 2 to 6 weeks, sometimes longer. Log what you see and I won't count it. Still bleeding after 6 weeks? Tell your midwife or doctor.",
+            'You can get pregnant again from 3 weeks after birth, before your first period and even while breastfeeding.',
             'Feeling low for more than 2 weeks, or struggling to cope sooner? Tell your midwife or doctor. It\'s common and there is help.',
             'Very heavy bleeding, a fever, strong pain or feeling faint: get medical help straight away.',
           ],
@@ -567,9 +659,11 @@ export const copy = {
           title: 'Take the time you need',
           lines: [
             "However you feel about it is okay. If it's hard, talk to someone you trust or your doctor.",
-            'You may bleed for a while. Log it as spotting so I don\'t count it as a period.',
+            "You may bleed for 2 to 4 weeks, sometimes longer. Log what you see and I won't count it as a period.",
+            "Your period usually comes back in 4 to 8 weeks. If it hasn't by then, or you're still bleeding after 4 weeks, talk to your doctor.",
             'Very heavy bleeding, a fever, strong pain or feeling faint: get medical help straight away.',
-            'You can get pregnant again before your first period comes back.',
+            'You can get pregnant again within about 2 weeks, before any period.',
+            'Pregnancy and ovulation tests can stay positive for a few weeks. If a pregnancy test is still positive after 3 weeks, call your doctor or clinic.',
           ],
         },
       },

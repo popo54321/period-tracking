@@ -70,7 +70,6 @@ test('pain, heavy signs and what helped can be logged, and a repeat raises a che
   logs['2026-11-10'] = { flow: 'heavy', signs: ['clots'], pain: 'severe' };
   const { page, errors, saved, body, shot } = await open(t, { logs });
   await page.click('.today-cta [data-act=open-log]');
-  assert.equal(await page.locator('[data-value=soaked]').count(), 0);
   await page.click('[data-log=flow][data-value=unknown]');
   await page.click('[data-value=soaked]');
   await page.click('[data-log=pain][data-value=severe]');
@@ -82,7 +81,7 @@ test('pain, heavy signs and what helped can be logged, and a repeat raises a che
   const entry = (await saved()).logs[TODAY];
   assert.deepEqual([entry.pain, entry.limited, entry.signs, entry.helped], ['severe', true, ['soaked'], ['heat']]);
   await page.click('[data-tab=insights]');
-  assert.match(await body(), /Signs of heavy bleeding in 2 of your last 3 periods/);
+  assert.match(await body(), /Signs of heavy or long bleeding in 2 of your last 3 periods/);
   await shot('insights-check');
   assert.deepEqual(errors, []);
 });
@@ -109,21 +108,24 @@ test('the doctor summary leaves notes out unless asked, and prints on one page',
 
 test('hormonal contraception hides phases, ovulation and pregnancy chance', { skip }, async (t) => {
   const { page, errors, body, saved, shot, visitEveryTab } = await open(t, { settings: { ttc: true } });
-  assert.match(await body(), /Best days to try|Next best days/);
+  assert.match(await body(), /good days to try/i);
   await page.click('[data-tab=settings]');
   await shot('settings');
   await page.click('[data-act=toggle-hormones]');
   assert.equal((await saved()).settings.ttc, false);
   await page.click('[data-tab=today]');
-  assert.doesNotMatch(await body(), /Pregnancy chance|Luteal|best days/i);
+  assert.doesNotMatch(await body(), /Chance of getting pregnant|Luteal|good days/i);
   await shot('today-hormones');
   await page.click('[data-tab=insights]');
-  assert.doesNotMatch(await body(), /Fertile|Pregnancy chance|Phase timing/i);
+  assert.doesNotMatch(await body(), /Fertile|Chance of pregnancy|Phase timing/i);
   await page.click('[data-tab=calendar]');
   assert.equal(await page.locator('.ov-mark, .pbar').count(), 0);
   await visitEveryTab();
   await page.click('[data-act=toggle-trying]');
+  await page.click('[data-stopped]');
+  await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).settings.hormonesOffOn, KEY);
   assert.equal((await saved()).settings.contraception, 'none');
+  assert.equal((await saved()).settings.ttc, true);
   assert.deepEqual(errors, []);
 });
 
@@ -132,8 +134,9 @@ test('the pill tracker counts as hormonal until she says otherwise, on a long ga
   assert.match(await body(), /No bleed when I expected one/);
   await visitEveryTab();
   await page.click('[data-act=toggle-hormones]');
+  await page.click('[data-never]');
   await page.click('[data-tab=today]');
-  assert.match(await body(), /late/);
+  assert.match(await body(), /test/);
   assert.deepEqual(errors, []);
 });
 
@@ -143,7 +146,7 @@ test('irregular cycles get a range, and perimenopause adds symptoms', { skip }, 
     logs: periodLogs(['2026-06-01', '2026-07-11', '2026-08-06', '2026-10-05', '2026-11-02'], { days: 4 }),
   });
   assert.match(await body(), /Period likely between/);
-  assert.doesNotMatch(await body(), /Pregnancy chance today/);
+  assert.doesNotMatch(await body(), /Chance of getting pregnant from sex today/);
   await shot('today-irregular');
   await visitEveryTab();
   await page.click('[data-tab=insights]');
@@ -164,14 +167,26 @@ test('ending pregnancy mode asks gently and remembers the answer', { skip }, asy
   await page.click('[data-tab=settings]');
   await page.click('[data-act=toggle-pregnancy]');
   await shot('ending');
+  await page.fill('[data-date-field]', '2026-12-18');
   await page.click('[data-outcome=ended]');
   await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).pregnancies[0].end, KEY);
-  assert.equal((await saved()).pregnancies[0].outcome, 'ended');
+  assert.deepEqual((await saved()).pregnancies[0], { start: '2026-12-15', end: '2026-12-18', outcome: 'ended' });
   await page.click('[data-tab=today]');
   assert.match(await body(), /Take the time you need/);
   await shot('after-ended');
   await page.click('[data-act=hide-pregnancy-card]');
   assert.doesNotMatch(await body(), /Take the time you need/);
+  assert.deepEqual(errors, []);
+});
+
+test('a short bleed soon after a period is asked about', { skip }, async (t) => {
+  const logs = { ...periodLogs(STARTS, { days: 4 }), ...periodLogs(['2026-12-19'], { days: 1 }) };
+  const { page, errors, body, saved } = await open(t, { logs });
+  assert.match(await body(), /Day 15/);
+  await page.click('[data-act=answer-bleed][data-answer=period]');
+  await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).bleedNotes?.['2026-12-19'], KEY);
+  assert.equal((await saved()).bleedNotes['2026-12-19'], 'period');
+  assert.match(await body(), /Day 3/);
   assert.deepEqual(errors, []);
 });
 
