@@ -43,6 +43,13 @@ async function open(t, data) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', deviceScaleFactor: SHOTS ? 2 : 1 });
   t.after(() => context.close());
   const page = await context.newPage();
+  page.setDefaultTimeout(6000);
+  // Taps within a moment of a sheet opening are ignored on purpose, so tap at a human pace.
+  const click = page.click.bind(page);
+  page.click = async (...target) => {
+    await page.clock.runFor(400);
+    return click(...target);
+  };
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));

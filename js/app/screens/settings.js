@@ -21,7 +21,7 @@ function featureGroups() {
   return [...groups.values()].map((group) => ({ title: group.title, rows: group.rows, note: group.notes.length ? joinHtml(group.notes, ' ') : null }));
 }
 
-const featureHandles = (act) => edition.features.some((feature) => Object.hasOwn(feature.actions ?? {}, act));
+const otherAppIsHere = () => localStorage.getItem('watchout.v1') !== null;
 
 function themePicker() {
   const chosen = state.data.settings.theme;
@@ -31,7 +31,7 @@ function themePicker() {
     </div>`;
 }
 
-export function eraseEverything() {
+function eraseEverything() {
   store.wipe();
   replaceData(store.load());
   applyTheme();
@@ -54,7 +54,7 @@ export const settingsScreen = {
           linkRow({ act: 'export-backup', emoji: '⬇️', label: copy.settings.exportBackup }),
           linkRow({ act: 'import-backup', emoji: '⬆️', label: copy.settings.importBackup }),
         ],
-        note: copy.settings.dataNote,
+        note: copy.settings.dataNote(otherAppIsHere()),
       })}
       <input type="file" id="import-file" accept="application/json,.json" hidden>
       ${settingsGroup({
@@ -64,7 +64,7 @@ export const settingsScreen = {
           linkRow({ act: 'explain-research-labels', label: copy.settings.researchLabels }),
           linkRow({ act: 'show-install-steps', label: copy.settings.addToHomeScreen }),
           linkRow({ act: 'check-for-update', label: copy.settings.checkForUpdates }),
-          valueRow({ label: copy.settings.version, value: edition.version, act: featureHandles('tap-version') ? 'tap-version' : null }),
+          valueRow({ label: copy.settings.version, value: edition.version }),
         ],
         note: copy.settings.aboutNote,
       })}
@@ -85,7 +85,7 @@ export const settingsActions = {
   },
   'erase-everything': () => confirmAction({
     title: copy.settings.eraseTitle,
-    message: copy.settings.eraseMessage,
+    message: copy.settings.eraseMessage(otherAppIsHere()),
     confirmLabel: copy.settings.eraseConfirm,
     hold: true,
     alternative: { label: copy.settings.exportFirst, onSelect: exportBackup },

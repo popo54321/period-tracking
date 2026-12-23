@@ -8,7 +8,7 @@ const PERIODS_COMPARED = 3;
 const PERIODS_TO_MAKE_A_PATTERN = 2;
 const RECENT_DAYS = 90;
 const RECENT_PERIOD_DAYS = 200;
-const PAIN_CAN_START_DAYS_BEFORE = 2;
+export const PAIN_CAN_START_DAYS_BEFORE = 2;
 const SPOTTING_NEAR_A_PERIOD_DAYS = 2;
 const PAINFUL_DAYS_TO_MENTION = 2;
 const BAD_DAYS_BETWEEN_PERIODS_TO_MENTION = 3;
@@ -66,10 +66,11 @@ function bledAfterAYear(days, { periods, cycles, pregnancies, today }, perimenop
 
 function daysWithoutAPeriod({ today, periods, pregnancy, pregnancies, phasesApply, waitingAfterHormones }) {
   if (pregnancy?.isActive) return 0;
+  if (!phasesApply && !waitingAfterHormones) return 0;
   if (pregnancy) return pregnancy.outcome === 'birth' ? 0 : daysBetween(pregnancy.end, today);
   if (waitingAfterHormones) return daysBetween(waitingAfterHormones, today);
   const lastPeriod = periods.at(-1);
-  return phasesApply && lastPeriod && !isDuringPregnancy(today, pregnancies) ? daysBetween(lastPeriod.start, today) : 0;
+  return lastPeriod && !isDuringPregnancy(today, pregnancies) ? daysBetween(lastPeriod.start, today) : 0;
 }
 
 export function healthChecks({ logs, analysis, perimenopause = false, usesHormones = false }) {

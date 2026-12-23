@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-1.4.1';
+const VERSION = 'mycycle-1.5.0';
 const FILES = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ const FILES = [
   './js/app/late-period.js',
   './js/app/log-sections.js',
   './js/app/log-sheet.js',
-  './js/app/other-app.js',
+  './js/app/keep-current.js',
   './js/app/phase-view.js',
   './js/app/pregnancy-mode.js',
   './js/app/screens/calendar.js',
@@ -30,6 +30,7 @@ const FILES = [
   './js/app/shell.js',
   './js/app/state.js',
   './js/app/theme.js',
+  './js/app/unsaved.js',
   './js/app/update.js',
   './js/core/analysis.js',
   './js/core/assessment.js',
@@ -92,32 +93,49 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
+// WATCHOUT! lives at the same address, so its saved copy must stay.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((name) => name !== VERSION).map((name) => caches.delete(name))))
+      .then((names) => Promise.all(names.filter((name) => name.startsWith('mycycle-') && name !== VERSION).map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
   );
 });
 
-function fetchAndRemember(request) {
-  return fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' }).then((response) => {
-    if (!response.ok) throw new Error(`${request.url} answered ${response.status}`);
-    const saved = response.clone();
-    caches.open(VERSION).then((cache) => cache.put(request, saved));
-    return response;
-  });
+const PATIENCE_MS = 4000;
+const REST_AFTER_FAILURE_MS = 30_000;
+let networkIsBadUntil = 0;
+
+async function fromNetwork(request) {
+  const response = await fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' });
+  const isPageInsteadOfFile = request.mode !== 'navigate' && response.headers.get('content-type')?.includes('text/html');
+  if (!response.ok || isPageInsteadOfFile) throw new Error(`${request.url} answered ${response.status}`);
+  return response;
 }
 
+const runOutOfPatience = () => new Promise((_, reject) => {
+  setTimeout(reject, Date.now() < networkIsBadUntil ? 0 : PATIENCE_MS);
+});
+
 // Only a page may fall back to index.html. A script that gets a page instead would leave the screen blank.
-async function fromCache(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
-  if (cached) return cached;
-  return (request.mode === 'navigate' && await caches.match('./index.html')) || Response.error();
+async function savedCopy(request) {
+  const cache = await caches.open(VERSION);
+  return await cache.match(request, { ignoreSearch: true }) ?? (request.mode === 'navigate' ? cache.match('./index.html') : undefined);
+}
+
+async function answer(request) {
+  const network = fromNetwork(request);
+  network.catch(() => {});
+  try {
+    return await Promise.race([network, runOutOfPatience()]);
+  } catch {
+    networkIsBadUntil = Date.now() + REST_AFTER_FAILURE_MS;
+    return await savedCopy(request) ?? network.catch(() => Response.error());
+  }
 }
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  event.respondWith(fetchAndRemember(request).catch(() => fromCache(request)));
+  event.respondWith(answer(request));
 });

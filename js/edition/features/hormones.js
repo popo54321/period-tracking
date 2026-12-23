@@ -35,9 +35,8 @@ function levelOn(points, day) {
 }
 
 function chartGeometry() {
-  const { current, layout } = state.analysis;
-  const cycleLength = current?.length ?? STANDARD_CYCLE_LENGTH;
-  const { ovulationDay } = layout;
+  const { layout } = state.analysis;
+  const { cycleLength, ovulationDay } = layout;
   const runUp = Math.min(DAYS_OF_RUN_UP, Math.floor((ovulationDay - 1) / 2));
   const runUpStart = ovulationDay - runUp;
   const beforeOvulation = (day) => (day >= runUpStart

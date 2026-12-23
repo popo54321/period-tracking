@@ -110,7 +110,7 @@ export const pillTracker = {
       render({ keepScroll: true });
     },
     'toggle-pill-tracking': () => {
-      if (state.data.settings.contraception === '') turnHormonesOn();
+      if (!isTracking() || state.data.settings.contraception === '') turnHormonesOn();
       state.data.settings.pill = !isTracking();
       persist();
       vibrate('select');

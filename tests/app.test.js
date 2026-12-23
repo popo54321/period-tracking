@@ -41,15 +41,22 @@ function serveApp() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-async function openApp(t) {
+async function openApp(t, { workers = 'block' } = {}) {
   const server = await serveApp();
   const browser = await playwright.chromium.launch();
   t.after(async () => {
     await browser.close();
     server.close();
   });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: workers });
   const page = await context.newPage();
+  page.setDefaultTimeout(6000);
+  // Taps within a moment of a sheet opening are ignored on purpose, so tap at a human pace.
+  const click = page.click.bind(page);
+  page.click = async (...target) => {
+    await page.clock.runFor(400);
+    return click(...target);
+  };
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
@@ -57,10 +64,19 @@ async function openApp(t) {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   const storageKey = await page.evaluate(async () => (await import('./js/edition/edition.js')).edition.storageKey);
   const savedData = () => page.evaluate((key) => ({ ...JSON.parse(localStorage.getItem(key)), ...JSON.parse(localStorage.getItem('cyclelog.v1') ?? '{}') }), storageKey);
-  return { page, errors, storageKey, savedData };
+  const fill = async (data, log = {}) => {
+    await page.evaluate(([key, own, shared]) => {
+      localStorage.setItem(key, JSON.stringify(own));
+      localStorage.setItem('cyclelog.v1', JSON.stringify(shared));
+    }, [storageKey, { onboarded: true, settings: { theme: 'light' }, ...data }, log]);
+    await page.reload();
+  };
+  return { page, server, context, errors, storageKey, savedData, fill };
 }
 
-test('the app runs through every screen and saves a day', { skip: !playwright && 'Playwright is not installed' }, async (t) => {
+const skip = !playwright && 'Playwright is not installed';
+
+test('the app runs through every screen and saves a day', { skip }, async (t) => {
   const { page, errors, storageKey, savedData } = await openApp(t);
 
   await page.click('[data-act=finish-onboarding]');
@@ -91,4 +107,89 @@ test('the app runs through every screen and saves a day', { skip: !playwright &&
   assert.deepEqual((await savedData()).logs[TODAY].moods, ['happy']);
 
   assert.deepEqual(errors, []);
+});
+
+test('after a night asleep, Today opens the new day', { skip }, async (t) => {
+  const { page, fill } = await openApp(t);
+  await fill({}, { logs: periodLogs(['2026-12-07'], { days: 4 }) });
+  await page.waitForSelector('.ring-num');
+  await page.clock.setSystemTime(new Date('2026-12-22T08:00:00'));
+  await page.evaluate(() => dispatchEvent(new Event('pageshow')));
+  assert.equal(await page.innerText('.ring-num'), '16');
+  assert.equal(await page.getAttribute('.today-cta [data-act=open-log]', 'data-date'), '2026-12-22');
+});
+
+test('a filled-in period follows the arrows to the right day', { skip }, async (t) => {
+  const { page, savedData, fill } = await openApp(t);
+  await fill({});
+  await page.click('[data-act=add-period-start]');
+  await page.click('[data-date="2026-12-10"]');
+  await page.clock.runFor(400);
+  await page.click('[data-step="1"]');
+  await page.click('[data-save]');
+  await page.waitForFunction(() => localStorage.getItem('cyclelog.v1')?.includes('2026-12-11'));
+  assert.deepEqual(Object.keys((await savedData()).logs), ['2026-12-11']);
+});
+
+test('the app opens offline, after server errors, and leaves the other app\'s copy alone', { skip }, async (t) => {
+  const { page, server, context } = await openApp(t, { workers: 'allow' });
+  await page.evaluate(() => caches.open('watchout-9.9.9'));
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  assert.ok((await page.evaluate(() => caches.keys())).includes('watchout-9.9.9'));
+  server.removeAllListeners('request');
+  server.on('request', (_, response) => response.writeHead(503, { 'content-type': 'text/html' }).end('<h1>Busy</h1>'));
+  await page.reload();
+  await page.waitForSelector('[data-act=onboarding-next]');
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('[data-act=onboarding-next]');
+});
+
+test('back goes to Today, and back through setup keeps what was picked', { skip }, async (t) => {
+  const { page, savedData, fill } = await openApp(t);
+  const marked = () => page.$$eval('.mini-cal .period', (cells) => cells.map((cell) => cell.dataset.date));
+  await page.click('[data-act=onboarding-next]');
+  await page.click('[data-date="2026-12-03"]');
+  await page.click('[data-date="2026-12-11"]');
+  assert.deepEqual(await marked(), ['2026-12-11'], 'a second tap corrects the first');
+  await page.click('.actions .btn-primary');
+  await page.goBack();
+  assert.deepEqual(await marked(), ['2026-12-11']);
+  await page.click('.actions .btn-primary');
+  await page.click('[data-act=finish-onboarding]', { clickCount: 2 });
+  await page.waitForSelector('.ring-num');
+  assert.equal(await page.getAttribute('[data-tab=today]', 'aria-selected'), 'true', 'a double tap stays on Today');
+  assert.deepEqual(Object.keys((await savedData()).logs), ['2026-12-11']);
+
+  await fill({}, { logs: periodLogs(['2026-12-07'], { days: 4 }) });
+  await page.click('[data-tab=guide]');
+  await page.click('[data-tab=insights]');
+  await page.goBack();
+  await page.waitForSelector('[data-tab=today][aria-selected=true]');
+  await page.click('[data-tab=calendar]');
+  await page.click('[data-tab=today]');
+  await page.click('[data-tab=calendar]');
+  await page.waitForSelector('[data-tab=calendar][aria-selected=true]');
+});
+
+test('"Not yet" keeps the test advice on screen, and both screens agree on lateness', { skip }, async (t) => {
+  const { page, fill } = await openApp(t);
+  await fill({}, { logs: periodLogs(['2026-08-17', '2026-09-14', '2026-10-12', '2026-11-09'], { days: 4 }) });
+  assert.match(await page.innerText('.outlook'), /do a test/);
+  await page.click('[data-act=not-started-yet]');
+  assert.match(await page.innerText('.outlook'), /do a test/);
+  const late = (await page.innerText('.ring-of')).match(/\d+ days/)[0];
+  await page.click('[data-tab=calendar]');
+  assert.ok((await page.innerText('.cal-sub')).includes(`${late} late`));
+});
+
+test('turning the pill tracker back on hides ovulation and the pregnancy chance again', { skip }, async (t) => {
+  const { page, fill } = await openApp(t);
+  await fill({ settings: { theme: 'light', contraception: 'none' } }, { logs: periodLogs(['2026-11-09', '2026-12-07'], { days: 4 }) });
+  assert.match(await page.innerText('#app'), /getting pregnant/);
+  await page.click('[data-tab=settings]');
+  await page.click('[data-act=toggle-pill-tracking]');
+  await page.click('[data-tab=today]');
+  assert.doesNotMatch(await page.innerText('#app'), /getting pregnant|Ovulation/);
 });

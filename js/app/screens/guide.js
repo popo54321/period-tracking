@@ -2,7 +2,7 @@ import { html, joinHtml } from '../../ui/html.js';
 import { percent } from '../../ui/format.js';
 import { vibrate, prefersReducedMotion } from '../../ui/device.js';
 import { onHorizontalSwipe } from '../../ui/gestures.js';
-import { PHASES } from '../../core/phases.js';
+import { PHASES, phaseIsEmpty } from '../../core/phases.js';
 import { content, copy, featureParts } from '../edition.js';
 import { state } from '../state.js';
 import { render } from '../shell.js';
@@ -12,11 +12,11 @@ const SWIPE_DISTANCE = 60;
 
 function phaseTiming(phase) {
   const { current, layout } = state.analysis;
-  if (!current?.phase) return '';
+  if (!current?.phase || phaseIsEmpty(layout, phase)) return '';
   const [first, last] = layout.phases[phase];
   const range = copy.guide.dayRange(first, last);
   if (current.daysPast >= 0) return phase === 'premenstrual' ? copy.guide.nowLate(range) : range;
-  if (phase === current.phase) return copy.guide.nowOnDay(range, current.day - first + 1, last - first + 1);
+  if (phase === current.phase) return copy.guide.nowOnDay(range, Math.max(1, current.day - first + 1), last - first + 1);
   const startsIn = first - current.day > 0 ? first - current.day : first - current.day + current.length;
   return copy.guide.startsIn(range, startsIn);
 }

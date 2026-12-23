@@ -1,10 +1,19 @@
+import { addDays } from '../core/dates.js';
+import { LAST_DAY } from '../core/periods.js';
 import { showToast } from '../ui/toast.js';
 import { vibrate } from '../ui/device.js';
 import { BLEED_ANSWER } from '../core/set-aside.js';
-import { refresh, state, store } from './state.js';
+import { refresh, replaceData, state, store } from './state.js';
 import { render } from './shell.js';
 
-const copyOf = (entry) => (entry ? structuredClone(entry) : null);
+// Call before changing the log. The function it returns puts everything back.
+export function prepareUndo() {
+  const putBack = store.rememberLog();
+  return () => {
+    replaceData(putBack());
+    render({ keepScroll: true });
+  };
+}
 
 function countBleedOnAsPeriod(date) {
   refresh();
@@ -14,25 +23,20 @@ function countBleedOnAsPeriod(date) {
   store.save(state.data);
 }
 
-export function editDay(date, change, { message, vibration = 'confirm', keepScroll = false, isSurelyPeriod = false } = {}) {
-  const before = copyOf(state.data.logs[date]);
-  const answersBefore = { ...state.data.bleedNotes };
-  const entry = copyOf(before) ?? {};
-  change(entry);
+// Moving the last day earlier would otherwise leave the old mark behind it.
+export function saveDay(date, entry) {
+  const later = [1, 2, 3].map((days) => addDays(date, days)).filter((day) => state.data.logs[day]?.flow === LAST_DAY);
+  if (entry.flow === LAST_DAY) for (const day of later) store.writeDay(state.data, day, { ...state.data.logs[day], flow: null });
   store.writeDay(state.data, date, entry);
+}
+
+export function editDay(date, change, { message, vibration = 'confirm', keepScroll = false, isSurelyPeriod = false } = {}) {
+  const undo = prepareUndo();
+  const entry = structuredClone(state.data.logs[date] ?? {});
+  change(entry);
+  saveDay(date, entry);
   if (isSurelyPeriod) countBleedOnAsPeriod(date);
   vibrate(vibration);
   render({ keepScroll });
-  if (!message) return;
-  showToast(message, {
-    undo: () => {
-      state.data.bleedNotes = answersBefore;
-      restoreDay(date, before, keepScroll);
-    },
-  });
-}
-
-export function restoreDay(date, entry, keepScroll = false) {
-  store.writeDay(state.data, date, entry ?? {});
-  render({ keepScroll });
+  if (message) showToast(message, { undo });
 }

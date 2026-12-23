@@ -1,7 +1,6 @@
 import { html } from '../ui/html.js';
 import { ICONS } from '../ui/icons.js';
 import { openSheet } from '../ui/sheet.js';
-import { confirmAction } from '../ui/dialog.js';
 import { showToast } from '../ui/toast.js';
 import { vibrate } from '../ui/device.js';
 import { shortDate } from '../ui/format.js';
@@ -10,7 +9,8 @@ import { describeDay } from '../core/analysis.js';
 import { copy, edition } from './edition.js';
 import { state, store, today, refresh } from './state.js';
 import { render } from './shell.js';
-import { restoreDay } from './day-edits.js';
+import { prepareUndo, saveDay } from './day-edits.js';
+import { guardUnsaved } from './unsaved.js';
 import { phaseLabel } from './phase-view.js';
 
 const TOAST_AFTER_CLOSING_MS = 280;
@@ -38,19 +38,23 @@ export function openLogSheet(firstDate, { flow: presetFlow = null } = {}) {
   let date = firstDate;
   let saved = null;
   let draft = null;
+  let opened = null;
+  let preset = presetFlow;
 
-  const load = (preset) => {
+  const load = () => {
     saved = state.data.logs[date] ?? null;
     draft = { ...blankDraft(), ...structuredClone(saved ?? {}) };
     if (preset && !draft.flow) draft.flow = preset;
+    opened = structuredClone(draft);
   };
   const hasChanges = () => !sameEntry(draft, saved ?? {});
+  const wasEdited = () => !sameEntry(draft, opened);
   const saveDraft = () => {
-    store.writeDay(state.data, date, draft);
+    saveDay(date, draft);
     for (const section of sections) section.afterSave?.(draft);
     refresh();
   };
-  load(presetFlow);
+  load();
 
   const sheet = openSheet({
     header: (titleId) => {
@@ -67,13 +71,7 @@ export function openLogSheet(firstDate, { flow: presetFlow = null } = {}) {
     footer: () => html`${saved && html`<button class="btn-text danger" type="button" data-clear>${copy.log.clear}</button>`}
       <button class="btn btn-primary" type="button" data-save${hasChanges() ? '' : html` disabled`}>${copy.log.save}</button>`,
     onRender: wireControls,
-    hasUnsavedChanges: hasChanges,
-    confirmDiscard: () => confirmAction({
-      title: copy.log.discardTitle,
-      message: copy.log.discardMessage,
-      confirmLabel: copy.log.discard,
-      onConfirm: () => sheet.discardAndClose(),
-    }),
+    ...guardUnsaved(wasEdited, () => sheet),
     onClose: () => render({ keepScroll: true }),
   });
 
@@ -105,7 +103,8 @@ export function openLogSheet(firstDate, { flow: presetFlow = null } = {}) {
       button.onclick = () => {
         const next = addDays(date, Number(button.dataset.step));
         if (next > today()) return;
-        if (hasChanges()) {
+        if (wasEdited()) {
+          preset = null;
           saveDraft();
           showToast(copy.log.savedDay(shortDate(date)));
         }
@@ -119,16 +118,15 @@ export function openLogSheet(firstDate, { flow: presetFlow = null } = {}) {
       saveDraft();
       vibrate('confirm');
       sheet.discardAndClose();
-      setTimeout(() => showToast(pickAtRandom(copy.log.savedMessages)), TOAST_AFTER_CLOSING_MS);
+      setTimeout(() => showToast(sections.some((section) => section.isRoughDay?.(draft)) ? copy.log.savedOnARoughDay : pickAtRandom(copy.log.savedMessages)), TOAST_AFTER_CLOSING_MS);
     };
     const clear = element.querySelector('[data-clear]');
     if (clear) {
       clear.onclick = () => {
-        const clearedDate = date;
-        const before = saved;
-        store.writeDay(state.data, clearedDate, {});
+        const undo = prepareUndo();
+        store.writeDay(state.data, date, {});
         sheet.discardAndClose();
-        setTimeout(() => showToast(copy.log.cleared, { undo: () => restoreDay(clearedDate, before) }), TOAST_AFTER_CLOSING_MS);
+        setTimeout(() => showToast(copy.log.cleared, { undo }), TOAST_AFTER_CLOSING_MS);
       };
     }
   }

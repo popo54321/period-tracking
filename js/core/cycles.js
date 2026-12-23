@@ -2,9 +2,9 @@ import { daysBetween } from './dates.js';
 import { median } from './statistics.js';
 
 export const SHORTEST_REAL_CYCLE = 15;
-export const LONGEST_TYPICAL_CYCLE = 45;
-export const LONGEST_VARYING_CYCLE = 90;
-export const LONGEST_CYCLE_TO_AVERAGE = 90;
+const LONGEST_TYPICAL_CYCLE = 45;
+const LONGEST_VARYING_CYCLE = 90;
+const LONGEST_CYCLE_TO_AVERAGE = 90;
 export const CYCLE_NOTE = { forgotToLog: 'missed', reallyThatLong: 'real' };
 
 const LONG_ENOUGH_TO_HIDE_A_PERIOD = 40;
@@ -33,7 +33,7 @@ function missedPeriodTest(typicalLengths) {
 
 function classify(cycle, note, looksLikeMissedPeriod, longestCycle) {
   const longEnough = cycle.length >= SHORTEST_REAL_CYCLE;
-  if (note === CYCLE_NOTE.forgotToLog && longEnough) return { kind: 'missedEntry', markedForgotten: true };
+  if (note === CYCLE_NOTE.forgotToLog && cycle.length > LONG_ENOUGH_TO_HIDE_A_PERIOD) return { kind: 'missedEntry', markedForgotten: true };
   if (note === CYCLE_NOTE.reallyThatLong && longEnough) return { kind: cycle.length > LONGEST_CYCLE_TO_AVERAGE ? 'longGap' : 'counted', confirmedReal: true };
   if (!longEnough) return { kind: 'tooShort' };
   if (looksLikeMissedPeriod(cycle.length)) return { kind: 'missedEntry' };

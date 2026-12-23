@@ -5,6 +5,7 @@ import { openSheet } from '../../ui/sheet.js';
 import { dateField, readDateField } from '../../ui/date-field.js';
 import { persist, state, today } from '../../app/state.js';
 import { render } from '../../app/shell.js';
+import { isIsoDate } from '../../core/dates.js';
 import { switchRow } from '../../app/settings-rows.js';
 import { copy } from '../copy.js';
 
@@ -78,6 +79,7 @@ function guideNotice() {
 }
 
 export const situation = {
+  settingCleaners: { hormonesOffOn: (date) => (isIsoDate(date) ? date : '') },
   settings: { contraception: '', irregular: false, perimenopause: false, hormonesOffOn: '' },
   cycleOptions: (data) => ({ phasesApply: !usesHormones(data), cyclesVary: !usesHormones(data) && cyclesVary(data), perimenopause: data.settings.perimenopause }),
   onboardingSteps: () => situationStep,

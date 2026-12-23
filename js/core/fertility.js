@@ -1,4 +1,4 @@
-import { addDays, earlierOf } from './dates.js';
+import { addDays, earlierOf, laterOf } from './dates.js';
 import { daysAfterOvulation } from './phases.js';
 
 // Where the numbers come from is in docs/science.md.
@@ -21,9 +21,8 @@ const SMALLEST_CHANCE_SHOWN = 0.02;
 
 export const UNKNOWN_CHANCE = { probability: null, percent: null, level: 'unknown' };
 
-const laterOf = (a, b) => (a > b ? a : b);
 
-export function ovulationSpread(cycleSpread) {
+function ovulationSpread(cycleSpread) {
   const early = Math.min(LARGEST_OVULATION_SPREAD, Math.hypot(HIDDEN_OVULATION_SHIFT, cycleSpread));
   return { early, late: early * LATE_OVULATION_IS_COMMONER_BY };
 }

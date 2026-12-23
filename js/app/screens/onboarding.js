@@ -2,7 +2,10 @@ import { html } from '../../ui/html.js';
 import { ICONS } from '../../ui/icons.js';
 import { demoRing } from '../../ui/ring.js';
 import { longDate, monthAndYear } from '../../ui/format.js';
-import { datesInMonth, monthOf, shiftMonth, weekdayOffsetFromMonday } from '../../core/dates.js';
+import { SHORTEST_REAL_CYCLE } from '../../core/cycles.js';
+import { isBleeding } from '../../core/periods.js';
+import { ignoreClicksFor } from '../../ui/gestures.js';
+import { datesInMonth, daysBetween, monthOf, shiftMonth, weekdayOffsetFromMonday } from '../../core/dates.js';
 import { copy, featureParts } from '../edition.js';
 import { state, store, today } from '../state.js';
 import { render } from '../shell.js';
@@ -10,6 +13,7 @@ import { editDay } from '../day-edits.js';
 import { wordmark } from '../phase-view.js';
 import { weekdayHeadings } from './calendar.js';
 
+const AFTER_SETUP_MS = 400;
 const DEMO_RING_SIZE = 160;
 
 const welcomeStep = {
@@ -24,14 +28,15 @@ const welcomeStep = {
       <button class="btn-text center" type="button" data-act="finish-onboarding">${copy.onboarding.skip}</button></div>`,
 };
 
-const markedStarts = () => [...state.analysis.periods, ...state.analysis.setAside].map((bleed) => bleed.start);
+const setFlow = (date, flow) => editDay(date, (entry) => { entry.flow = flow; }, { vibration: 'select' });
+const hasPeriodOn = (date) => isBleeding(state.data.logs[date]?.flow);
+
 
 function miniCalendar(month) {
-  const starts = new Set(markedStarts());
   const blanks = Array.from({ length: weekdayOffsetFromMonday(month) }, () => html`<div class="cal-cell blank"></div>`);
   const days = datesInMonth(month).map((date) => {
     const isFuture = date > today();
-    const isStart = starts.has(date);
+    const isStart = hasPeriodOn(date);
     return html`<button type="button" class="cal-cell${isStart ? ' period' : ''}${date === today() ? ' today' : ''}${isFuture ? ' future' : ''}" data-act="onboarding-toggle-start" data-date="${date}"${isFuture ? html` disabled` : ''} aria-pressed="${isStart}" aria-label="${longDate(date)}${isStart ? copy.onboarding.periodStart : ''}"><span class="disc">${Number(date.slice(-2))}</span></button>`;
   });
   return html`<div class="mini-cal-title">${monthAndYear(month)}</div><div class="cal-grid">${weekdayHeadings()}${blanks}${days}</div>`;
@@ -40,7 +45,7 @@ function miniCalendar(month) {
 const firstPeriodStep = {
   render({ isLast }) {
     const month = (state.view.onboardingMonth ??= monthOf(today()));
-    const starts = markedStarts().length;
+    const starts = Object.keys(state.data.logs).filter(hasPeriodOn).length;
     const onward = isLast ? 'finish-onboarding' : 'onboarding-next';
     return html`<div class="grow">
         <h1 class="title2">${copy.onboarding.whenTitle}</h1>
@@ -59,11 +64,14 @@ const firstPeriodStep = {
 
 const steps = () => [welcomeStep, firstPeriodStep, ...featureParts('onboardingSteps')];
 
-export function finishOnboarding() {
+function finishOnboarding() {
   state.data.onboarded = true;
   store.save(state.data);
   state.view.tab = 'today';
   render();
+  scrollTo(0, 0);
+  ignoreClicksFor(AFTER_SETUP_MS);
+  if (state.view.onboardingStep) history.go(-state.view.onboardingStep);
 }
 
 export const onboardingScreen = {
@@ -74,9 +82,19 @@ export const onboardingScreen = {
   },
 };
 
+export function followSetupSteps() {
+  addEventListener('popstate', ({ state: entry }) => {
+    const step = entry?.setupStep ?? 0;
+    if (state.data.onboarded || entry?.layerDepth || step >= state.view.onboardingStep) return;
+    state.view.onboardingStep = step;
+    render();
+  });
+}
+
 export const onboardingActions = {
   'onboarding-next': () => {
     state.view.onboardingStep += 1;
+    history.pushState({ layerDepth: 0, setupStep: state.view.onboardingStep }, '');
     render();
     scrollTo(0, 0);
   },
@@ -88,7 +106,12 @@ export const onboardingActions = {
     render();
   },
   'onboarding-toggle-start': ({ dataset: { date } }) => {
-    const isStart = markedStarts().includes(date);
-    editDay(date, (entry) => { entry.flow = isStart ? null : 'unknown'; }, { vibration: 'select' });
+    if (hasPeriodOn(date)) {
+      setFlow(date, null);
+      return;
+    }
+    // Two starts this close can't both be right, so a second tap corrects the first.
+    Object.keys(state.data.logs).filter((other) => hasPeriodOn(other) && Math.abs(daysBetween(other, date)) < SHORTEST_REAL_CYCLE).forEach((other) => setFlow(other, null));
+    setFlow(date, 'unknown');
   },
 };

@@ -345,3 +345,18 @@ test('a period over 7 days is flagged, 7 days is not', () => {
   assert.equal(isFlagged(7), false);
   assert.equal(isFlagged(8), true);
 });
+
+test('what was logged decides whether today is her period', () => {
+  const before = periodLogs(['2026-10-01', '2026-10-29', '2026-11-26'], { days: 6 });
+  const ended = analyse({ logs: { ...before, '2026-12-24': { flow: 'medium' }, '2026-12-25': { flow: 'end' } } }, '2026-12-26');
+  assert.equal(ended.current.phase, 'follicular');
+  assert.equal(describeDay('2026-12-26', ended).phase, 'follicular');
+  const long = analyse({ logs: { ...before, ...periodLogs(['2026-12-24'], { days: 9 }) } }, '2027-01-01');
+  assert.equal(long.current.phase, 'menstrual');
+});
+
+test('"I forgot to log it" stops applying once the missing period is added', () => {
+  const kinds = (starts) => analyse({ logs: periodLogs(starts, { days: 4 }), cycleNotes: { '2026-09-01': 'missed' } }, '2026-12-01').cycles.map((cycle) => cycle.kind);
+  assert.deepEqual(kinds(['2026-09-01', '2026-10-27']), ['missedEntry']);
+  assert.deepEqual(kinds(['2026-09-01', '2026-09-29', '2026-10-27']), ['counted', 'counted']);
+});

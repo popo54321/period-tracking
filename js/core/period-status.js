@@ -37,7 +37,8 @@ export function flowNote(periods, date, flow, startsNew) {
   const recent = periods.findLast((period) => period.start < date && daysBetween(period.start, date) < DAYS_A_PERIOD_CAN_COME_BACK_WITHIN);
   if (recent?.ended && recent.end < date && flow !== LAST_DAY) return 'cameBack';
   if (flow === LAST_DAY) return startsNew && !recent ? 'lastDayWithoutStart' : 'lastDay';
-  return startsNew ? 'start' : null;
+  if (!startsNew) return null;
+  return recent && recent.end < date ? 'joined' : 'start';
 }
 
 export function assumedPeriodDays({ periods, stats }, logs) {

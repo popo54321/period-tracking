@@ -10,6 +10,7 @@ import { needsAnswer } from '../../core/assessment.js';
 import { anyFeature, copy, featureParts } from '../edition.js';
 import { state, store, today } from '../state.js';
 import { render } from '../shell.js';
+import { prepareUndo } from '../day-edits.js';
 import { bleedQuestionCard } from '../bleed-question.js';
 import { noDateReason, testAdvice } from '../late-period.js';
 import { cravingById, emoji, hiddenEmoji, moodById, phaseLabel } from '../phase-view.js';
@@ -183,21 +184,14 @@ export const insightsScreen = {
   render: () => html`<header class="screen-head"><h1 class="title1">${copy.insights.title}</h1></header>${body()}`,
 };
 
-function restoreCycleNote(start, note) {
-  if (note) state.data.cycleNotes[start] = note;
-  else delete state.data.cycleNotes[start];
-  store.save(state.data);
-  render({ keepScroll: true });
-}
-
 export const insightsActions = {
   'answer-gap': ({ dataset: { start, note } }) => {
-    const before = state.data.cycleNotes[start] ?? null;
+    const undo = prepareUndo();
     state.data.cycleNotes[start] = note;
     store.save(state.data);
     vibrate('confirm');
     render({ keepScroll: true });
-    showToast(note === CYCLE_NOTE.forgotToLog ? copy.insights.forgottenToast : copy.insights.realToast, { undo: () => restoreCycleNote(start, before) });
+    showToast(note === CYCLE_NOTE.forgotToLog ? copy.insights.forgottenToast : copy.insights.realToast, { undo });
   },
   'show-all-warnings': () => {
     state.view.showAllWarnings = true;

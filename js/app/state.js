@@ -16,7 +16,6 @@ export const state = {
     showAllHistory: false,
     ringHasAnimated: false,
     installHint: 'unseen',
-    covered: false,
   },
 };
 

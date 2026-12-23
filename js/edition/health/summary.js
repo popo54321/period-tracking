@@ -2,9 +2,9 @@ import { addDays, daysBetween } from '../../core/dates.js';
 import { SPOTTING } from '../../core/periods.js';
 import { isDuringPregnancy } from '../../core/pregnancy.js';
 import { average } from '../../core/statistics.js';
+import { PAIN_CAN_START_DAYS_BEFORE } from './checks.js';
 import { HEAVY_SIGNS, OTHER_SIGNS, PAIN_LEVELS, PAIN_SIGNS, signsOn } from './signs.js';
 
-const PAIN_CAN_START_DAYS_BEFORE = 2;
 
 function tally(ids) {
   const counts = new Map();
@@ -44,7 +44,7 @@ export function summarise({ logs, analysis, from }) {
   });
   const entries = days.map(([, entry]) => entry);
   const otherBleeds = analysis.setAside.filter((bleed) => bleed.start >= from && !isDuringPregnancy(bleed.start, pregnancies));
-  const isInPeriod = (date) => [...periods, ...otherBleeds].some((period) => date >= addDays(period.start, -PAIN_CAN_START_DAYS_BEFORE) && date <= period.end);
+  const isInPeriod = (date) => [...analysis.periods, ...analysis.setAside].some((period) => date >= addDays(period.start, -PAIN_CAN_START_DAYS_BEFORE) && date <= period.end);
   return {
     from,
     to: today,

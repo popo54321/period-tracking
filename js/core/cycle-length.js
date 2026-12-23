@@ -1,8 +1,8 @@
 import { clamp, median, recencyWeightedStats } from './statistics.js';
 
 // Where the numbers come from is in docs/science.md.
-export const AVERAGE_CYCLE_LENGTH = 28.7;
-export const FIRST_GUESS = { length: 28, shortest: 24, longest: 35 };
+const AVERAGE_CYCLE_LENGTH = 28.7;
+const FIRST_GUESS = { length: 28, shortest: 24, longest: 35 };
 
 const RECENCY_DECAY = 0.85;
 const CYCLES_BEFORE_TRIMMING = 3;

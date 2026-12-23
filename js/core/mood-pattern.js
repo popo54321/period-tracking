@@ -1,9 +1,10 @@
 import { daysBetween } from './dates.js';
 import { PHASES, phaseLayout, phaseOnDay, PREMENSTRUAL_DAYS } from './phases.js';
 import { SHORTEST_REAL_CYCLE } from './cycles.js';
+import { PARTNERS_GUESS } from './shared-log.js';
 import { clamp } from './statistics.js';
 
-export const HARD_MOODS = ['sensitive', 'sad', 'anxious', 'irritable', 'angry'];
+const HARD_MOODS = ['sensitive', 'sad', 'anxious', 'irritable', 'angry'];
 
 const LONGEST_CYCLE_TO_LEARN_FROM = 60;
 const WEIGHT_OF_A_GUESS = 1;
@@ -15,7 +16,7 @@ const CYCLES_TO_TRUST_A_DAY = 2;
 const DAYS_TO_COMPARE_WITH = 4;
 const HARDER_THAN_AFTER_HER_PERIOD_BY = 0.3;
 
-const weightOf = (entry) => (entry.source === 'guess' ? WEIGHT_OF_A_GUESS : WEIGHT_OF_A_FIRST_HAND_ANSWER);
+const weightOf = (entry) => (entry.source === PARTNERS_GUESS ? WEIGHT_OF_A_GUESS : WEIGHT_OF_A_FIRST_HAND_ANSWER);
 const recordsFeelings = (entry) => entry && (entry.moods?.length || entry.symptoms?.length || entry.cravings?.length);
 const increment = (counts, key, by) => counts.set(key, (counts.get(key) ?? 0) + by);
 const ranked = (counts) => [...counts].sort((a, b) => b[1] - a[1]);

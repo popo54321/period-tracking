@@ -6,7 +6,7 @@ import { isBleeding } from './periods.js';
 export const SHARED_LOG_KEY = 'cyclelog.v1';
 
 const FEELINGS_AND_FLOW = ['flow', 'moods', 'symptoms', 'cravings'];
-const GUESS = 'guess';
+export const PARTNERS_GUESS = 'guess';
 const DAYS_A_GUESSED_PERIOD_GIVES_WAY_WITHIN = 10;
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -26,7 +26,7 @@ export function parseLog(text) {
     logs: isObject(raw.logs) ? Object.fromEntries(Object.entries(raw.logs).filter(([, entry]) => isObject(entry))) : blank.logs,
     cycleNotes: isObject(raw.cycleNotes) ? raw.cycleNotes : blank.cycleNotes,
     bleedNotes: isObject(raw.bleedNotes) ? raw.bleedNotes : blank.bleedNotes,
-    pregnancies: Array.isArray(raw.pregnancies) ? raw.pregnancies : blank.pregnancies,
+    pregnancies: Array.isArray(raw.pregnancies) ? raw.pregnancies.filter(isObject) : blank.pregnancies,
   };
 }
 
@@ -57,7 +57,10 @@ function changeNotes(kept, before = {}, after = {}) {
   return notes;
 }
 
-export function applyEdits(log, before, after, { speaksForHer = false, onDayChanged = null } = {}) {
+// Once she changes what a day says about her, it's no longer her partner's guess.
+export const changesHowShesDoing = (was, is) => FEELINGS_AND_FLOW.some((name) => !same(was?.[name], is?.[name]));
+
+export function applyEdits(log, before, after) {
   const changed = {
     ...log,
     logs: { ...log.logs },
@@ -69,9 +72,7 @@ export function applyEdits(log, before, after, { speaksForHer = false, onDayChan
     const [was, is] = [before.logs[date], after.logs[date]];
     if (same(was, is)) continue;
     const day = changeDay(log.logs[date], was, is);
-    if (speaksForHer && FEELINGS_AND_FLOW.some((name) => !same(was?.[name], is?.[name]))) delete day.source;
     changed.logs[date] = day;
-    onDayChanged?.(changed, date, was ?? {}, is ?? {});
     if (!recordsSomething(day)) delete changed.logs[date];
   }
   return changed;
@@ -89,7 +90,7 @@ function dropGuessesNearHerPeriods(logs) {
   const herDates = Object.keys(logs).filter((date) => !logs[date].source && isBleeding(logs[date].flow));
   const kept = {};
   for (const [date, entry] of Object.entries(logs)) {
-    const givesWay = entry.source === GUESS && isBleeding(entry.flow)
+    const givesWay = entry.source === PARTNERS_GUESS && isBleeding(entry.flow)
       && herDates.some((hers) => Math.abs(daysBetween(hers, date)) <= DAYS_A_GUESSED_PERIOD_GIVES_WAY_WITHIN);
     const day = givesWay ? { ...entry, flow: null } : entry;
     if (recordsSomething(day)) kept[date] = day;

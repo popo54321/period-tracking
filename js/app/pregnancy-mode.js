@@ -4,26 +4,21 @@ import { confirmAction } from '../ui/dialog.js';
 import { showToast } from '../ui/toast.js';
 import { vibrate } from '../ui/device.js';
 import { addDays, daysBetween } from '../core/dates.js';
-import { anyFeature, copy } from './edition.js';
+import { copy, featureParts } from './edition.js';
 import { state, store, today } from './state.js';
 import { render } from './shell.js';
+import { prepareUndo } from './day-edits.js';
 import { switchRow, settingsGroup } from './settings-rows.js';
 
 const activeRecord = () => state.data.pregnancies.find((record) => !record.end) ?? null;
 
 function changePregnancies(change, { message, vibration = null }) {
-  const before = structuredClone(state.data.pregnancies);
+  const undo = prepareUndo();
   change(state.data.pregnancies);
   store.save(state.data);
   if (vibration) vibrate(vibration);
   render({ keepScroll: true });
-  showToast(message, {
-    undo: () => {
-      state.data.pregnancies = before;
-      store.save(state.data);
-      render({ keepScroll: true });
-    },
-  });
+  showToast(message, { undo });
 }
 
 function turnOn() {
@@ -44,20 +39,10 @@ function turnOn() {
 }
 
 function turnOff(record) {
-  const deleteRecord = () => changePregnancies((records) => records.splice(records.indexOf(record), 1), { message: copy.pregnancy.deletedMistake });
-  const end = (outcome, message, endedOn = today()) => changePregnancies(() => { Object.assign(record, { end: endedOn, outcome }); }, { message, vibration: 'confirm' });
-  if (anyFeature('asksHowPregnancyEnded', { end, deleteRecord, startedOn: record.start })) return;
-  confirmAction({
-    title: copy.pregnancy.turnOffTitle,
-    message: copy.pregnancy.turnOffMessage(count(daysBetween(record.start, today()) + 1, 'day')),
-    confirmLabel: copy.pregnancy.turnOffConfirm,
-    tone: 'primary',
-    alternative: {
-      label: copy.pregnancy.deleteMistake,
-      tone: 'danger',
-      onSelect: deleteRecord,
-    },
-    onConfirm: () => changePregnancies(() => { record.end = today(); }, { message: copy.pregnancy.turnedOff, vibration: 'confirm' }),
+  featureParts('askHowPregnancyEnded', {
+    startedOn: record.start,
+    end: (outcome, message, endedOn) => changePregnancies(() => { Object.assign(record, { end: endedOn, outcome }); }, { message, vibration: 'confirm' }),
+    deleteRecord: () => changePregnancies((records) => records.splice(records.indexOf(record), 1), { message: copy.pregnancy.deletedMistake }),
   });
 }
 

@@ -1,8 +1,8 @@
-import { addDays, daysBetween } from './dates.js';
+import { addDays, daysBetween, laterOf } from './dates.js';
 import { derivePeriods, periodContaining } from './periods.js';
 import { classifyCycles, SHORTEST_REAL_CYCLE } from './cycles.js';
 import { estimateCycleLength } from './cycle-length.js';
-import { phaseLayout, phaseOnDay } from './phases.js';
+import { phaseLayout, phaseOnDate, phaseOnDay } from './phases.js';
 import { learnMoodPattern, personaliseTiming } from './mood-pattern.js';
 import { pregnancyChance, UNKNOWN_CHANCE } from './fertility.js';
 import { pregnancyStretches, pregnancyStatus, isDuringPregnancy } from './pregnancy.js';
@@ -11,7 +11,7 @@ import { sortBleeds } from './set-aside.js';
 import { average } from './statistics.js';
 
 export const STANDARD_CYCLE_LENGTH = 28;
-export const STANDARD_PERIOD_LENGTH = 5;
+const STANDARD_PERIOD_LENGTH = 5;
 
 const CYCLES_REMEMBERED = 12;
 const PERIODS_REMEMBERED = 8;
@@ -61,7 +61,7 @@ function currentCycle(lastPeriod, layout, { today, phasesApply, cyclesVary, peri
     start: lastPeriod.start,
     day,
     length,
-    phase: phasesApply && !cyclesVary ? phaseOnDay(day, layout) : null,
+    phase: phasesApply && !cyclesVary ? phaseOnDate(today, lastPeriod, layout) : null,
     daysPast,
     daysLate: isLate ? (cyclesVary ? daysSinceStart - range.longest : daysPast) : 0,
     daysPastRange: isLate ? daysSinceStart - range.longest : 0,
@@ -95,8 +95,6 @@ function predictPeriods(current, estimate, { today, cyclesVary, range }) {
   }
   return Array.from({ length: PREDICTIONS_AHEAD }, (_, index) => ({ ...predictionFor(estimate.range(index + 1)), isAnyDayNow }));
 }
-
-const laterOf = (a, b) => (a > b ? a : b);
 
 function freshStartFrom(hormonesOffOn, pregnancies, phasesApply) {
   if (!phasesApply) return '';
@@ -204,11 +202,10 @@ function describeNaturalDay(date, analysis) {
   const period = periodContaining(date, periods);
   if (!period) return blank;
   const nextPeriod = periods[periods.indexOf(period) + 1];
-  const isLoggedPeriodDay = date <= period.end;
   const isOpenCycle = !nextPeriod;
   if (isOpenCycle && analysis.pregnancy) return blank;
   const cycleDay = daysBetween(period.start, date) + 1;
-  if (isOpenCycle && cyclesVary) return { ...blank, cycleDay, phase: isLoggedPeriodDay ? 'menstrual' : null };
+  if (isOpenCycle && cyclesVary) return { ...blank, cycleDay, phase: date <= period.end ? 'menstrual' : null };
   if (isOpenCycle) {
     const predicted = predictedDay(date, analysis);
     if (predicted) return { ...blank, ...predicted };
@@ -220,7 +217,7 @@ function describeNaturalDay(date, analysis) {
   return {
     ...blank,
     cycleDay,
-    phase: isLoggedPeriodDay ? 'menstrual' : phaseOnDay(cycleDay, layout),
+    phase: phaseOnDate(date, period, layout),
     isOvulation: !cyclesVary && cycleDay === layout.ovulationDay,
     isPredicted,
   };

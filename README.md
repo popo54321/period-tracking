@@ -16,7 +16,7 @@ It then opens full screen with its own icon.
 ## Private by design
 
 - Everything is stored only in your phone's browser. No account, no server, no cloud.
-- It keeps its data separately from WATCHOUT!, even on the same phone.
+- Its settings are its own. If WATCHOUT! is on the same phone and browser, both show and edit one shared log.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
 - **One log with WATCHOUT!:** if both apps are installed from the same browser on one phone (Android), they show and edit the same log. Each app keeps its own settings, and WATCHOUT! never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
 - **A WATCHOUT! backup** can be imported in the same place. It replaces the log and leaves your settings alone.

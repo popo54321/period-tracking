@@ -1,13 +1,13 @@
 import { html } from '../../ui/html.js';
 import { openSheet } from '../../ui/sheet.js';
 import { dateField, readDateField } from '../../ui/date-field.js';
+import { PREGNANCY_OUTCOMES } from '../../core/pregnancy.js';
 import { today } from '../../app/state.js';
 import { emoji } from '../../app/phase-view.js';
 import { remember, recall } from '../../app/device-memory.js';
 import { render } from '../../app/shell.js';
 import { copy } from '../copy.js';
 
-const OUTCOMES = ['birth', 'ended', 'private'];
 const AFTER_CLOSING_MS = 50;
 const HIDDEN_CARD = 'pregnancyCardHidden';
 
@@ -21,7 +21,7 @@ function askWhatHappened({ end, deleteRecord, startedOn }) {
     title: copy.pregnancyEnding.title,
     body: () => html`<p class="sub">${copy.pregnancyEnding.hint}</p>
       ${dateField({ label: copy.pregnancyEnding.when, value: today(), ...possible })}
-      <div class="ending-choices">${OUTCOMES.map((outcome) => html`<button class="btn btn-secondary" type="button" data-outcome="${outcome}">${copy.pregnancyEnding.outcomes[outcome].label}</button>`)}
+      <div class="ending-choices">${PREGNANCY_OUTCOMES.map((outcome) => html`<button class="btn btn-secondary" type="button" data-outcome="${outcome}">${copy.pregnancyEnding.outcomes[outcome].label}</button>`)}
       <button class="btn-text danger center" type="button" data-mistake>${copy.pregnancy.deleteMistake}</button></div>`,
     onRender(element, sheet) {
       for (const button of element.querySelectorAll('[data-outcome]')) {
@@ -34,7 +34,6 @@ function askWhatHappened({ end, deleteRecord, startedOn }) {
       element.querySelector('[data-mistake]').onclick = choose(sheet, deleteRecord);
     },
   });
-  return true;
 }
 
 function afterCard({ outcome, end }) {
@@ -46,7 +45,7 @@ function afterCard({ outcome, end }) {
 }
 
 export const pregnancyEnding = {
-  asksHowPregnancyEnded: askWhatHappened,
+  askHowPregnancyEnded: askWhatHappened,
   afterPregnancyCards: afterCard,
   actions: {
     'hide-pregnancy-card': ({ dataset: { end } }) => {

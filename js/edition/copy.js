@@ -5,9 +5,12 @@ const inDays = (days) => (days <= 1 ? 'tomorrow' : `in ${days} days`);
 const span = ({ shortest, longest }) => (shortest === longest ? `all ${shortest} days long` : `from ${shortest} to ${longest} days long`);
 
 export const copy = {
-  appName: 'My Cycle',
-
   common: {
+    saveFailed: "Couldn't save that. Your phone's storage is full, so clear some space and try again.",
+    discardTitle: 'Not saved yet',
+    discardMessage: "Leave now and you'll lose what you just changed.",
+    discard: 'Leave without saving',
+    keepEditing: 'Keep editing',
     day: 'Day',
     inDays,
     disclaimer: 'Not medical advice. Not contraception.',
@@ -26,6 +29,7 @@ export const copy = {
     periodDay: (day) => `Period · day ${day}`,
     ofBetween: (shortest, longest) => `usually ${shortest}–${longest}`,
     anyDay: 'due any day now',
+    pastMyGuess: 'a bit later than my guess',
     pastRange: 'later than usual',
     periodDue: 'Period due',
     bleedDue: 'Bleed due',
@@ -64,9 +68,9 @@ export const copy = {
   late: {
     test: "If you could be pregnant, you can do a test now. If it's negative and your period still hasn't come in a few days, test again.",
     testWhenVarying: "Could you be pregnant? Do a test 21 days or more after you last had sex without protection. You don't have to wait for a late period.",
-    veryLate: "That's well past your usual range. Stress, illness and travel can hold a period up. If you could be pregnant, do a test. If it's negative and your period still doesn't come, see your doctor.",
+    veryLate: "That's later than most. Stress, illness and travel can hold a period up. If you could be pregnant, do a test. If it's negative and your period still doesn't come, see your doctor.",
     noDate: "I can't give you a good date this time. Did a period go unlogged? If not, log it when it comes.",
-    maybeUnlogged: 'Did one go unlogged? You can still add it.',
+    maybeUnlogged: "Not logged for a while? Add your last period and I'll catch up.",
     maybeMenopause: "It's been a year or more since your last period, so I've stopped guessing dates. If you bleed again, even a little, tell your doctor.",
     afterHormones: "I'm waiting for your first period since you stopped hormonal contraception. The bleed in the first week after stopping doesn't count.",
     beforeFirstPeriod: 'You can get pregnant before that first period. If you could be, do a test.',
@@ -81,7 +85,7 @@ export const copy = {
 
   bleeds: {
     asks: {
-      between: { title: 'Was this a period or spotting?', body: (date) => `The bleed from ${date} came soon after your last period and was short, so I haven't started a new cycle.` },
+      between: { title: 'Was this a period or spotting?', body: (date) => `The bleed from ${date} came soon after your last period, so I haven't started a new cycle yet.` },
       afterPregnancy: { title: 'Is this your period?', body: (date) => `You bled from ${date}. It could be your first period, or still the bleeding after your pregnancy. I'm not counting it until you say.` },
     },
     explains: {
@@ -97,7 +101,7 @@ export const copy = {
 
   chance: {
     today: 'Chance of getting pregnant from sex today',
-    levels: { veryLow: 'Lower, not zero', low: 'Possible', medium: 'Medium', high: 'High', unknown: "Can't say" },
+    levels: { veryLow: 'Lower, not zero', low: 'Possible', medium: 'Medium', high: 'Higher', unknown: "Can't say" },
     dueNote: "Your period's due, so I can't guess the chance any more. You could be pregnant, or ovulate late and still get pregnant.",
     disclaimer: "A rough guess from dates. It can't tell you a day is safe.",
   },
@@ -147,7 +151,7 @@ export const copy = {
       body: ({ average }) => `Your average cycle is ${average} days. The typical range is 21 to 35, or up to 45 in the first 3 years of having periods. If it stays like this, mention it to your doctor.`,
     },
     late: {
-      title: ({ days }) => `Period ${days} days late`,
+      title: ({ days }) => `Period ${count(days, 'day')} late`,
       body: ({ veryLate }) => (veryLate
         ? copy.late.veryLate
         : "Later than your usual range, which happens to most of us now and then. If you could be pregnant, you can do a test now. If it's negative, test again in a few days."),
@@ -184,10 +188,6 @@ export const copy = {
     turnOnMessage: 'From today, period predictions, late warnings and the pregnancy chance go on hold. Everything before today stays as it is. You can turn it off any time.',
     turnOnConfirm: "I'm pregnant",
     turnedOn: 'Pregnancy mode is on. Look after yourself.',
-    turnOffTitle: 'Turn off pregnancy mode?',
-    turnOffMessage: (days) => `It's been on for ${days} and stays on record. Predictions start again once you log your first period after today.`,
-    turnOffConfirm: 'Turn off',
-    turnedOff: 'Pregnancy mode off. Log your period when it comes back.',
     deleteMistake: 'Turned it on by mistake? Delete it',
     deletedMistake: 'Deleted. As if it never happened.',
     deleteTitle: 'Delete this record?',
@@ -220,16 +220,18 @@ export const copy = {
     period: 'Period',
     flowGroup: 'Period flow',
     flowOptions: { none: 'No', period: 'Period', lastDay: 'Last day', spotting: 'Spotting' },
+    countedAsPeriod: "I'm already counting this as a period day. Nothing more to log unless it's your last day.",
     flowStates: {
-      '': 'Not on your period today.',
+      '': 'No period logged for this day.',
       unknown: "You're on your period today.",
       end: 'Your period finished today.',
       spotting: "Just a few drops, not a proper period. It's common in the few days before a period, and sometimes happens around ovulation. It doesn't count as a period start. If it keeps happening between periods, tell your doctor.",
     },
     flowNotes: {
+      joined: (start) => `↳ Added to the period that started ${start}. Wrong start? Open ${start} and pick No.`,
       afterPregnancy: "↳ Log what you see. Bleeding soon after a pregnancy isn't counted as a period unless you tell me it is.",
       cameBack: '↳ Came back after it "ended"? That happens. I\'ll count it as the same period.',
-      lastDayWithoutStart: '↳ Last day marked. Add the first day too if you know it, so I learn how long your periods last.',
+      lastDayWithoutStart: "↳ Last day marked. Add the first day too, or I'll count this as day 1.",
       lastDay: "↳ Marked as your last day. If it comes back in the next few days, just log it and I'll count it as the same period.",
       start: (days) => `↳ Marked as a period start. I'll assume ~${days} unless you mark the last day.`,
     },
@@ -253,7 +255,7 @@ export const copy = {
       options: {
         soaked: 'Changing every 1–2 hours',
         double: 'Needing two products at once',
-        clots: 'Clots over 2.5 cm',
+        clots: 'Clots bigger than a large coin (2.5 cm)',
         leaked: 'Leaked onto clothes or bedding',
         sexPain: 'Pain during or after sex',
         weePain: 'Pain when weeing',
@@ -270,10 +272,8 @@ export const copy = {
     save: 'Save',
     savedDay: (date) => `Saved ${date}`,
     savedMessages: ['Saved. Nice one.', 'Logged. Every day you log helps.', 'Saved. Future you says thanks.'],
+    savedOnARoughDay: 'Saved. Go gently today.',
     cleared: 'Day cleared.',
-    discardTitle: 'Discard changes?',
-    discardMessage: "You picked a few things for this day but haven't saved them.",
-    discard: 'Discard',
   },
 
   calendar: {
@@ -293,14 +293,15 @@ export const copy = {
     waitingAfterPregnancy: 'Waiting for your first period after pregnancy mode',
     today: (day, next, isBleed) => `Day ${day} today${next ? ` · ${isBleed ? 'bleed' : 'period'} ~${next}` : ''}`,
     todayInRange: (day, earliest, latest) => `Day ${day} today · period between ${earliest} and ${latest}`,
+    todayLate: (day, late) => `Day ${day} today · period about ${late} late`,
     todayAnyDay: (day) => `Day ${day} today · period due any day now`,
     noPeriods: 'No periods logged yet',
     hint: html`Tap the first day of any past period. <b>Long-press</b> to add starts quickly.`,
     legend: 'Calendar key',
     phasesKey: 'Coloured bars: your phase',
     daysKey: 'Marks on a day',
-    legendPrefix: {},
     logged: (isBleed) => `${isBleed ? 'bleed' : 'period'} logged`,
+    assumedKey: (isBleed) => `${isBleed ? 'bleed' : 'period'}, my guess`,
     predicted: (isBleed) => `${isBleed ? 'bleed' : 'period'} predicted`,
     ovulationKey: 'likeliest ovulation day (a guess)',
     pregnancyKey: 'pregnancy',
@@ -393,7 +394,7 @@ export const copy = {
     yourData: 'Your data',
     exportBackup: 'Export backup',
     importBackup: 'Import backup',
-    dataNote: "It all lives on this phone. Export a backup now and then so a lost phone doesn't mean a lost history. If WATCHOUT! is on this phone too, both apps show the same log. You can also import a WATCHOUT! backup from another phone. A backup holds everything you've logged, private notes included, so think about who you send it to.",
+    dataNote: (sharesALog) => `It all lives on this phone. Export a backup now and then so a lost phone doesn't mean a lost history. ${sharesALog ? 'WATCHOUT! is on this phone too, and both apps show the same log. ' : ''}A backup holds everything you've logged, private notes included, so think about who you send it to.`,
     about: 'About',
     howPredictionsWork: 'How predictions work',
     researchLabels: 'What the research labels mean',
@@ -407,7 +408,7 @@ export const copy = {
     aboutNote: "Not medical advice. Not contraception. Every body is different, and you know yours best.",
     erase: 'Erase all data',
     eraseTitle: 'Erase everything?',
-    eraseMessage: "All your cycles, moods, notes and settings here will be gone. If WATCHOUT! is on this phone, its log goes too. You can't undo this.",
+    eraseMessage: (sharesALog) => `All your cycles, moods, notes and settings here will be gone. ${sharesALog ? 'WATCHOUT! on this phone loses its log too. ' : ''}You can't undo this.`,
     eraseConfirm: 'Hold to erase everything',
     exportFirst: 'Export a backup first',
     erased: 'All clear. Fresh start.',
@@ -416,7 +417,7 @@ export const copy = {
   backup: {
     shareTitle: 'My Cycle backup',
     shared: 'Backup ready. Keep it somewhere safe.',
-    downloaded: 'Backup downloaded.',
+    downloaded: 'Backup saved to your downloads. New phone? Send yourself the file and import it there.',
     notABackup: "That's not a My Cycle or WATCHOUT! backup.",
     replaceTitle: 'Replace everything with this backup?',
     replaceMessage: (periods, lastEntry) => `${periods} logged, last entry ${lastEntry}. Whatever's on this phone now gets replaced.`,
@@ -437,8 +438,9 @@ export const copy = {
     dismiss: 'Dismiss',
     title: 'Add to Home Screen',
     steps: html`<h3>iPhone (Safari)</h3><ol><li>Tap the Share button (square with an arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
+      <p>On iPhone the new icon starts empty. If you've already logged something, export a backup in Settings first, then import it there.</p>
       <h3>Android (Chrome)</h3><ol><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
-      <p>It then opens full screen with its own icon and works offline. Your data stays in that browser on this phone.</p>`,
+      <p>It then opens full screen with its own icon and works offline.</p>`,
   },
 
   info: {
@@ -468,7 +470,7 @@ export const copy = {
     start: "Let's go",
     skip: 'Skip setup',
     whenTitle: 'When did your last period start?',
-    whenHint: 'Tap the first day. Add older ones too: the more you add, the better my guesses.',
+    whenHint: 'Tap the first day. Not sure? A rough guess is fine. Add older ones too if you know them.',
     periodStart: ', period start',
     startsAdded: (starts) => {
       if (starts === 0) return 'No starts yet';
@@ -548,8 +550,9 @@ export const copy = {
     title: 'My situation',
     askTitle: 'Does any of this fit you?',
     askHint: 'It changes what I show you. Leave them all off if none fit. You can change this any time in Settings.',
-    hormones: 'I use hormonal contraception',
-    hormonesNote: "pill, mini pill, patch, ring, implant, injection or hormonal coil. Some stop ovulation and some don't, but with all of them bleeding can't tell me where you are in your cycle. So I hide the phases, ovulation and pregnancy chance. The copper coil isn't hormonal.",
+    whyNoPhases: "No phases here, because you're on hormonal contraception. Not right? Change it in Settings.",
+    hormones: "I'm on the pill or other hormonal contraception",
+    hormonesNote: "any pill, patch, ring, implant, injection or hormonal coil. Some stop ovulation and some don't, but with all of them bleeding can't tell me where you are in your cycle. So I hide the phases, ovulation and pregnancy chance. The copper coil isn't hormonal.",
     stopped: {
       title: 'When did you stop?',
       date: 'Date you stopped',

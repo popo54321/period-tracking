@@ -21,5 +21,3 @@ export function chancePercent(chance) {
   if (chance.percent === null) return '';
   return chance.percent === '<2' ? ' · under 2%' : ` · ~${chance.percent}%`;
 }
-
-export const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);

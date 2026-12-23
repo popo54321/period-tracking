@@ -20,7 +20,7 @@ import { noDateReason, testAdvice } from '../late-period.js';
 import { emoji, phaseEmoji, phaseLabel, phaseName, moodById, wordmark } from '../phase-view.js';
 
 const SHOW_EMOJI_ON_RINGS_FROM = 240;
-const LATE_ENOUGH_TO_OFFER_AN_EARLIER_START = 3;
+const PAST_ANY_DAY_NOW = 3;
 const VERY_LATE_DAYS_PAST_RANGE = 7;
 const LOGS_THAT_MAKE_A_USUAL_MOOD = 0.5;
 
@@ -43,7 +43,7 @@ function loggedSummary(moods) {
   return html`<span class="mood-stack">${emojis}</span> ${copy.today.loggedMoods(count(moods.length, 'mood'))}`;
 }
 
-export function logButton() {
+function logButton() {
   const log = todaysLog();
   const date = today();
   if (log && (log.moods.length || log.flow || log.symptoms.length || edition.logSheet.some((section) => section.countsAsLogged?.(log)))) {
@@ -107,13 +107,18 @@ function dueQuestion({ daysLate }) {
   return state.analysis.cyclesVary ? copy.today.pastRangeQuestion : copy.today.lateQuestion(count(daysLate, 'day'));
 }
 
+function lateAdvice() {
+  const { current } = state.analysis;
+  if (current.daysPastRange <= VERY_LATE_DAYS_PAST_RANGE) return testAdvice();
+  return current.isBeyondForecast ? `${copy.late.maybeUnlogged} ${copy.late.veryLate}` : copy.late.veryLate;
+}
+
 function duePrompt() {
   const { current } = state.analysis;
-  const isVeryLate = current.daysPastRange > VERY_LATE_DAYS_PAST_RANGE;
-  const advice = [isVeryLate ? copy.late.veryLate : testAdvice(), isVeryLate && current.isBeyondForecast && copy.late.maybeUnlogged].filter(Boolean).join(' ');
+  const advice = lateAdvice();
   return html`<div class="due-prompt"><p class="headline">${emoji('🩸')} ${dueQuestion(current)}</p>
     <div class="btns"><button class="btn btn-period btn-sm" type="button" data-act="period-started-today">${copy.today.yesToday}</button><button class="btn btn-secondary btn-sm" type="button" data-act="not-started-yet">${copy.today.notYet}</button>
-    ${current.daysPast > LATE_ENOUGH_TO_OFFER_AN_EARLIER_START && html`<button class="btn btn-secondary btn-sm full-width" type="button" data-act="add-period-start">${copy.today.startedEarlier}</button>`}</div>
+    ${current.daysPast > 0 && html`<button class="btn btn-secondary btn-sm full-width" type="button" data-act="add-period-start">${copy.today.startedEarlier}</button>`}</div>
     ${advice && html`<p class="foot">${advice}</p>`}</div>`;
 }
 
@@ -127,7 +132,7 @@ function comingUp() {
   const { current, layout, predictions, confidence, cyclesVary, phasesApply } = state.analysis;
   const next = predictions[0];
   const rows = [];
-  const change = current.daysPast >= 0 || !current.phase ? null : nextPhaseChange(current.day, layout);
+  const change = current.daysPast >= 0 || !current.phase ? null : nextPhaseChange(current.day, layout, current.phase);
   const daysToPeriod = next && daysBetween(today(), next.start);
   if (change) {
     const inDays = change.startsOnDay - current.day;
@@ -141,7 +146,10 @@ function comingUp() {
     rows.push(html`<div class="crow">${emoji('🩸')} ${copy.today.periodExpected(dayAndMonth(next.start), daysToPeriod)}
       <span class="foot">${copy.today.periodLikely(dayAndMonth(next.earliest), dayAndMonth(next.latest), copy.confidence.levels[confidence.level].toLowerCase())}</span></div>`);
   }
-  if (cyclesVary && !current.mayBeMenopause) rows.push(...[varyingReason(), testAdvice()].filter(Boolean).map((note) => html`<p class="foot m-0">${note}</p>`));
+  if (!current.mayBeMenopause) {
+    const notes = [!phasesApply && copy.situation.whyNoPhases, cyclesVary && varyingReason(), phasesApply && lateAdvice()];
+    rows.push(...notes.filter(Boolean).map((note) => html`<p class="foot m-0">${note}</p>`));
+  }
   const comingRows = html`<p class="eyebrow">${copy.today.comingUp}</p><div class="coming">${rows}</div>`;
   if (!mayHaveEnded(state.analysis, todaysLog()?.flow) || snoozedToday('endSnooze')) return comingRows;
   return html`<div class="due-prompt"><p class="headline">${emoji('🩸')} ${copy.today.stillGoing(periodDayToday(state.analysis))}</p>
@@ -158,7 +166,7 @@ function moodOutlook(phase) {
   return mood ? html`${copy.today.usualMood(emoji(mood.emoji), mood.label.toLowerCase(), percent(top.share))} ${tip}` : `${feeling} ${tip}`;
 }
 
-export function pregnancyChanceRow() {
+function pregnancyChanceRow() {
   const chance = state.analysis.current.pregnancyChance;
   const note = chance.level === 'unknown' ? `${copy.chance.dueNote} ` : '';
   return html`<div class="preg-row"><span>${copy.chance.today}</span>
@@ -171,15 +179,15 @@ const outlookRows = (phase) => (anyFeature('hidesPregnancyChance') || !phase
   : [...featureParts('todayRows', phase), pregnancyChanceRow()]);
 
 function underDayNumber() {
-  const { current, periods, predictions, cyclesVary, phasesApply, range } = state.analysis;
+  const { current, stats, predictions, cyclesVary, phasesApply, range } = state.analysis;
   const periodDay = periodDayToday(state.analysis);
   if (cyclesVary && current.daysLate) return copy.today.pastRange;
   if (current.daysLate) return copy.today.daysLate(count(current.daysLate, 'day'));
   if (periodDay) return copy.today.periodDay(periodDay);
   if (current.mayBeMenopause) return '';
   if (cyclesVary) return copy.today.ofBetween(range.shortest, range.longest);
-  if (phasesApply && current.daysPast >= 0) return copy.today.anyDay;
-  return predictions.length > 0 && copy.today.ofAbout(current.length, periods.length < 2);
+  if (phasesApply && current.daysPast >= 0) return current.daysPast > PAST_ANY_DAY_NOW ? copy.today.pastMyGuess : copy.today.anyDay;
+  return predictions.length > 0 && copy.today.ofAbout(current.length, stats.countedCycles === 0);
 }
 
 function trackingWithoutPhases() {
@@ -248,7 +256,7 @@ function body() {
 }
 
 export const todayScreen = {
-  render: () => html`<header class="screen-head">${wordmark()}${featureParts('todayHeaderButtons')}</header>${installHint()}${body()}`,
+  render: () => html`<header class="screen-head">${wordmark()}</header>${installHint()}${body()}`,
   afterRender(screen) {
     const ring = screen.querySelector('.ring[data-animate="1"]');
     if (!ring) return;

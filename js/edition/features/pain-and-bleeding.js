@@ -40,6 +40,7 @@ export const heavySignsSection = {
 };
 
 export const painSection = {
+  isRoughDay: (draft) => draft.pain === 'severe' || draft.flow === 'heavy' || hasAnySign(draft, HEAVY_SIGNS),
   fields: [
     { key: 'pain', clean: (value) => (PAIN_LEVELS.includes(value) ? value : undefined) },
     { key: 'limited', clean: (value) => (value === true ? true : undefined) },

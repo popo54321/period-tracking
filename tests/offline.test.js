@@ -41,9 +41,9 @@ test('the version shown in Settings matches the offline copy', () => {
 
 async function answerFrom({ online, saved = {}, path, mode = 'cors' }) {
   const handlers = {};
-  const caches = { open: async () => ({ put() {} }), match: async (request) => saved[request.url ?? request] };
+  const caches = { open: async () => ({ match: async (request) => saved[request.url ?? request] }) };
   const self = { addEventListener: (name, handler) => { handlers[name] = handler; } };
-  runInNewContext(read('sw.js'), { self, caches, fetch: online, URL, Response, Request, Error, location: { origin: 'http://app' } });
+  runInNewContext(read('sw.js'), { self, caches, fetch: online, URL, Response, Request, Error, setTimeout, location: { origin: 'http://app' } });
   let answer;
   handlers.fetch({ request: { url: `http://app/${path}`, method: 'GET', mode }, respondWith: (response) => { answer = response; } });
   return answer;
@@ -59,4 +59,11 @@ test('a file that fails to load comes from the offline copy, and a script never 
     assert.equal(await (await answerFrom({ online, saved, path: 'anything', mode: 'navigate' })).clone().text(), 'page');
   }
   assert.equal(await (await answerFrom({ online: async () => new Response('new'), saved, path: 'js/main.js' })).text(), 'new');
+});
+
+test('a page sent in place of a script is refused, and a silent network gives way to the offline copy', async () => {
+  const saved = { 'http://app/js/main.js': new Response('script') };
+  const loginPage = async () => new Response('<h1>Sign in</h1>', { headers: { 'content-type': 'text/html' } });
+  const silent = () => new Promise(() => {});
+  for (const online of [loginPage, silent]) assert.equal(await (await answerFrom({ online, saved, path: 'js/main.js' })).clone().text(), 'script');
 });

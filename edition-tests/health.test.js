@@ -146,3 +146,16 @@ test('migraine is mentioned only with hormonal contraception', () => {
   assert.deepEqual(healthChecks({ logs, analysis, usesHormones: true }).map((check) => check.kind), ['migraine']);
   assert.deepEqual(healthChecks({ logs, analysis }), []);
 });
+
+test('no missing-period warning on hormonal contraception, even with an old pregnancy on record', () => {
+  const data = { pregnancies: [{ start: '2026-05-01', end: '2026-07-01', outcome: 'ended' }] };
+  const starts = ['2026-03-01', '2026-03-29'];
+  assert.ok(kinds(() => {}, { starts, data }).includes('noPeriod'));
+  assert.equal(kinds(() => {}, { starts, data, options: { phasesApply: false } }).includes('noPeriod'), false);
+});
+
+test('pain in a period that began just before the summary counts as period pain', () => {
+  const logs = periodLogs(STARTS, { days: 4 });
+  logs['2026-12-09'] = { ...logs['2026-12-09'], pain: 'severe' };
+  assert.equal(summarise({ logs, analysis: analyse({ logs }, TODAY), from: '2026-12-08' }).painOutsidePeriods, 0);
+});
