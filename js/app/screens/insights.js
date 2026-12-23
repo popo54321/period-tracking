@@ -78,7 +78,7 @@ function fertilityCard() {
     <div class="list-row"><span>${copy.insights.fertility.today}</span><span class="level-badge">${copy.chance.levels[chance.level]}${chancePercent(chance)}</span></div>
     ${window && html`<div class="list-row"><span>${window.isNow ? copy.insights.fertility.windowNow : copy.insights.fertility.nextWindow}</span><span class="r">${dayAndMonth(window.start)}–${dayAndMonth(window.end)}</span></div>`}
     <p class="foot mt-8">${window ? copy.insights.fertility.note : copy.chance.dueNote}</p>
-    <p class="foot mt-8">${copy.insights.fertility.emergency}</p>
+    ${!anyFeature('wantsPregnancy') && html`<p class="foot mt-8">${copy.insights.fertility.emergency}</p>`}
   </div>`;
 }
 

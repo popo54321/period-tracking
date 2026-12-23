@@ -360,3 +360,9 @@ test('"I forgot to log it" stops applying once the missing period is added', () 
   assert.deepEqual(kinds(['2026-09-01', '2026-10-27']), ['missedEntry']);
   assert.deepEqual(kinds(['2026-09-01', '2026-09-29', '2026-10-27']), ['counted', 'counted']);
 });
+
+test('a last day logged on its own is taken as the end of a period, not its first day', () => {
+  const analysis = analyse({ logs: { ...periodLogs(['2026-10-01', '2026-10-29'], { days: 5 }), '2026-11-30': { flow: 'end' } } }, '2026-12-02');
+  assert.equal(analysis.periods.at(-1).start, '2026-11-26');
+  assert.equal(analysis.current.day, 7);
+});

@@ -11,6 +11,7 @@ export const state = {
     calendarHint: false,
     guidePhase: null,
     onboardingStep: 0,
+    onboardingFoundALog: null,
     onboardingMonth: null,
     showAllWarnings: false,
     showAllHistory: false,

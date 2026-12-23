@@ -40,6 +40,7 @@ export const tryingForABaby = {
   settings: { ttc: false },
   todayCards: () => (isTrying() ? bestDaysCard() : ''),
   hidesPregnancyChance: isTrying,
+  wantsPregnancy: isTrying,
   settingsSections: () => ({
     title: copy.tracking,
     rows: [switchRow({ act: 'toggle-trying', emoji: '👶', label: copy.tryingForABaby.settingsSwitch, isOn: isTrying() })],

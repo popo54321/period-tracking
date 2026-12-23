@@ -193,3 +193,14 @@ test('turning the pill tracker back on hides ovulation and the pregnancy chance 
   await page.click('[data-tab=today]');
   assert.doesNotMatch(await page.innerText('#app'), /getting pregnant|Ovulation/);
 });
+
+test('setup still runs beside a log from the other app, without asking for dates or touching them', { skip }, async (t) => {
+  const { page, storageKey, savedData } = await openApp(t);
+  await page.evaluate(([key, log]) => { localStorage.removeItem(key); localStorage.setItem('cyclelog.v1', JSON.stringify(log)); }, [storageKey, { logs: periodLogs(['2026-12-07'], { days: 4 }) }]);
+  await page.reload();
+  await page.click('[data-act=onboarding-next]');
+  assert.equal(await page.locator('.mini-cal').count(), 0);
+  await page.click('.actions [data-act=finish-onboarding]');
+  await page.waitForSelector('.ring-num');
+  assert.equal(Object.keys((await savedData()).logs).length, 4);
+});

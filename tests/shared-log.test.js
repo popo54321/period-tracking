@@ -14,10 +14,10 @@ function phone({ log, own } = {}) {
   return { storage, store, savedLog: () => JSON.parse(storage.getItem(LOG)) };
 }
 
-test('days logged in WATCHOUT! show here, and there is no need to set up again', () => {
+test('days logged in WATCHOUT! show here, and setup still asks about her', () => {
   const { store } = phone({ log: { logs: { '2026-12-01': { flow: 'unknown', moods: ['sad', 'angry'], source: 'guess' } } } });
   const data = store.load();
-  assert.equal(data.onboarded, true);
+  assert.equal(data.onboarded, false);
   assert.deepEqual(data.logs['2026-12-01'].moods, ['sad', 'angry']);
 });
 

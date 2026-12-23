@@ -231,7 +231,7 @@ export const copy = {
       joined: (start) => `↳ Added to the period that started ${start}. Wrong start? Open ${start} and pick No.`,
       afterPregnancy: "↳ Log what you see. Bleeding soon after a pregnancy isn't counted as a period unless you tell me it is.",
       cameBack: '↳ Came back after it "ended"? That happens. I\'ll count it as the same period.',
-      lastDayWithoutStart: "↳ Last day marked. Add the first day too, or I'll count this as day 1.",
+      lastDayWithoutStart: "↳ Last day marked. I'll guess it started 4 days before. Add the first day if you know it.",
       lastDay: "↳ Marked as your last day. If it comes back in the next few days, just log it and I'll count it as the same period.",
       start: (days) => `↳ Marked as a period start. I'll assume ~${days} unless you mark the last day.`,
     },
@@ -419,6 +419,7 @@ export const copy = {
     shared: 'Backup ready. Keep it somewhere safe.',
     downloaded: 'Backup saved to your downloads. New phone? Send yourself the file and import it there.',
     notABackup: "That's not a My Cycle or WATCHOUT! backup.",
+    empty: "That backup is empty, so I haven't changed anything.",
     replaceTitle: 'Replace everything with this backup?',
     replaceMessage: (periods, lastEntry) => `${periods} logged, last entry ${lastEntry}. Whatever's on this phone now gets replaced.`,
     none: 'none',
@@ -579,6 +580,7 @@ export const copy = {
       pregnancy: () => 'Bleeding or strong pain in pregnancy should always be checked. Call your midwife, doctor or maternity unit today. Call an ambulance if you soak a pad soon after putting it on, have severe tummy pain or pain in the tip of your shoulder, or you\'re bleeding and feel faint, dizzy or sick.',
       pregnancyWee: () => 'Pain when weeing in pregnancy needs a quick check for infection. Call your midwife or doctor today.',
       latePain: () => "Strong tummy pain when your period is late should be taken seriously. If there's any chance you could be pregnant, do a test and speak to a doctor today, even if the test is negative. Sometimes a pregnancy grows outside the womb and needs quick treatment. Call an ambulance if the pain is sudden and very strong, you feel faint, or you have pain in the tip of your shoulder.",
+      latePainOnHormones: () => "Strong tummy pain when you haven't had a bleed should be checked today, even on hormonal contraception. Pregnancy is unlikely, but when it does happen it can grow outside the womb, and that needs quick treatment. Do a test and speak to a doctor today, even if the test is negative. Call an ambulance if the pain is sudden and very strong, you feel faint, or you have pain in the tip of your shoulder.",
       afterPregnancy: () => 'Heavy bleeding, big clots or strong pain after a pregnancy should be checked today. Call your midwife, doctor or maternity unit. Call an ambulance if blood soaks a pad soon after you put it on, or you feel faint.',
       heavyBleeding: ({ periodsAffected, periodsCompared }) => `Signs of heavy or long bleeding in ${periodsAffected} of your last ${periodsCompared} periods. There are treatments that help, and a blood test can check your iron.`,
       periodPain: ({ periodsAffected, periodsCompared }) => `Severe pain, or pain that stopped you doing things, in ${periodsAffected} of your last ${periodsCompared} periods. You don't have to just put up with it.`,
@@ -642,7 +644,7 @@ export const copy = {
   hardDays: {
     title: "If it's more than a rough few days",
     lines: [
-      "If low mood, worry or anger before your period makes life hard most months, tell your doctor. It could be PMDD, a severe kind of PMS. It's real, and there is treatment. Mood logs from two cycles can help you explain.",
+      "If low mood, worry or anger before your period makes life hard most months, tell your doctor. It could be PMDD, a severe kind of PMS. It's real, and there is treatment. Mood logs from two cycles can help you explain: show them your pattern on Insights.",
       "If you ever think about suicide or hurting yourself, don't wait for your period to pass. Tell someone you trust and contact a doctor or helpline now. You can find one for your country at findahelpline.com. If you might act on it, call your emergency number.",
     ],
   },

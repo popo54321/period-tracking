@@ -1,6 +1,6 @@
 import { html } from '../../ui/html.js';
 import { chip, radio, toggleIn } from '../../app/log-sections.js';
-import { isStrongPainWhileLate } from '../health/checks.js';
+import { isStrongPainWhileLate, latePainKind } from '../health/checks.js';
 import { HEAVY_SIGNS, OTHER_SIGNS, PAIN_LEVELS, hasAnySign, hurtsToWee, needsCheckInPregnancy, signsOn } from '../health/signs.js';
 import { copy } from '../copy.js';
 
@@ -30,7 +30,7 @@ function urgentNote(draft, { date, analysis }) {
     if (needsCheckInPregnancy(draft)) return checkNow(items.pregnancy());
     return hurtsToWee(draft) ? checkNow(items.pregnancyWee()) : '';
   }
-  return isStrongPainWhileLate(draft, date, analysis) ? checkNow(items.latePain()) : '';
+  return isStrongPainWhileLate(draft, date, analysis) ? checkNow(items[latePainKind(analysis)]()) : '';
 }
 
 export const heavySignsSection = {

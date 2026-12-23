@@ -57,6 +57,15 @@ function changeNotes(kept, before = {}, after = {}) {
   return notes;
 }
 
+// Records are matched by the day they start, so two windows can each change their own.
+function changePregnancies(kept, before, after) {
+  const startsIn = (records) => records.map((record) => record.start);
+  const removed = startsIn(before).filter((start) => !startsIn(after).includes(start));
+  const changed = after.filter((record) => !before.some((old) => same(old, record)));
+  return [...kept.filter(({ start }) => !removed.includes(start) && !startsIn(changed).includes(start)), ...changed]
+    .sort((a, b) => (a.start < b.start ? -1 : 1));
+}
+
 // Once she changes what a day says about her, it's no longer her partner's guess.
 export const changesHowShesDoing = (was, is) => FEELINGS_AND_FLOW.some((name) => !same(was?.[name], is?.[name]));
 
@@ -66,7 +75,7 @@ export function applyEdits(log, before, after) {
     logs: { ...log.logs },
     cycleNotes: changeNotes(log.cycleNotes, before.cycleNotes, after.cycleNotes),
     bleedNotes: changeNotes(log.bleedNotes, before.bleedNotes, after.bleedNotes),
-    pregnancies: same(before.pregnancies, after.pregnancies) ? log.pregnancies : after.pregnancies,
+    pregnancies: changePregnancies(log.pregnancies, before.pregnancies ?? [], after.pregnancies ?? []),
   };
   for (const date of namesIn(before.logs, after.logs)) {
     const [was, is] = [before.logs[date], after.logs[date]];

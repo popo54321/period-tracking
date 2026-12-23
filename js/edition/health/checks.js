@@ -36,12 +36,18 @@ function afterPregnancyCheck(days, pregnancies, today) {
   return needsCheck ? [{ kind: 'afterPregnancy', isUrgent: true }] : [];
 }
 
-export const isStrongPainWhileLate = (entry, date, { today, pregnancy, phasesApply, cyclesVary, current }) =>
+const isLate = ({ phasesApply, cyclesVary, current }) => {
+  if (!current) return !phasesApply;
+  return current.daysLate > 0 || (cyclesVary ? current.day > DAYS_UNTIL_A_VARYING_CYCLE_IS_LONG : current.daysPast >= 1);
+};
+
+export const latePainKind = ({ phasesApply, waitingAfterHormones }) => (phasesApply || waitingAfterHormones ? 'latePain' : 'latePainOnHormones');
+
+export const isStrongPainWhileLate = (entry, date, analysis) =>
   entry?.pain === 'severe'
   && (!entry.flow || entry.flow === SPOTTING)
-  && date > addDays(today, -URGENT_FOR_DAYS)
-  && !pregnancy && phasesApply && Boolean(current)
-  && (current.daysLate > 0 || (cyclesVary ? current.day > DAYS_UNTIL_A_VARYING_CYCLE_IS_LONG : current.daysPast >= 1));
+  && date > addDays(analysis.today, -URGENT_FOR_DAYS)
+  && !analysis.pregnancy && isLate(analysis);
 
 function spottingBetweenPeriods(days, periods, recentPeriods, isSetAside) {
   const starts = days
@@ -86,7 +92,7 @@ export function healthChecks({ logs, analysis, perimenopause = false, usesHormon
   const checks = [
     ...pregnancyCheck(everyDay, pregnancy, today),
     ...afterPregnancyCheck(everyDay, pregnancies, today),
-    ...(days.some(([date, entry]) => isStrongPainWhileLate(entry, date, analysis)) ? [{ kind: 'latePain', isUrgent: true }] : []),
+    ...(days.some(([date, entry]) => isStrongPainWhileLate(entry, date, analysis)) ? [{ kind: latePainKind(analysis), isUrgent: true }] : []),
   ];
   const isInPeriod = (period, daysBefore, matches) =>
     days.some(([date, entry]) => date >= addDays(period.start, -daysBefore) && date <= period.end && matches(entry));

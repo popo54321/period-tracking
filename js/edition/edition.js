@@ -19,7 +19,7 @@ import { pregnancyEnding } from './features/pregnancy-ending.js';
 export const edition = {
   id: 'mycycle',
   name: 'My Cycle',
-  version: '1.5.0',
+  version: '1.6.0',
   wordmark: { text: 'MY CYCLE', mark: '.' },
   storageKey: 'mycycle.v1',
   copy,

@@ -106,7 +106,8 @@ test('strong pain while a period is late is urgent, and stops once the period is
   assert.deepEqual(kinds(hurt, { today }), ['latePain']);
   assert.deepEqual(kinds((add) => add('2026-12-20', { pain: 'severe' })), []);
   assert.deepEqual(kinds((add) => add(today, { pain: 'severe', flow: 'medium' }), { today }), []);
-  assert.deepEqual(kinds(hurt, { today, options: { phasesApply: false } }), []);
+  assert.deepEqual(kinds(hurt, { today, options: { phasesApply: false } }), ['latePainOnHormones']);
+  assert.deepEqual(kinds((add) => add(TODAY, { pain: 'severe' }), { options: { phasesApply: false } }), [], 'not while no bleed is due');
 });
 
 test('bleeding logged just before pregnancy mode went on still counts, and so does pain when weeing', () => {
@@ -158,4 +159,11 @@ test('pain in a period that began just before the summary counts as period pain'
   const logs = periodLogs(STARTS, { days: 4 });
   logs['2026-12-09'] = { ...logs['2026-12-09'], pain: 'severe' };
   assert.equal(summarise({ logs, analysis: analyse({ logs }, TODAY), from: '2026-12-08' }).painOutsidePeriods, 0);
+});
+
+test('missing the last pill of a pack is one missed pill, and the break after it still counts', () => {
+  const dates = Array.from({ length: 40 }, (_, day) => addDays('2026-11-01', day));
+  const gaps = splitGaps(dates, (date) => { const day = dates.indexOf(date); return day < 20 || day > 27; }, 7);
+  assert.deepEqual(gaps.missed, [dates[20]]);
+  assert.deepEqual(gaps.breakDays, dates.slice(21, 28));
 });

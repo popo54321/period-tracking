@@ -185,7 +185,7 @@ export function createStore({ key, logKey = `${key}.log`, appName, logFields = [
     unmovedLog = null;
     const log = saved && holdsALog(saved) ? moveIntoSharedLog(saved) : readLog();
     const seen = logOf(normalise(log));
-    const own = ownPartOf(saved ?? { ...blankData(), onboarded: holdsALog(seen) });
+    const own = ownPartOf(saved ?? blankData());
     lastSeen = structuredClone(seen);
     lastOwn = saved && structuredClone(own);
     lastTexts = textsOnDisk();
