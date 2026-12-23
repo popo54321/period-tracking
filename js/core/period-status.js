@@ -1,5 +1,6 @@
 import { addDays, daysBetween, earlierOf, monthOf, shiftMonth } from './dates.js';
-import { isBleeding, LAST_DAY, MAX_GAP_INSIDE_ONE_PERIOD, DAYS_A_PERIOD_CAN_COME_BACK_WITHIN } from './periods.js';
+import { isTooSoonToCount } from './set-aside.js';
+import { isBleeding, isFalseAlarm, LAST_DAY, MAX_GAP_INSIDE_ONE_PERIOD, DAYS_A_PERIOD_CAN_COME_BACK_WITHIN } from './periods.js';
 
 const MONTHS_SHOWN_BEFORE_FIRST_LOG = 1;
 const MONTHS_SHOWN_AHEAD = 3;
@@ -35,10 +36,14 @@ export function startsNewPeriod(logs, date, flow) {
 export function flowNote(periods, date, flow, startsNew) {
   if (!isBleeding(flow)) return null;
   const recent = periods.findLast((period) => period.start < date && daysBetween(period.start, date) < DAYS_A_PERIOD_CAN_COME_BACK_WITHIN);
+  if (recent && recent.end < date && isFalseAlarm(recent, date, flow)) return 'falseAlarm';
   if (recent?.ended && recent.end < date && flow !== LAST_DAY) return 'cameBack';
   if (flow === LAST_DAY) return startsNew && !recent ? 'lastDayWithoutStart' : 'lastDay';
   if (!startsNew) return null;
-  return recent && recent.end < date ? 'joined' : 'start';
+  if (recent && recent.end < date) return 'joined';
+  const alreadyCounted = periods.some((period) => period.start === date);
+  const previous = periods.findLast((period) => period.start < date);
+  return !alreadyCounted && isTooSoonToCount({ start: date, length: 1 }, previous) ? 'tooSoon' : 'start';
 }
 
 export function assumedPeriodDays({ periods, stats }, logs) {

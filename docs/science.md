@@ -1,5 +1,7 @@
 # The science behind My Cycle
 
+WATCHOUT! uses an identical copy of this calculation (the files listed in `tests/same-calculation.test.js`), so the same log gives the same dates in both apps.
+
 What each number in the app rests on, where the studies disagree, and which numbers are our own judgement. Last checked in December 2026. No doctor has reviewed this app.
 
 ## What the app can and can't know
@@ -26,7 +28,8 @@ How it works: recent cycles count a bit more, one very odd cycle can't drag the 
 
 ## Bleeding that isn't counted as a period (`js/core/set-aside.js`)
 
-- **One or two days of bleeding less than 15 days after a period.** The app asks. Bleeding mid-cycle happens in about 3 in 100 cycles ([Dasharathy 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3299419)), and cycles under 15 days are very rare.
+- **One or two days of bleeding within 3 weeks of the start of a period.** The app asks. Bleeding mid-cycle happens in about 3 in 100 cycles and lasts 1 or 2 days ([Dasharathy 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3299419)), while cycles of 15 to 20 days are under 1 in 100 (Bull 2019). From day 15 on, the bleed is only doubted if it's shorter than the period before it, so logging first days alone still works.
+- **A start marked as over within 2 days, then bleeding again within 10 days of that start.** The second start counts and the first is treated as a false alarm. This is our judgement.
 - **After a birth:** not counted for 5 weeks, asked about until 8. The [NHS](https://www.nhs.uk/common-health-questions/pregnancy/when-will-my-periods-start-again-after-pregnancy/) says a first period can come from 5 to 6 weeks.
 - **After a pregnancy that ended early:** not counted for 3 weeks, asked about until 5.
 - **After stopping hormonal contraception:** a bleed in the first 7 days is put down to stopping.
@@ -37,7 +40,8 @@ The exact cut-offs are our reading of that guidance.
 
 The app puts ovulation about 14 days before the next period: day 15 of a 28-day cycle. In short cycles it's a day or two closer to the period.
 
-- Bull 2019: 12.4 days between the day after ovulation and the next period, on average, and fewer in short cycles.
+- Bull 2019: 12.4 days between the day after ovulation and the next period, on average. By cycle length: 11.0 days in cycles of 21 to 24 days, 12.4 in 25 to 30, and 12.9 in 31 to 50. Our rule gives 11 to 12, 12 to 13 and 13. Bull dated ovulation by temperature, and the studies below, which mostly used ovulation tests, come out about a day longer, so we sit between them.
+- [Henry 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11532606): not a fixed 13 or 14 days, even in the same woman.
 - [Mumford 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3674299) and [Crawford 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5337433): about 14 days, counting ovulation day itself.
 - Studies fit either 12 or 13 full days after ovulation. We use 13, or 10 to 12 when cycles are short.
 

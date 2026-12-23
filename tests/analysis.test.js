@@ -331,7 +331,7 @@ test('without natural phases there is no ovulation, fertility, or late period', 
   const soon = analyse({ logs }, '2026-03-10', { phasesApply: false });
   assert.equal(soon.current.phase, null);
   assert.equal(soon.current.pregnancyChance.level, 'unknown');
-  assert.equal(soon.predictions.length, 3);
+  assert.equal(soon.predictions.length, 6);
   assert.ok(!describeDay('2026-03-11', soon).isOvulation);
   assert.equal(describeDay('2026-02-26', soon).phase, null);
   const longAfter = analyse({ logs }, '2026-07-01', { phasesApply: false });
@@ -365,4 +365,21 @@ test('a last day logged on its own is taken as the end of a period, not its firs
   const analysis = analyse({ logs: { ...periodLogs(['2026-10-01', '2026-10-29'], { days: 5 }), '2026-11-30': { flow: 'end' } } }, '2026-12-02');
   assert.equal(analysis.periods.at(-1).start, '2026-11-26');
   assert.equal(analysis.current.day, 7);
+});
+
+test('a period longer than usual is still a period today', () => {
+  const analysis = analyse({ logs: periodLogs(['2026-12-01'], { days: 8 }) }, '2026-12-08');
+  assert.equal(analysis.current.phase, 'menstrual');
+});
+
+test('last days logged on their own say nothing about how long her periods are', () => {
+  const analysis = analyse({ logs: periodLogs(['2026-09-01', '2026-09-29', '2026-10-27'], { flow: 'end' }) }, '2026-11-10');
+  assert.equal(analysis.stats.periodLength, 5);
+});
+
+test('the day after a logged last day is no longer her period, on Today and in the calendar', () => {
+  const logs = { ...periodLogs(['2026-10-01', '2026-10-29', '2026-11-26'], { days: 6 }), '2026-12-24': { flow: 'medium' }, '2026-12-25': { flow: 'end' } };
+  const analysis = analyse({ logs }, '2026-12-26');
+  assert.equal(analysis.current.phase, 'follicular');
+  assert.equal(describeDay('2026-12-26', analysis).phase, 'follicular');
 });

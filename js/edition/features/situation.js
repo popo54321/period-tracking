@@ -6,14 +6,14 @@ import { dateField, readDateField } from '../../ui/date-field.js';
 import { persist, state, today } from '../../app/state.js';
 import { render } from '../../app/shell.js';
 import { isIsoDate } from '../../core/dates.js';
+import { cycleOptions, usesHormones as settingsUseHormones } from '../../core/cycle-facts.js';
 import { switchRow } from '../../app/settings-rows.js';
 import { copy } from '../copy.js';
 
 const HORMONAL = 'hormonal';
 const NOT_HORMONAL = 'none';
 
-export const usesHormones = ({ settings }) => settings.contraception === HORMONAL || (settings.contraception === '' && settings.pill === true);
-export const cyclesVary = ({ settings }) => settings.irregular || settings.perimenopause;
+export const usesHormones = ({ settings }) => settingsUseHormones(settings);
 
 export function turnHormonesOn() {
   Object.assign(state.data.settings, { contraception: HORMONAL, hormonesOffOn: '', ttc: false });
@@ -81,7 +81,7 @@ function guideNotice() {
 export const situation = {
   settingCleaners: { hormonesOffOn: (date) => (isIsoDate(date) ? date : '') },
   settings: { contraception: '', irregular: false, perimenopause: false, hormonesOffOn: '' },
-  cycleOptions: (data) => ({ phasesApply: !usesHormones(data), cyclesVary: !usesHormones(data) && cyclesVary(data), perimenopause: data.settings.perimenopause }),
+  cycleOptions: ({ settings }) => cycleOptions(settings),
   onboardingSteps: () => situationStep,
   hidesFertility,
   periodRange: (prediction) => copy.situation.periodRange(dayAndMonth(prediction.earliest), dayAndMonth(prediction.latest)),

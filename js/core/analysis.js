@@ -17,7 +17,7 @@ const CYCLES_REMEMBERED = 12;
 const PERIODS_REMEMBERED = 8;
 const LONGEST_PERIOD_TO_LEARN_FROM = 10;
 const DAYS_UNTIL_A_PERIOD_IS_OVER = 3;
-const PREDICTIONS_AHEAD = 3;
+const PREDICTIONS_AHEAD = 6;
 const LONGEST_CYCLE_TO_COLOUR = 60;
 const CYCLES_UNTIL_SETTLED = 3;
 const FIRST_VARYING_RANGE = { shortest: 21, longest: 45, longestInPerimenopause: 60 };
@@ -101,11 +101,11 @@ function freshStartFrom(hormonesOffOn, pregnancies, phasesApply) {
   return pregnancies.filter((stretch) => !stretch.isActive).reduce((latest, stretch) => laterOf(latest, stretch.lastDay), hormonesOffOn);
 }
 
-export function analyse(data, today, { phasesApply: naturalCycles = true, cyclesVary: saysCyclesVary = false, perimenopause = false } = {}) {
+export function analyse(data, today, { phasesApply: naturalCycles = true, cyclesVary: saysCyclesVary = false, perimenopause = false, hormonesOffOn: stoppedOn = '' } = {}) {
   const logs = data.logs ?? {};
   const pregnancies = pregnancyStretches(data.pregnancies ?? [], today);
   const isPregnantOn = (date) => isDuringPregnancy(date, pregnancies);
-  const hormonesOffOn = (naturalCycles && data.settings?.hormonesOffOn) || '';
+  const hormonesOffOn = naturalCycles ? stoppedOn : '';
   const bleeds = derivePeriods(logs).filter((bleed) => bleed.start <= today);
   const { periods: logged, setAside } = sortBleeds(bleeds, { answers: data.bleedNotes, pregnancies, hormonesOffOn });
   const periods = fillInForgottenStarts(logged);
