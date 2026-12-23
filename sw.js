@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-1.6.0';
+const VERSION = 'mycycle-1.7.0';
 const FILES = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const FILES = [
   './js/app/info-sheets.js',
   './js/app/install-hint.js',
   './js/app/late-period.js',
+  './js/app/language-picker.js',
   './js/app/log-sections.js',
   './js/app/log-sheet.js',
   './js/app/keep-current.js',
@@ -49,6 +50,10 @@ const FILES = [
   './js/core/store.js',
   './js/edition/content.js',
   './js/edition/copy.js',
+  './js/edition/en/content.js',
+  './js/edition/en/copy.js',
+  './js/edition/th/content.js',
+  './js/edition/th/copy.js',
   './js/edition/edition.js',
   './js/edition/features/doctor-summary.js',
   './js/edition/features/energy.js',
@@ -78,10 +83,12 @@ const FILES = [
   './js/ui/gestures.js',
   './js/ui/html.js',
   './js/ui/icons.js',
+  './js/ui/language.js',
   './js/ui/layers.js',
   './js/ui/ring.js',
   './js/ui/sheet.js',
   './js/ui/toast.js',
+  './js/ui/words.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
