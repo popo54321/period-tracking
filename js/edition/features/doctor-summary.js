@@ -12,7 +12,7 @@ import { usesHormones } from './situation.js';
 import { copy } from '../copy.js';
 import { remedies } from '../content.js';
 
-const RANGES = { 3: 91, 6: 182 };
+const RANGES = { 3: 91, 6: 182, 12: 365 };
 const SYMPTOMS_SHOWN = 10;
 const PRINT_CLASS = 'print-page';
 const FILE_STYLE = 'body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:800px;margin:24px auto;padding:0 16px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:18px 0 4px}p{margin:4px 0}ul{margin:4px 0;padding-left:20px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}.small{font-size:12px;color:#444}';

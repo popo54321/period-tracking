@@ -187,7 +187,7 @@ test('"Not yet" keeps the test advice on screen, and both screens agree on laten
 test('turning the pill tracker back on hides ovulation and the pregnancy chance again', { skip }, async (t) => {
   const { page, fill } = await openApp(t);
   await fill({ settings: { theme: 'light', contraception: 'none' } }, { logs: periodLogs(['2026-11-09', '2026-12-07'], { days: 4 }) });
-  assert.match(await page.innerText('#app'), /getting pregnant/);
+  assert.match(await page.innerText('#app'), /Ovulation/);
   await page.click('[data-tab=settings]');
   await page.click('[data-act=toggle-pill-tracking]');
   await page.click('[data-tab=today]');
@@ -205,25 +205,14 @@ test('setup still runs beside a log from the other app, without asking for dates
   assert.equal(Object.keys((await savedData()).logs).length, 4);
 });
 
-test('Thai can be chosen before setup, shows on every screen, and survives erasing', { skip }, async (t) => {
-  const { page, errors, storageKey, fill } = await openApp(t);
-  await page.click('[data-act=choose-language][data-language=th]');
-  await page.waitForSelector('html[lang=th]');
-  assert.match(await page.innerText('[data-act=onboarding-next]'), /[ก-๙]/);
-  await fill({}, { logs: periodLogs(['2026-10-12', '2026-11-09', '2026-12-07'], { days: 4 }) });
-  const brands = /WATCHOUT!|MY CYCLE\.?|My Cycle|PIN|PMDD|PMS|LH|FSH|English|\/ Language/gi;
-  for (const tab of ['today', 'guide', 'calendar', 'insights', 'settings']) {
-    await page.click(`[data-tab=${tab}]`);
-    assert.doesNotMatch((await page.innerText('body')).replace(brands, ''), /[A-Za-z]{3,}/, tab);
-  }
-  assert.match(await page.evaluate((key) => localStorage.getItem(key.replace('v1', 'language')), storageKey), /th/);
-  await page.evaluate(async () => {
-    const { store } = await import('./js/app/state.js');
-    const { keepLanguage } = await import('./js/ui/language.js');
-    store.wipe();
-    keepLanguage();
-  });
-  await page.reload();
-  assert.equal(await page.getAttribute('html', 'lang'), 'th');
-  assert.deepEqual(errors, []);
+test('the pregnancy chance is on Insights and not on Today', { skip }, async (t) => {
+  const { page, fill } = await openApp(t);
+  await fill({ settings: { theme: 'light', contraception: 'none' } }, { logs: periodLogs(['2026-11-09', '2026-12-07'], { days: 4 }) });
+  assert.doesNotMatch(await page.innerText('#app'), /chance of|getting pregnant/i);
+  await page.click('[data-tab=insights]');
+  assert.match(await page.innerText('#app'), /chance of pregnancy/i);
+  await page.click('[data-act=open-doctor-summary]');
+  await page.click('[data-months="12"]');
+  assert.equal(await page.getAttribute('[data-months="12"]', 'aria-checked'), 'true');
+  assert.match(await page.innerText('.summary-page'), /of 366 days/);
 });

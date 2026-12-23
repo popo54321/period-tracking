@@ -1,13 +1,13 @@
 import { html } from '../../ui/html.js';
 import { emptyRing, cycleRing, pregnancyRing } from '../../ui/ring.js';
 import { ringSize } from '../../ui/fit-to-screen.js';
-import { count, dayAndMonth, longDate, shortDate, chancePercent, percent } from '../../ui/format.js';
+import { count, dayAndMonth, longDate, shortDate, percent } from '../../ui/format.js';
 import { afterNextPaint, prefersReducedMotion, vibrate } from '../../ui/device.js';
 import { daysBetween } from '../../core/dates.js';
 import { nextPhaseChange } from '../../core/phases.js';
 import { LAST_DAY } from '../../core/periods.js';
 import { isPeriodDue, mayHaveEnded, periodDayToday } from '../../core/period-status.js';
-import { content, copy, edition, featureParts, anyFeature } from '../edition.js';
+import { content, copy, edition, featureParts } from '../edition.js';
 import { state, today } from '../state.js';
 import { remember, recall } from '../device-memory.js';
 import { installHint } from '../install-hint.js';
@@ -166,18 +166,6 @@ function moodOutlook(phase) {
   return mood ? html`${copy.today.usualMood(emoji(mood.emoji), mood.label.toLowerCase(), percent(top.share))} ${tip}` : `${feeling} ${tip}`;
 }
 
-function pregnancyChanceRow() {
-  const chance = state.analysis.current.pregnancyChance;
-  const note = chance.level === 'unknown' ? `${copy.chance.dueNote} ` : '';
-  return html`<div class="preg-row"><span>${copy.chance.today}</span>
-      <span class="level-badge">${copy.chance.levels[chance.level]}${chancePercent(chance)}</span></div>
-    <p class="foot mt-4">${note}${copy.chance.disclaimer}</p>`;
-}
-
-const outlookRows = (phase) => (anyFeature('hidesPregnancyChance') || !phase
-  ? featureParts('todayRows', phase)
-  : [...featureParts('todayRows', phase), pregnancyChanceRow()]);
-
 function underDayNumber() {
   const { current, stats, predictions, cyclesVary, phasesApply, range } = state.analysis;
   const periodDay = periodDayToday(state.analysis);
@@ -200,7 +188,7 @@ function trackingWithoutPhases() {
     ${featureParts('todayCards')}
     <div class="card outlook">
       ${due ? duePrompt() : comingUp()}
-      ${outlookRows(null).map((row) => html`<hr class="hairline">${row}`)}
+      ${featureParts('todayRows', null).map((row) => html`<hr class="hairline">${row}`)}
     </div>
     <div class="today-cta${due ? ' static' : ''}">${logButton()}</div>`;
 }
@@ -242,7 +230,7 @@ function trackingToday() {
       </button>
       <hr class="hairline">
       ${due ? duePrompt() : comingUp()}
-      ${outlookRows(phase).map((row) => html`<hr class="hairline">${row}`)}
+      ${featureParts('todayRows', phase).map((row) => html`<hr class="hairline">${row}`)}
     </div>
     <div class="today-cta${due ? ' static' : ''}">${logButton()}</div>`;
 }

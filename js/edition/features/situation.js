@@ -83,7 +83,6 @@ export const situation = {
   settings: { contraception: '', irregular: false, perimenopause: false, hormonesOffOn: '' },
   cycleOptions: (data) => ({ phasesApply: !usesHormones(data), cyclesVary: !usesHormones(data) && cyclesVary(data), perimenopause: data.settings.perimenopause }),
   onboardingSteps: () => situationStep,
-  hidesPregnancyChance: hidesFertility,
   hidesFertility,
   periodRange: (prediction) => copy.situation.periodRange(dayAndMonth(prediction.earliest), dayAndMonth(prediction.latest)),
   noPrediction: () => copy.situation.noPrediction,

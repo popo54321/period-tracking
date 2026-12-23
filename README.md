@@ -6,9 +6,6 @@ My Cycle started as a copy of [WATCHOUT!](https://github.com/popo54321/period-tr
 
 **Open the app:** https://popo54321.github.io/period-tracking/
 
-
-The app speaks English and Thai. The switch is on the welcome screen and in Settings. Each language has its own text in `js/edition/en` and `js/edition/th`, and a test checks that neither misses a line.
-
 ## Install it on your phone
 
 - **iPhone (Safari):** open the link, tap the Share button, then **Add to Home Screen**.

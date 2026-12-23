@@ -9,8 +9,6 @@ import { handleActions, registerActions } from './actions.js';
 import { followAddress, registerScreen, render, shellActions } from './shell.js';
 import { applyTheme, followSystemTheme } from './theme.js';
 import { installActions } from './install-hint.js';
-import { languageActions } from './language-picker.js';
-import { language } from '../ui/language.js';
 import { infoActions } from './info-sheets.js';
 import { pregnancyActions } from './pregnancy-mode.js';
 import { bleedActions } from './bleed-question.js';
@@ -34,7 +32,7 @@ const SCREENS = {
 
 const SHARED_ACTIONS = [
   shellActions, todayActions, guideActions, calendarActions, insightsActions, settingsActions, onboardingActions,
-  installActions, infoActions, languageActions, pregnancyActions, bleedActions, backupActions,
+  installActions, infoActions, pregnancyActions, bleedActions, backupActions,
 ];
 
 function storeFor({ storageKey, name, logSheet, features, otherAppName }) {
@@ -57,7 +55,6 @@ function registerServiceWorker() {
 
 export function startApp(chosenEdition) {
   useEdition(chosenEdition);
-  document.documentElement.lang = language;
   openStore(storeFor(edition));
   applyTheme();
   followSystemTheme();
