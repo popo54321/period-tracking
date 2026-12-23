@@ -10,7 +10,7 @@ export function pregnancyStretches(records, today) {
     .map((record) => {
       const isActive = !record.end;
       const reachedUntil = isActive ? today : record.end;
-      return { start: record.start, end: record.end ?? null, outcome: record.outcome ?? null, isActive, lastDay: reachedUntil > record.start ? reachedUntil : record.start };
+      return { start: record.start, end: record.end ?? null, outcome: PREGNANCY_OUTCOMES.includes(record.outcome) ? record.outcome : null, isActive, lastDay: reachedUntil > record.start ? reachedUntil : record.start };
     })
     .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 }

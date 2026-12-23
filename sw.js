@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-1.8.0';
+const VERSION = 'mycycle-1.9.0';
 const FILES = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ const FILES = [
   './js/core/analysis.js',
   './js/core/assessment.js',
   './js/core/cycle-length.js',
+  './js/core/cycle-facts.js',
   './js/core/cycles.js',
   './js/core/dates.js',
   './js/core/fertility.js',

@@ -4,7 +4,7 @@ import { SHORTEST_REAL_CYCLE } from './cycles.js';
 import { PARTNERS_GUESS } from './shared-log.js';
 import { clamp } from './statistics.js';
 
-const HARD_MOODS = ['sensitive', 'sad', 'anxious', 'irritable', 'angry'];
+export const HARD_MOODS = ['sensitive', 'sad', 'anxious', 'irritable', 'angry'];
 
 const LONGEST_CYCLE_TO_LEARN_FROM = 60;
 const WEIGHT_OF_A_GUESS = 1;
@@ -18,6 +18,8 @@ const HARDER_THAN_AFTER_HER_PERIOD_BY = 0.3;
 
 const weightOf = (entry) => (entry.source === PARTNERS_GUESS ? WEIGHT_OF_A_GUESS : WEIGHT_OF_A_FIRST_HAND_ANSWER);
 const recordsFeelings = (entry) => entry && (entry.moods?.length || entry.symptoms?.length || entry.cravings?.length);
+// My Cycle can log anxiety as a symptom, and WATCHOUT! shows that as a mood.
+const moodsIn = ({ moods = [], symptoms = [] }) => (symptoms.includes('anxious') && !moods.includes('anxious') ? [...moods, 'anxious'] : moods);
 const increment = (counts, key, by) => counts.set(key, (counts.get(key) ?? 0) + by);
 const ranked = (counts) => [...counts].sort((a, b) => b[1] - a[1]);
 
@@ -49,7 +51,7 @@ function tallyLogs({ logs, periods, layout, today, timing, isPregnantOn }) {
     if (!place) continue;
     const weight = weightOf(entry);
     const tally = phases[place.phase];
-    const moods = entry.moods ?? [];
+    const moods = moodsIn(entry);
     if (moods.length) {
       for (const mood of moods) increment(tally.moods, mood, weight);
       const isHard = moods.some((mood) => HARD_MOODS.includes(mood));

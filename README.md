@@ -18,7 +18,7 @@ It then opens full screen with its own icon.
 - Everything is stored only in your phone's browser. No account, no server, no cloud.
 - Its settings are its own. If WATCHOUT! is on the same phone and browser, both show and edit one shared log.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
-- **One log with WATCHOUT!:** if both apps are installed from the same browser on one phone (Android), they show and edit the same log. Each app keeps its own settings, and WATCHOUT! never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
+- **One log with WATCHOUT!:** if both apps are installed from the same browser on one phone (Android), they show and edit the same log. Both work out the dates with the same calculation. Each app keeps its own settings, but WATCHOUT! uses your answers about hormonal contraception, irregular cycles and perimenopause so the dates match, and its screens change to fit. It never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
 - **A WATCHOUT! backup** can be imported in the same place. It replaces the log and leaves your settings alone.
 - A backup file is plain text and holds everything you've logged, private notes included. Think about who you send it to.
 
@@ -41,7 +41,7 @@ It then opens full screen with its own icon.
 - **Next period:** the average gap between period starts, with recent cycles counting a bit more and a gentle pull towards a typical cycle until there's enough logged. The range is meant to catch about 8 in 10 periods.
 - **Late:** only shown once the likely range has passed. Before that, it's "due any day now".
 - **Odd gaps:** long or short gaps are left out of the averages until you say what happened ("I forgot to log a period" or "My cycle really was that long").
-- **Bleeds that may not be periods:** a day or two of bleeding soon after a period, or in the weeks after a pregnancy, is set aside and asked about.
+- **Bleeds that may not be periods:** a day or two of bleeding within 3 weeks of the start of a period, or in the weeks after a pregnancy, is set aside and asked about.
 - **Phases:** worked back from the next period, with ovulation about 14 days before it, a little less in short cycles. Mood logs only change when the pre-period days start. They never move ovulation.
 - **Hormone chart:** a typical cycle stretched to your cycle length. Real levels vary; only a blood test shows yours.
 - **Chance of pregnancy:** based on published data on the chance of conception on each day around ovulation, spread over all the days ovulation could fall on. It's hidden when dates can't support it.
@@ -60,7 +60,7 @@ index.html          page shell
 css/app.css         main styles
 css/edition.css     My Cycle's colours and the styles for its own features
 js/main.js          starts the app with this edition
-js/core/            cycle maths and storage, with no screen code
+js/core/            cycle maths and storage, with no screen code. The maths is shared with WATCHOUT!: see tests/same-calculation.test.js
 js/ui/              small screen helpers: templates, sheets, dialogs, the ring
 js/app/             screens, the log sheet and the app's actions
 js/edition/         what makes this My Cycle: wording, guide content and features
@@ -70,7 +70,7 @@ edition-tests/      tests for My Cycle's own features
 docs/               the science behind the numbers, the phase guide and the design spec
 ```
 
-My Cycle started as a copy of WATCHOUT! but is now a separate project, so nothing here needs to match it.
+My Cycle started as a copy of WATCHOUT! but is now a separate project. Only the calculation has to match: the files listed in `tests/same-calculation.test.js` must be identical in both, and that test fails when one is changed on its own.
 
 A feature in `js/edition/features` adds to the screens through named hooks (`todayCards`, `guideAfterAdvice`, `settingsSections` and others). Each part of the log sheet is a section listed in `js/edition/edition.js`.
 

@@ -16,6 +16,7 @@ import { noDateReason, testAdvice } from '../late-period.js';
 import { cravingById, emoji, hiddenEmoji, moodById, phaseLabel } from '../phase-view.js';
 
 const WARNINGS_SHOWN_AT_FIRST = 2;
+const LATER_PERIODS_SHOWN = 2;
 const HISTORY_SHOWN_AT_FIRST = 5;
 const CYCLES_TO_UNLOCK_PATTERN = 3;
 const LONG_CYCLE_FROM = 45;
@@ -46,7 +47,7 @@ function nextPeriodCard() {
 }
 
 function laterPeriods() {
-  const later = state.analysis.predictions.slice(1);
+  const later = state.analysis.predictions.slice(1, 1 + LATER_PERIODS_SHOWN);
   if (!later.length || state.analysis.cyclesVary) return '';
   return html`<p class="eyebrow section-title follows-card">${copy.insights.then}</p><div class="card list-card">${later.map((prediction) => html`<div class="list-row"><span>${emoji('🩸')} ${shortDate(prediction.start)}</span><span class="r">${copy.insights.laterRange(dayAndMonth(prediction.earliest), dayAndMonth(prediction.latest))}</span></div>`)}</div>`;
 }

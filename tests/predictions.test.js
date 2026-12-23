@@ -126,18 +126,18 @@ test('bleeding after a birth is not a period, then it asks, then it counts', () 
 
 test('stopping hormones starts fresh: old bleeds never count and dates stay wide until 3 cycles', () => {
   const pillBleeds = startsEvery('2026-01-01', 8, 28);
-  const settings = { hormonesOffOn: addDays(pillBleeds.at(-1), -3) };
+  const options = { hormonesOffOn: addDays(pillBleeds.at(-1), -3) };
   const logs = periodLogs(pillBleeds, { days: 4 });
-  const waiting = analyse({ logs, settings }, addDays(pillBleeds.at(-1), 12));
+  const waiting = analyse({ logs }, addDays(pillBleeds.at(-1), 12), options);
   assert.equal(waiting.phasesApply, false);
   assert.equal(waiting.setAside.at(-1).reason, 'afterHormones');
   assert.deepEqual(waiting.predictions, []);
   const own = startsEvery(addDays(pillBleeds.at(-1), 33), 4, 30);
-  const first = analyse({ logs: { ...logs, ...periodLogs(own.slice(0, 1), { days: 4 }) }, settings }, addDays(own[0], 11));
+  const first = analyse({ logs: { ...logs, ...periodLogs(own.slice(0, 1), { days: 4 }) } }, addDays(own[0], 11), options);
   assert.equal(first.stats.countedCycles, 0);
   assert.deepEqual(first.range, { shortest: 21, longest: 45 });
   assert.equal(first.current.pregnancyChance.level, 'unknown');
-  const settled = analyse({ logs: { ...logs, ...periodLogs(own, { days: 4 }) }, settings }, addDays(own.at(-1), 11));
+  const settled = analyse({ logs: { ...logs, ...periodLogs(own, { days: 4 }) } }, addDays(own.at(-1), 11), options);
   assert.equal(settled.stats.countedCycles, 3);
   assert.equal(settled.cyclesVary, false);
   assert.ok(settled.current.phase);

@@ -229,6 +229,8 @@ export const copy = {
       joined: (start) => `↳ Added to the period that started ${start}. Wrong start? Open ${start} and pick No.`,
       afterPregnancy: "↳ Log what you see. Bleeding soon after a pregnancy isn't counted as a period unless you tell me it is.",
       cameBack: '↳ Came back after it "ended"? That happens. I\'ll count it as the same period.',
+      falseAlarm: "↳ That last one was a false alarm, then. I'll count this as the real start.",
+      tooSoon: "↳ That's soon after your last period. I'll ask on Today if it's your period, or count it once you log a third day.",
       lastDayWithoutStart: "↳ Last day marked. I'll guess it started 4 days before. Add the first day if you know it.",
       lastDay: "↳ Marked as your last day. If it comes back in the next few days, just log it and I'll count it as the same period.",
       start: (days) => `↳ Marked as a period start. I'll assume ~${days} unless you mark the last day.`,
@@ -392,7 +394,7 @@ export const copy = {
     yourData: 'Your data',
     exportBackup: 'Export backup',
     importBackup: 'Import backup',
-    dataNote: (sharesALog) => `It all lives on this phone. Export a backup now and then so a lost phone doesn't mean a lost history. ${sharesALog ? 'WATCHOUT! is on this phone too, and both apps show the same log. ' : ''}A backup holds everything you've logged, private notes included, so think about who you send it to.`,
+    dataNote: (sharesALog) => `It all lives on this phone. Export a backup now and then so a lost phone doesn't mean a lost history. ${sharesALog ? 'WATCHOUT! is on this phone too, and both apps show the same log. It also uses your answers about hormonal contraception, irregular cycles and perimenopause, so the dates match. ' : ''}A backup holds everything you've logged, private notes included, so think about who you send it to.`,
     about: 'About',
     howPredictionsWork: 'How predictions work',
     researchLabels: 'What the research labels mean',
@@ -447,7 +449,7 @@ export const copy = {
     predictions: html`<p>I take the gaps between your period starts, count recent cycles a bit more, and lean on a typical cycle until I know yours. The range is where I'd expect most periods to start. Roughly 1 in 5 will still come earlier or later, and that's normal.</p>
       <p>Phases are worked back from your next period. Ovulation is usually 10 to 16 days before it, and I use about 14, or a day or two less if your cycles are short. The real day moves around even if your periods are regular, so it can easily be a few days out. Some cycles have no ovulation at all, even with a normal bleed.</p>
       <p>Your mood logs only change when your pre-period days start. They never move ovulation or the pregnancy chance, because mood can't show when we ovulate.</p>
-      <p>Gaps that look like a missed entry, or are far too short or long, are left out of the averages and flagged. After a pregnancy or hormonal contraception I start fresh and only count the new cycles.</p>
+      <p>A day or two of bleeding within 3 weeks of the start of a period isn't counted until you say it's a period. Gaps that look like a missed entry, or are far too short or long, are left out of the averages and flagged. After a pregnancy or hormonal contraception I start fresh and only count the new cycles.</p>
       <p>Dates can't show when you ovulate. Even fertility awareness methods, which are taught and usually track more than dates, are only about 76% effective when they're not followed exactly. That's about 1 in 4 women pregnant in a year. This app only knows your dates, so never use it as contraception.</p>`,
     researchLabelsTitle: 'Research labels',
     researchLabels: (label) => html`<p>Each line in the guide has a label for how much research backs it up.</p>
