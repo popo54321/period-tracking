@@ -1,0 +1,170 @@
+# Project report: My Cycle
+
+What was asked, decided, added, changed, removed and kept in this project, from the first day. **Update it in every pull request or push** (the rule is in `CLAUDE.md`). To catch up, read as far as "Complete log"; the log is for looking things up.
+
+## What this project is
+
+My Cycle is a private cycle tracker for the person using it, focused on self-care. It shows the cycle day and phase, predicts dates as ranges, keeps a daily log, and can prepare a summary for a doctor. It works offline as a web app on a phone. Logs stay in the phone's browser. It isn't medical advice or contraception.
+
+- **Live at:** https://popo54321.github.io/period-tracking/
+- **Built with** plain HTML, CSS and JavaScript, with no build step. `README.md` explains the features, and `docs/science.md` gives the sources behind the numbers.
+- **Sister app:** WATCHOUT! (`period-tracking-for-gentlemen`), written for partners.
+
+*How to read this report: it was put together afterwards from commits, pull requests and project files. Most instructions were given in chats that aren't stored here, so a decision is marked "owner" only where the project says so.*
+
+## Where it stands now
+
+As of 24 December 2026:
+
+- **Version:** 1.9.0, merged 24 December Thai time (PR #5).
+- **Unmerged work:** none. All five pull requests were merged. Old branches remain, but their work is in `main`.
+- **Tests:** 155 passed, including browser tests (PR #5).
+- **Known limits:**
+  - No doctor has reviewed the app (`docs/science.md`).
+  - Printing and sharing were not tried on a real iPhone (PR #1).
+  - `docs/design-spec.md` is the first WATCHOUT! design and no longer matches the app.
+  - On iPhone the two sister apps can't share a log, so a backup file is needed (README).
+
+## Latest changes
+
+Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-24: This report
+
+- **Asked for:** a report of all the movement of the project, kept from now on by every AI, and written backwards for everything done so far.
+- **Added:** `PROJECT-REPORT.md`; Po's rules for every AI in `CLAUDE.md` (a new file); `AGENTS.md`, which points other AI tools to it.
+- **Changed:** nothing in the app.
+- **Removed:** nothing.
+- **Decisions:** the past is written only from what the repository holds. Where no reason was written down, it says "reason not recorded".
+- **Checked:** every pull request, release and commit is in the log at the end. **Not checked:** the chats where most instructions were given, because GitHub doesn't hold them.
+
+## The story so far
+
+**1. Copy, then its own app (21 December).** It began as an exact copy of WATCHOUT! (2362e00). It then got its own name, colours, storage and voice, with a hormone chart, workout and self-care tips, and a pill tracker (8720fd7). Playful phase names became the real ones, and dots for evidence became plain words. The PIN lock was removed. That day it was rebuilt on code shared with WATCHOUT! (0c29e6f), and its wording was rewritten to sound like one woman talking to another (c7fa5c6).
+
+**2. Health features and a science check (22 December, 1.1.0 to 1.2.2, PRs #1 to #4).** Pain and heavy bleeding, a doctor's summary and kinder handling of pregnancy endings were added. A review of the research then widened the date ranges, corrected ovulation and stopped early "late" messages. The countdown now admits it is rough, and a failed update recovers by itself.
+
+**3. One log, two apps (22 to 23 December, up to 1.8.0).** Both apps began to share one log on the same phone (fd257fa). Two audits led to many fixes (998eadd). Thai was added in 1.7.0 and removed in 1.8.0, both on 23 December (ff73f0e, 433c4ae).
+
+**4. One calculation (23 to 24 December, 1.9.0, PR #5).** The apps gave different dates for the same log, so they now hold identical calculation files.
+
+## Decisions
+
+| Date | Decision | Who made it | Why | Source | Still in force? |
+|---|---|---|---|---|---|
+| 21 Dec | Data stays on the phone, with no account | Not recorded | Privacy | README | Yes |
+| 21 Dec | Speak to the user directly, about self-care | Not recorded | WATCHOUT! speaks to a partner instead | 8720fd7 | Yes |
+| 21 Dec | No PIN lock | Not recorded | Reason not recorded | 90598ba | Yes |
+| 22 Dec | Patterns may be worth telling a doctor; never name a condition | Not recorded | Reason not recorded | PR #1 | Yes |
+| 22 Dec | Mood never moves ovulation | Not recorded | No study supports it | PR #2, `docs/science.md` | Yes |
+| 22 Dec | Say "late" only after the likely range has passed | Not recorded | Fewer false alarms | PR #2 | Yes |
+| 23 Dec | English only | Not recorded | Reason not recorded | 433c4ae | Yes; reversed 1.7.0 |
+| 23 Dec | Same calculation as WATCHOUT!, checked by a test | Not recorded | One log must give the same dates | PR #5 | Yes; replaced full separation |
+
+## Added
+
+- Hormone chart, movement tips, pill tracker and "trying for a baby" (8720fd7).
+- Pain and bleeding log, doctor's summary, and "My situation" (PR #1).
+- Several moods a day and one shared log (fd257fa).
+- A 12-month summary (433c4ae).
+
+## Changed
+
+- Date ranges are wider and more honest (PR #2).
+- Phase colours are easier to tell apart (91df4d6).
+- The pregnancy chance moved off Today (433c4ae); reason not recorded.
+- Short bleeds are asked about for three weeks after a period starts, up from two (PR #5).
+
+## Removed or reverted
+
+| When | What | Why |
+|---|---|---|
+| 21 Dec | PIN and fingerprint lock | Reason not recorded (90598ba) |
+| 21 Dec | Snack radar | Reason not recorded; cravings are still logged (0c29e6f) |
+| 22 Dec | The rule that the two apps share all code | They became separate apps (f8825f7 in WATCHOUT!); the calculation was joined again in 1.9.0 |
+| 23 Dec | Thai | Reason not recorded (433c4ae) |
+
+## What stayed the same
+
+- Offline, private and free of accounts.
+- Every guide line says how strong its evidence is.
+- "Not medical advice" stays visible.
+- Private notes stay out of the doctor's summary unless added.
+
+## Problems found and how they were fixed
+
+| Problem | Fix |
+|---|---|
+| Long gaps were counted as real cycles | The app asks what happened before counting them (71b000c) |
+| The version in Settings never changed | It matches the offline copy, checked by a test (c99e68e) |
+| Ranges too narrow, "late" too early, ovulation a day early | Corrected against published studies (PR #2) |
+| A blank page just after an update | One automatic retry, and failed files are never saved (PR #4) |
+| Lost or misplaced data in rare cases | Fixed after two audits (998eadd, 1.5.0) |
+
+## Open questions and next steps
+
+- Try printing and sharing on a real iPhone.
+- Update or label `docs/design-spec.md` as history.
+- Change shared calculation files in both apps together.
+- No other planned work is recorded.
+
+## Complete log
+
+Newest first, up to 24 December 2026, made by script from GitHub and the git history. Later work goes under "Latest changes" above.
+
+### Every pull request
+
+| # | Opened | Outcome | Title | Branch |
+|---|---|---|---|---|
+| [5](https://github.com/popo54321/period-tracking/pull/5) | 2026-12-23 | merged 2026-12-23 | Share one calculation with WATCHOUT! (1.9.0) | `claude/loving-brahmagupta-us8egm` |
+| [4](https://github.com/popo54321/period-tracking/pull/4) | 2026-12-22 | merged 2026-12-22 | Recover when a file fails to load during an update | `claude/safe-update` |
+| [3](https://github.com/popo54321/period-tracking/pull/3) | 2026-12-22 | merged 2026-12-22 | Say the ovulation countdown is only a rough guess | `claude/ovulation-rough` |
+| [2](https://github.com/popo54321/period-tracking/pull/2) | 2026-12-22 | merged 2026-12-22 | Correct the science, widen the ranges and stop false "late" messages | `claude/science-check` |
+| [1](https://github.com/popo54321/period-tracking/pull/1) | 2026-12-22 | merged 2026-12-22 | Add pain and bleeding tracking, doctor summary, situations and kinder pregnancy endings | `claude/tender-dirac-03jst0` |
+
+### Every commit on the main branch (31)
+
+| Date | Commit | What | Files | Lines added | Lines removed |
+|---|---|---|---|---|---|
+| 2026-12-24 | `e2fe3a9` | Share one calculation with WATCHOUT! (1.9.0) (#5) | 19 | 326 | 34 |
+| 2026-12-23 | `433c4ae` | Go back to English only, move the pregnancy chance off Today, add a 12-month summary (1.8.0) | 27 | 1227 | 2559 |
+| 2026-12-23 | `ff73f0e` | Add Thai, chosen on the welcome screen or in Settings (1.7.0) | 23 | 2541 | 1213 |
+| 2026-12-23 | `297dd6a` | Warn about severe pain on hormones, count pill breaks right, and fix smaller faults (1.6.0) | 22 | 110 | 29 |
+| 2026-12-23 | `998eadd` | Fix the faults found by two audits and remove unused code (1.5.0) | 58 | 759 | 416 |
+| 2026-12-22 | `91df4d6` | Make phase colours distinct and explain the two ovulation marks | 6 | 42 | 36 |
+| 2026-12-22 | `fd257fa` | Share one log with WATCHOUT! on the same phone, and allow several moods a day | 12 | 280 | 24 |
+| 2026-12-22 | `dc4d91c` | Import a WATCHOUT! backup as a log | 8 | 76 | 16 |
+| 2026-12-22 | `3a05801` | Recover when a file fails to load during an update (1.2.2) (#4) | 6 | 57 | 8 |
+| 2026-12-22 | `e157c1e` | Say the ovulation countdown is only a rough guess (1.2.1) (#3) | 3 | 7 | 3 |
+| 2026-12-22 | `6771dc7` | Correct the science, widen the ranges and stop false "late" messages (#2) | 50 | 1841 | 785 |
+| 2026-12-22 | `26268fa` | Merge pull request #1 from popo54321/claude/tender-dirac-03jst0 | 0 | 0 | 0 |
+| 2026-12-22 | `30b31b0` | Clearer emergency wording, and remove the unused comparison script | 3 | 4 | 40 |
+| 2026-12-22 | `fa88785` | README: My Cycle is separate from WATCHOUT! | 1 | 6 | 6 |
+| 2026-12-22 | `cac7721` | Merge main, keeping version 1.1.0 | 0 | 0 | 0 |
+| 2026-12-22 | `9b8bbe5` | Add pain and heavy bleeding, doctor summary, situations and kinder pregnancy endings | 43 | 1289 | 115 |
+| 2026-12-22 | `9bbcf1f` | Swap the Version hint for a tap countdown | 5 | 6 | 7 |
+| 2026-12-22 | `d05221c` | Hint under Version on how to unlock training | 5 | 6 | 5 |
+| 2026-12-22 | `c99e68e` | Add a "Check for updates" button and show the real version | 6 | 44 | 4 |
+| 2026-12-22 | `9b02deb` | Let a feature make the version row tappable | 3 | 8 | 3 |
+| 2026-12-21 | `c7fa5c6` | Rewrite the app's wording in a woman-to-woman voice | 5 | 192 | 192 |
+| 2026-12-21 | `0c29e6f` | Rebuild on the code base shared with WATCHOUT! | 75 | 5366 | 3383 |
+| 2026-12-21 | `90598ba` | Remove the PIN lock and fingerprint unlock from My Cycle | 6 | 9 | 115 |
+| 2026-12-21 | `db3aec0` | Disclaimer wording: Not medical advice, not a contraception guide | 3 | 6 | 6 |
+| 2026-12-21 | `ce4c75e` | Plain research labels instead of dots, and a plain-English pass on all text | 5 | 65 | 60 |
+| 2026-12-21 | `9ad6db6` | Forgotten period: gentle nudge that logging every period helps | 2 | 2 | 2 |
+| 2026-12-21 | `964a9e7` | Use the real phase names: Menstrual, Follicular, Ovulation, Luteal, PMS | 5 | 130 | 130 |
+| 2026-12-21 | `71b000c` | Treat every gap over 45 days as a question, and answer it cleanly | 4 | 25 | 8 |
+| 2026-12-21 | `8720fd7` | Turn the copy into My Cycle, the self-care version for her | 18 | 744 | 436 |
+| 2026-12-21 | `2362e00` | Start from an exact copy of the gentlemen version | 21 | 4706 | 1 |
+| 2026-12-21 | `f9cca5a` | Initial commit | 1 | 1 | 0 |
+
+Commits below sit only on side branches. Many are the original steps of a pull request that was squashed into one commit on the main branch, so they aren't necessarily lost work.
+
+### Commits only on side branches (4)
+
+| Date | Commit | What | Files | Lines added | Lines removed |
+|---|---|---|---|---|---|
+| 2026-12-23 | `f7aa337` | Share one calculation with WATCHOUT! (1.9.0) | 19 | 326 | 34 |
+| 2026-12-22 | `db07e36` | Recover when a file fails to load during an update (1.2.2) | 6 | 57 | 8 |
+| 2026-12-22 | `df8ef50` | Say the ovulation countdown is only a rough guess (1.2.1) | 3 | 7 | 3 |
+| 2026-12-22 | `aecba26` | Correct the science, widen the ranges and stop false "late" messages | 50 | 1841 | 785 |
