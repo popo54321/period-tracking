@@ -49,7 +49,6 @@ jobs:
       fail-fast: false
       matrix:
         android: [34, 36]
-        try: [1, 2, 3, 4] # TEMPORARY
     env:
       ANDROID_AVD_HOME: ${{ github.workspace }}/avd
     steps:
@@ -93,7 +92,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: pictures-android-${{ matrix.android }}-${{ matrix.try }}
+          name: pictures-android-${{ matrix.android }}
           path: |
             pictures
             emulator.log
