@@ -40,6 +40,8 @@ jobs:
           npx playwright install --with-deps chromium
       - run: npm test
       - run: bash android/tests/java.sh
+      - name: Is the signing key set?
+        run: echo "Signing key set, ${{ secrets.ANDROID_SIGNING_KEY != '' }}"
 
   phone:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
@@ -49,7 +51,6 @@ jobs:
       fail-fast: false
       matrix:
         android: [34, 36]
-        try: [1, 2, 3, 4, 5] # TEMPORARY
     env:
       ANDROID_AVD_HOME: ${{ github.workspace }}/avd
     steps:
@@ -93,7 +94,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: pictures-android-${{ matrix.android }}-${{ matrix.try }}
+          name: pictures-android-${{ matrix.android }}
           path: |
             pictures
             emulator.log
