@@ -2,4 +2,5 @@
 <resources>
     <color name="page">#FAF6F5</color>
     <color name="icon_background">#1A2630</color>
+    <bool name="is_light">true</bool>
 </resources>
