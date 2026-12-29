@@ -49,7 +49,7 @@ jobs:
       fail-fast: false
       matrix:
         android: [34, 36]
-        try: [1, 2, 3] # TEMPORARY
+        try: [1, 2, 3, 4] # TEMPORARY
     env:
       ANDROID_AVD_HOME: ${{ github.workspace }}/avd
     steps:
