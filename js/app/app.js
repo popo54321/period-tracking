@@ -5,7 +5,7 @@ import { keepBehindLayers } from '../ui/layers.js';
 import { fitToScreen } from '../ui/fit-to-screen.js';
 import { showToast } from '../ui/toast.js';
 import { copy, edition, useEdition } from './edition.js';
-import { startAndroidApp, takeInSharedLog } from './android.js';
+import { lookAtSharedLog, startAndroidApp } from './android.js';
 import { openStore, state } from './state.js';
 import { handleActions, registerActions } from './actions.js';
 import { followAddress, registerScreen, render, shellActions } from './shell.js';
@@ -58,7 +58,7 @@ function registerServiceWorker() {
 
 export function startApp(chosenEdition) {
   useEdition(chosenEdition);
-  takeInSharedLog(edition);
+  lookAtSharedLog(edition);
   openStore(storeFor(edition));
   applyTheme();
   followSystemTheme();
