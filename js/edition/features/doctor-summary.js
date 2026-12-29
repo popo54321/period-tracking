@@ -3,6 +3,7 @@ import { count, dayAndMonth, dayMonthYear } from '../../ui/format.js';
 import { openSheet } from '../../ui/sheet.js';
 import { showToast } from '../../ui/toast.js';
 import { shareOrDownload } from '../../ui/files.js';
+import { isAndroidApp, printOnAndroid } from '../../ui/android.js';
 import { addDays } from '../../core/dates.js';
 import { state, today } from '../../app/state.js';
 import { linkRow, switchRow } from '../../app/settings-rows.js';
@@ -83,7 +84,8 @@ function printPage(content) {
   page.className = PRINT_CLASS;
   page.innerHTML = String(content);
   document.body.append(page);
-  window.print();
+  if (isAndroidApp()) printOnAndroid(text.heading);
+  else window.print();
 }
 
 async function saveFile(content) {

@@ -414,8 +414,17 @@ export const copy = {
     erased: 'All clear. Fresh start.',
   },
 
+  androidUpdate: {
+    title: 'New version to install',
+    message: 'This one needs a fresh download. Install it over the app you have, and your log stays where it is.',
+    open: 'Open the download page',
+    later: 'Later',
+    failed: "The new version didn't download properly. Try again later.",
+  },
+
   backup: {
     shareTitle: 'My Cycle backup',
+    failed: "Couldn't save the file. Check your phone has some space left.",
     shared: 'Backup ready. Keep it somewhere safe.',
     downloaded: 'Backup saved to your downloads. New phone? Send yourself the file and import it there.',
     notABackup: "That's not a My Cycle or WATCHOUT! backup.",
@@ -440,7 +449,9 @@ export const copy = {
     title: 'Add to Home Screen',
     steps: html`<h3>iPhone (Safari)</h3><ol><li>Tap the Share button (square with an arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
       <p>On iPhone the new icon starts empty. If you've already logged something, export a backup in Settings first, then import it there.</p>
-      <h3>Android (Chrome)</h3><ol><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
+      <h3>Android app</h3><p><a href="https://github.com/popo54321/period-tracking/releases/latest/download/my-cycle.apk">Download My Cycle for Android</a>, then open the file. Your phone asks whether your browser may install apps. Say yes just for this.</p>
+      <p>It starts empty too. Export a backup in Settings first, then open it on the app's first screen.</p>
+      <h3>Android without the download (Chrome)</h3><ol><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
       <p>It then opens full screen with its own icon and works offline.</p>`,
   },
 
@@ -481,6 +492,8 @@ export const copy = {
     next: 'Next',
     done: 'Done',
     later: "I'll add it later",
+    usedInBrowser: 'Used My Cycle in your browser? Export a backup in its Settings, then open the file here.',
+    openBackup: 'Open a backup',
   },
 
   hormones: {
@@ -615,6 +628,7 @@ export const copy = {
     save: 'Save or share',
     shared: 'Summary shared.',
     downloaded: 'Summary downloaded.',
+    failed: "Couldn't save the summary. Check your phone has some space left.",
     heading: 'Cycle summary',
     logged: (days, total) => `something logged on ${days} of ${total} days`,
     situation: { title: 'Situation', hormones: 'uses hormonal contraception', irregular: 'irregular cycles', perimenopause: 'perimenopause (self-reported)' },
