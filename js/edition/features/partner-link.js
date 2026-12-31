@@ -8,7 +8,7 @@ import { isPhone, vibrate } from '../../ui/device.js';
 import { linkRow, valueRow } from '../../app/settings-rows.js';
 import { state, today } from '../../app/state.js';
 import { render } from '../../app/shell.js';
-import { checkArrival, codeStillWorks, currentLink, finishStopping, isLinked, sendIfChanged, startSharing, stopSharing } from '../../link/sender.js';
+import { checkArrival, codeStillWorks, currentLink, finishStopping, isLinked, sendAgain, sendIfChanged, startSharing, stopSharing } from '../../link/sender.js';
 import { copy } from '../copy.js';
 
 const LOOK_FOR_CHANGES_MS = 2000;
@@ -83,8 +83,8 @@ async function passOn(code) {
   } catch { /* She closed the share menu. The code is still on the screen. */ }
 }
 
-const whatIsShared = () => html`<p class="eyebrow">${copy.partner.showsTitle}</p><p class="m-0">${copy.partner.shows}</p>
-  <p class="eyebrow share-part">${copy.partner.hiddenTitle}</p><p class="m-0">${copy.partner.hidden}</p>
+const whatIsShared = () => html`<div class="share-box"><b>${copy.partner.showsTitle}</b><br>${copy.partner.olderToo}</div>
+  <ul class="share-list">${copy.partner.everything.map((item) => html`<li>${item}</li>`)}</ul>
   <p class="eyebrow share-part">${copy.partner.safeTitle}</p><p class="m-0">${copy.partner.safe}</p>`;
 
 function openShareSheet({ asksForNewCode = false } = {}) {
@@ -147,6 +147,8 @@ export const partnerLink = {
   beforeErase: () => { stopSharing(); },
   install() {
     finishStopping();
+    // His app may have been updated since the last send, and the relay no longer has a copy to read again.
+    sendAgain();
     lookForPartner();
     sendNews();
     setInterval(sendNews, LOOK_FOR_CHANGES_MS);

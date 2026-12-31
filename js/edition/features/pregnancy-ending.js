@@ -6,6 +6,7 @@ import { today } from '../../app/state.js';
 import { emoji } from '../../app/phase-view.js';
 import { remember, recall } from '../../app/device-memory.js';
 import { render } from '../../app/shell.js';
+import { currentLink } from '../../link/sender.js';
 import { copy } from '../copy.js';
 
 const AFTER_CLOSING_MS = 50;
@@ -19,7 +20,7 @@ function askWhatHappened({ end, deleteRecord, startedOn }) {
   };
   openSheet({
     title: copy.pregnancyEnding.title,
-    body: () => html`<p class="sub">${copy.pregnancyEnding.hint}</p>
+    body: () => html`<p class="sub">${currentLink() ? copy.pregnancyEnding.hintWhenSharing : copy.pregnancyEnding.hint}</p>
       ${dateField({ label: copy.pregnancyEnding.when, value: today(), ...possible })}
       <div class="ending-choices">${PREGNANCY_OUTCOMES.map((outcome) => html`<button class="btn btn-secondary" type="button" data-outcome="${outcome}">${copy.pregnancyEnding.outcomes[outcome].label}</button>`)}
       <button class="btn-text danger center" type="button" data-mistake>${copy.pregnancy.deleteMistake}</button></div>`,
