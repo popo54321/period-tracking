@@ -4,7 +4,7 @@ What was asked, decided, added, changed, removed and kept in this project, from 
 
 ## What this project is
 
-My Cycle is a private cycle tracker for the person using it, focused on self-care. It shows the cycle day and phase, predicts dates as ranges, keeps a daily log, and can prepare a summary for a doctor. It works offline as a web app on a phone. Logs stay in the phone's browser. It isn't medical advice or contraception.
+My Cycle is a private cycle tracker for the person using it, focused on self-care. It shows the cycle day and phase, predicts dates as ranges, keeps a daily log, and can prepare a summary for a doctor. It works offline as a web app on a phone. Logs stay in the phone's browser unless she shares them with her partner's WATCHOUT!. It isn't medical advice or contraception.
 
 - **Live at:** https://popo54321.github.io/period-tracking/
 - **Built with** plain HTML, CSS and JavaScript, with no build step. `README.md` explains the features, and `docs/science.md` gives the sources behind the numbers.
@@ -14,20 +14,31 @@ My Cycle is a private cycle tracker for the person using it, focused on self-car
 
 ## Where it stands now
 
-As of 24 December 2026:
+As of 31 December 2026:
 
-- **Version:** 1.9.0, merged 24 December Thai time (PR #5).
+- **Version:** 1.10.0, 31 December 2026: the two phones can be linked.
 - **Unmerged work:** none. All five pull requests were merged. Old branches remain, but their work is in `main`.
 - **Tests:** 155 passed, including browser tests (PR #5).
 - **Known limits:**
   - No doctor has reviewed the app (`docs/science.md`).
   - Printing and sharing were not tried on a real iPhone (PR #1).
   - `docs/design-spec.md` is the first WATCHOUT! design and no longer matches the app.
-  - On iPhone the two sister apps can't share a log, so a backup file is needed (README).
+  - On iPhone the two sister apps can't share a log, so they are linked with a code, or a backup file is used (README).
 
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-31: Link the two phones (1.10.0)
+
+- **Asked for (Po):** My Cycle sends and WATCHOUT! only receives. Cloudflare passes the log on and doesn't keep it. A day she logs arrives as "She told me" without asking her, and he can still log his own guesses. Later the same day: he can't override a day she logged, so WATCHOUT! has "my guess, she told me, she told me(locked)".
+- **Added:** "Share with my partner" in My Cycle and "Link to her phone" in WATCHOUT!, joined by a one-time code; locked days; the Cloudflare part, in `relay/` in the My Cycle repository.
+- **Changed:** wording that said nothing ever leaves the phone. It is now true with sharing on or off.
+- **Removed:** nothing. The shared log on one phone and backup files still work as before.
+- **Decisions (Po):** her whole log is sent each time, because both apps use the same data and only show it differently. Cloudflare holds the newest one until WATCHOUT! collects it, then deletes it.
+- **Decisions (the AI):** an uncollected log is deleted after 30 days, and sent again when she next opens My Cycle. WATCHOUT! drops her private notes, pain details and pill record on arrival, as it already did with her backup file, and her screen says so. Any period he logged within 10 days of one of hers gives way, so one period can't count twice. When he unlinks, he chooses to keep her days or go back to his own log.
+- **Checked:** both apps together in a real browser at phone size against a local copy of the Cloudflare part: linking, a used code, a locked day, his guess coming back, being offline, stopping, unlinking and linking again. All tests passed.
+- **Not checked:** two real phones, and an iPhone.
 
 ### 2026-12-30: Technical work never waits for Po
 
@@ -59,7 +70,7 @@ Newest first. Every pull request or push adds an entry here, with what was asked
 
 | Date | Decision | Who made it | Why | Source | Still in force? |
 |---|---|---|---|---|---|
-| 21 Dec | Data stays on the phone, with no account | Not recorded | Privacy | README | Yes |
+| 21 Dec | Data stays on the phone, with no account | Not recorded | Privacy | README | Yes, unless she turns on sharing (31 Dec) |
 | 21 Dec | Speak to the user directly, about self-care | Not recorded | WATCHOUT! speaks to a partner instead | 8720fd7 | Yes |
 | 21 Dec | No PIN lock | Not recorded | Reason not recorded | 90598ba | Yes |
 | 22 Dec | Patterns may be worth telling a doctor; never name a condition | Not recorded | Reason not recorded | PR #1 | Yes |

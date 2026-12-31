@@ -1,6 +1,6 @@
 # My Cycle
 
-A private period and cycle tracker for her, focused on self-care. It's a web app you add to your Home Screen. It works offline, and everything stays on your phone.
+A private period and cycle tracker for her, focused on self-care. It's a web app you add to your Home Screen. It works offline, and your log stays on your phone unless you choose to share it with your partner.
 
 My Cycle started as a copy of [WATCHOUT!](https://github.com/popo54321/period-tracking-for-gentlemen), an app for partners. They are now separate projects.
 
@@ -15,7 +15,8 @@ It then opens full screen with its own icon.
 
 ## Private by design
 
-- Everything is stored only in your phone's browser. No account, no server, no cloud.
+- Your log is stored in your phone's browser. No account. Nothing leaves the phone unless you turn on sharing.
+- **Share with my partner (Settings, off at first):** sends your whole log to WATCHOUT! on your partner's phone, each time you change something. You send your partner a code that works once, within an hour. The log is locked on your phone and only theirs can open it. It passes through a small Cloudflare server, which can't read it and deletes it once it arrives, or after 30 days. WATCHOUT! drops your private notes, pain details, signs of heavy bleeding, pill record and what helped when the log arrives. You can stop at any time; what has already arrived stays on their phone.
 - Its settings are its own. If WATCHOUT! is on the same phone and browser, both show and edit one shared log.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
 - **One log with WATCHOUT!:** if both apps are installed from the same browser on one phone (Android), they show and edit the same log. Both work out the dates with the same calculation. Each app keeps its own settings, but WATCHOUT! uses your answers about hormonal contraception, irregular cycles and perimenopause so the dates match, and its screens change to fit. It never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
@@ -63,6 +64,8 @@ js/main.js          starts the app with this edition
 js/core/            cycle maths and storage, with no screen code. The maths is shared with WATCHOUT!: see tests/same-calculation.test.js
 js/ui/              small screen helpers: templates, sheets, dialogs, the ring
 js/app/             screens, the log sheet and the app's actions
+js/link/            locks the log and sends it to the partner's phone
+relay/              the Cloudflare part that passes it on
 js/edition/         what makes this My Cycle: wording, guide content and features
 sw.js               offline copy (bump VERSION when files change)
 tests/              main tests, run with: npm test
