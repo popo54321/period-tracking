@@ -9,10 +9,12 @@ function cleanNote(value) {
   return note.trim() ? note : undefined;
 }
 
+const title = () => (currentLink() ? copy.log.note.sharedTitle : copy.log.note.title);
+
 export const noteSection = {
   fields: [{ key: 'note', clean: cleanNote }],
-  render: (draft) => html`<div class="section"><p class="eyebrow">${copy.log.note.title}</p>
-    <textarea class="note-box" data-log-text="note" maxlength="${LONGEST_NOTE}" rows="2" placeholder="${copy.log.note.placeholder}" aria-label="${copy.log.note.title}">${draft.note ?? ''}</textarea>
+  render: (draft) => html`<div class="section"><p class="eyebrow">${title()}</p>
+    <textarea class="note-box" data-log-text="note" maxlength="${LONGEST_NOTE}" rows="2" placeholder="${copy.log.note.placeholder}" aria-label="${title()}">${draft.note ?? ''}</textarea>
     <p class="helper">${currentLink() ? copy.log.note.helperWhenSharing : copy.log.note.helper}</p>
   </div>`,
   type: {

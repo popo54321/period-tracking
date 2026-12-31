@@ -17,11 +17,14 @@ export const codeStillWorks = (link = currentLink()) => Boolean(link?.code) && !
 // Another send or a stop may have finished meanwhile, so only this link's own record changes.
 function change(id, changes) {
   const link = currentLink();
-  if (link?.id !== id) return null;
+  if (!link || link.id !== id) return null;
   const updated = { ...link, ...changes };
   write(LINK_KEY, updated);
   return updated;
 }
+
+// Makes the next look for changes send the whole log, even if nothing in it changed.
+export const sendAgain = () => change(currentLink()?.id, { contentsHash: null });
 
 const boxLabel = (id, sent) => `box:${id}:${sent}`;
 

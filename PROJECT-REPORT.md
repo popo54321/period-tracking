@@ -16,7 +16,7 @@ My Cycle is a private cycle tracker for the person using it, focused on self-car
 
 As of 31 December 2026:
 
-- **Version:** 1.10.0, 31 December 2026: the two phones can be linked.
+- **Version:** 1.11.0, 31 December 2026: her partner can see everything she logs.
 - **Unmerged work:** none. All five pull requests were merged. Old branches remain, but their work is in `main`.
 - **Tests:** 155 passed, including browser tests (PR #5).
 - **Known limits:**
@@ -28,6 +28,17 @@ As of 31 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-31: Her partner sees everything (1.11.0)
+
+- **Asked for (Po):** "Update watchout. Just let us able to see every data from period tracker".
+- **Added:** a box at the top of the sharing screen: "Your partner will see everything you log". The note under the share button says it too.
+- **Changed:** the sharing screen lists everything her partner sees, older notes included. The note box and the question about how a pregnancy ended say that her partner can read them. The log is sent again each time My Cycle opens, so an updated WATCHOUT! gets the details it didn't show before.
+- **Removed:** nothing.
+- **Decision (Po):** no question and no card on Today for phones already linked, because there are no real users yet. The sharing screen says it instead.
+- **Correction:** the last entry and her screen said her answer about how a pregnancy ended was dropped on arrival. It was kept on his phone, unseen, because the dates are worked out from it.
+- **Checked:** each app's own tests passed.
+- **Not checked yet, and not live:** both apps together (the last run stopped on a mistake in the test script), a link made with the older versions, two real phones, and an iPhone.
 
 ### 2026-12-31: Link the two phones (1.10.0)
 
