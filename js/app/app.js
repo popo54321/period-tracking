@@ -70,6 +70,7 @@ export function startApp(chosenEdition) {
     if (state.data.onboarded) render({ keepScroll: true });
   });
   keepCurrent();
+  for (const feature of edition.features) feature.install?.();
   followAddress();
   followSetupSteps();
   render();

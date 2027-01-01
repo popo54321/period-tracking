@@ -4,4 +4,6 @@
 
 New versions arrive by themselves after that. The other two files are for the app's own updates.
 
-Your log stays on your phone. The app only goes online to look for a newer version here on GitHub.
+Your log stays on your phone unless you share it with your partner in Settings. Apart from that, the app only goes online to look for a newer version here on GitHub.
+
+**Already sharing with your partner from the browser?** The link doesn't move with the backup. In the browser, stop sharing. Then share again from the app, with a new code.
