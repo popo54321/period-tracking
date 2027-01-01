@@ -14,11 +14,11 @@ My Cycle is a private cycle tracker for the person using it, focused on self-car
 
 ## Where it stands now
 
-As of 31 December 2026:
+As of 1 January 2027:
 
-- **Version:** 1.11.0, 31 December 2026: her partner can see everything she logs.
+- **Version:** 1.12.0, with an Android app that can also link to her partner's phone.
 - **Unmerged work:** none. All five pull requests were merged. Old branches remain, but their work is in `main`.
-- **Tests:** 155 passed, including browser tests (PR #5).
+- **Tests:** 172 passed, including browser tests (PR #7).
 - **Known limits:**
   - No doctor has reviewed the app (`docs/science.md`).
   - Printing and sharing were not tried on a real iPhone (PR #1).
@@ -28,6 +28,18 @@ As of 31 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2027-01-01: An Android app (1.12.0)
+
+- **Asked for (Po):** "On both version of my period tracking app can you make android APK for me? Full authorisation to finish the job." Then, after linking two phones was added to the web apps: "I updated the software can you check again".
+- **Added:** the Android app in `android/`, released from GitHub as `my-cycle.apk`. It updates itself. A download link in the "Add to Home Screen" steps and in the README. "Open a backup" on the Android app's first screen, to bring a log over from the browser. Tests on an emulated phone for every pull request.
+- **Added for linking two phones:** the Android app lets its page reach the Cloudflare part, and nothing else on the internet. The code goes out through Android's own share menu. What the link remembers is kept in the app's own files, like the log.
+- **Changed:** nothing in how the web app works. In the Android app, saving goes to the app's own files at once, and backups go to Downloads.
+- **Removed:** nothing. The Android app has no "Add to Home Screen" row, because it is already installed.
+- **Kept:** one log with WATCHOUT! on the same phone. Android keeps apps apart, so each app holds a copy and passes changes on. That works only when both are signed with the same key.
+- **Decisions, made by the AI:** Tally's way of building and updating, because this app has no build step either. The build number comes from the version, because Tally once shipped without raising it. No cloud backup and no permission questions, because the log holds health details. Inside the Android app the page uses the web app's own address, because the Cloudflare part only answers that address; the files still come from the app.
+- **Known limit:** a link between two phones doesn't move from the browser to the Android app. Link again with a new code after moving.
+- **Checked and not checked:** see pull request #7.
 
 ### 2026-12-31: Her partner sees everything (1.11.0)
 

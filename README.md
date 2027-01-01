@@ -9,17 +9,21 @@ My Cycle started as a copy of [WATCHOUT!](https://github.com/popo54321/period-tr
 ## Install it on your phone
 
 - **iPhone (Safari):** open the link, tap the Share button, then **Add to Home Screen**.
-- **Android (Chrome):** open the link, tap the **⋮** menu, then **Install app** or **Add to Home screen**.
+- **Android app:** [download my-cycle.apk](https://github.com/popo54321/period-tracking/releases/latest/download/my-cycle.apk) and open it. Your phone asks whether your browser may install apps. Say yes just for this. New versions then arrive by themselves.
+- **Android without the download (Chrome):** open the link, tap the **⋮** menu, then **Install app** or **Add to Home screen**.
 
 It then opens full screen with its own icon.
 
+The Android app can't see what the browser saved. To move your log, tap **Export backup** in the browser's Settings, then **Open a backup** on the app's first screen.
+
 ## Private by design
 
-- Your log is stored in your phone's browser. No account. Nothing leaves the phone unless you turn on sharing.
+- Your log is stored on your phone, in the browser or in the Android app. No account. Nothing leaves the phone unless you turn on sharing.
 - **Share with my partner (Settings, off at first):** sends your whole log to WATCHOUT! on your partner's phone, each time you change something. You send your partner a code that works once, within an hour. The log is locked on your phone and only theirs can open it. It passes through a small Cloudflare server, which can't read it and deletes it once it arrives, or after 30 days. Your partner sees everything you log, notes and older days included, and the app says so before you turn it on. You can stop at any time; what has already arrived stays on their phone.
+- The Android app goes online only to look for a newer version on GitHub, and to share your log if you turn that on. It can reach nothing else.
 - Its settings are its own. If WATCHOUT! is on the same phone and browser, both show and edit one shared log.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
-- **One log with WATCHOUT!:** if both apps are installed from the same browser on one phone (Android), they show and edit the same log. Both work out the dates with the same calculation. Each app keeps its own settings, but WATCHOUT! uses your answers about hormonal contraception, irregular cycles and perimenopause so the dates match, and its screens change to fit. It never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
+- **One log with WATCHOUT!:** if both apps are on one Android phone, both from the same browser or both as Android apps, they show and edit the same log. Both work out the dates with the same calculation. Each app keeps its own settings, but WATCHOUT! uses your answers about hormonal contraception, irregular cycles and perimenopause so the dates match, and its screens change to fit. It never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
 - **A WATCHOUT! backup** can be imported in the same place. It replaces the log and leaves your settings alone.
 - A backup file is plain text and holds everything you've logged, private notes included. Think about who you send it to.
 
@@ -68,12 +72,13 @@ js/link/            locks the log and sends it to the partner's phone
 relay/              the Cloudflare part that passes it on
 js/edition/         what makes this My Cycle: wording, guide content and features
 sw.js               offline copy (bump VERSION when files change)
+android/            the Android app, see android/README.md
 tests/              main tests, run with: npm test
 edition-tests/      tests for My Cycle's own features
 docs/               the science behind the numbers, the phase guide and the design spec
 ```
 
-My Cycle started as a copy of WATCHOUT! but is now a separate project. Only the calculation has to match: the files listed in `tests/same-calculation.test.js` must be identical in both, and that test fails when one is changed on its own.
+My Cycle started as a copy of WATCHOUT! but is now a separate project. Only the calculation has to match: the files listed in `tests/same-calculation.test.js` must be identical in both, and that test fails when one is changed on its own. The same goes for the Android side, checked by `tests/android.test.js`.
 
 A feature in `js/edition/features` adds to the screens through named hooks (`todayCards`, `guideAfterAdvice`, `settingsSections` and others). Each part of the log sheet is a section listed in `js/edition/edition.js`.
 

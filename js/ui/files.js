@@ -1,3 +1,4 @@
+import { isAndroidApp, saveOnAndroid } from './android.js';
 import { isPhone } from './device.js';
 
 const REVOKE_LINK_AFTER_MS = 2000;
@@ -13,6 +14,7 @@ function download(file) {
 }
 
 export async function shareOrDownload(file, title) {
+  if (isAndroidApp()) return (await saveOnAndroid(file)) ? 'downloaded' : 'failed';
   if (isPhone() && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title });

@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-1.11.0';
+const VERSION = 'mycycle-1.12.0';
 const FILES = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const FILES = [
   './css/app.css',
   './css/edition.css',
   './js/app/actions.js',
+  './js/app/android.js',
   './js/app/app.js',
   './js/app/backup.js',
   './js/app/bleed-question.js',
@@ -74,6 +75,7 @@ const FILES = [
   './js/link/relay.js',
   './js/link/sender.js',
   './js/main.js',
+  './js/ui/android.js',
   './js/ui/date-field.js',
   './js/ui/device.js',
   './js/ui/dialog.js',

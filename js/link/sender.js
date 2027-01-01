@@ -1,14 +1,15 @@
 import { hashOf, lock, newCode, openedByCode, randomText } from './parcel.js';
 import { askRelay } from './relay.js';
+import { deviceStorage } from '../ui/android.js';
 
 const LINK_KEY = 'mycycle.link';
 const ENDING_KEY = 'mycycle.linkEnding';
 const CODE_WORKS_FOR_MS = 60 * 60 * 1000;
 
 const read = (key) => {
-  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  try { return JSON.parse(deviceStorage().getItem(key)); } catch { return null; }
 };
-const write = (key, value) => (value ? localStorage.setItem(key, JSON.stringify(value)) : localStorage.removeItem(key));
+const write = (key, value) => (value ? deviceStorage().setItem(key, JSON.stringify(value)) : deviceStorage().removeItem(key));
 
 export const currentLink = () => read(LINK_KEY);
 export const isLinked = (link = currentLink()) => Boolean(link?.collected);

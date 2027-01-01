@@ -5,6 +5,7 @@ import { hasOpenLayers } from '../../ui/layers.js';
 import { showToast } from '../../ui/toast.js';
 import { shortDate } from '../../ui/format.js';
 import { isPhone, vibrate } from '../../ui/device.js';
+import { isAndroidApp, shareTextOnAndroid } from '../../ui/android.js';
 import { linkRow, valueRow } from '../../app/settings-rows.js';
 import { state, today } from '../../app/state.js';
 import { render } from '../../app/shell.js';
@@ -75,7 +76,8 @@ async function lookForPartner() {
 async function passOn(code) {
   const text = copy.partner.codeMessage(code);
   try {
-    if (isPhone() && navigator.share) await navigator.share({ text });
+    if (isAndroidApp()) shareTextOnAndroid(text);
+    else if (isPhone() && navigator.share) await navigator.share({ text });
     else {
       await navigator.clipboard.writeText(text);
       showToast(copy.partner.copied);
