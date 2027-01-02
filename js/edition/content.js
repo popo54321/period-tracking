@@ -1,9 +1,9 @@
 export const phases = {
-  menstrual: { name: 'Menstrual', emoji: '🩸', summary: 'Low battery for lots of us. Rest and get cosy.' },
-  follicular: { name: 'Follicular', emoji: '🌱', summary: 'Some of us feel lighter and brighter.' },
+  menstrual: { name: 'Period', emoji: '🩸', summary: 'Low battery for lots of us. Rest and get cosy.' },
+  follicular: { name: 'Pre-ovulation', emoji: '🌱', summary: 'Some of us feel lighter and brighter.' },
   ovulation: { name: 'Ovulation', emoji: '✨', summary: 'Desire is often higher. Some of us feel a bit brighter too.' },
-  luteal: { name: 'Luteal', emoji: '🌙', summary: 'Some of us slow down and feel more tired.' },
-  premenstrual: { name: 'Pre-period', emoji: '🌧️', summary: "Feelings can sit closer to the surface. When it's hard, it's often called PMS. Go gently." },
+  luteal: { name: 'Post-ovulation', emoji: '🌙', summary: 'Some of us slow down and feel more tired.' },
+  premenstrual: { name: 'Before period', emoji: '🌧️', summary: "Feelings can sit closer to the surface. When it's hard, it's often called PMS. Go gently." },
 };
 
 export const outlook = {

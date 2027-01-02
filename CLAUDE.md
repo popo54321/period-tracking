@@ -14,6 +14,7 @@ The full guide is `PO-WORKING-GUIDE.md` in the private repository `popo54321/cen
 - Show a big design and wait for a yes. Do fixes and small changes straight away.
 - Done means a new person can use it, live, on a phone and a computer. Say what you didn't check.
 - Before designing or moving anything, read `DESIGN-PRINCIPLES.md` in the same repository. In short: what is used most stays whole and near the top; what people look for always shows; controls go by the thumb and beside what they change; the answer comes first; it looks like its subject, not like software; warm, soft light colours and no dark mode, unless people stare at it for a long time; a redesign loses no feature; a complex app is made shorter by arranging it, never by thinning it out.
+- **Don't raise `android/shell-version` unless the page can't work without it.** That makes phones install the whole app again, and Samsung's Auto Blocker stops it each time. Everything else updates by itself (`android/README.md`, "Releasing").
 - This app already has light and dark modes. Keep both.
 - Judge a design by how people will use it by themselves, not by our design. If they will probably find a thing and understand it at once, leave it: foolproof doesn't mean labelling everything. List only real problems.
 - When one fault is found, look for every fault like it and add a test.

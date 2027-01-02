@@ -462,7 +462,9 @@ export const copy = {
   },
 
   androidUpdate: {
+    downloading: (percent) => `Downloading the new version: ${percent}%`,
     title: 'New version to install',
+    samsung: 'On a Samsung phone, first turn off Auto Blocker under Settings, Security and privacy. Turn it back on after.',
     message: "It's downloaded and ready. Your log stays where it is. The first time, Android asks you to allow this app to install updates. The app closes while it installs, so open it again after.",
     install: 'Install',
     failedTitle: "The new version didn't install",

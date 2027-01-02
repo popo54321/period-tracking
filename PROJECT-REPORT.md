@@ -16,7 +16,7 @@ My Cycle is a private cycle tracker for the person using it, focused on self-car
 
 As of 2 January 2027:
 
-- **Version:** 1.15.0, with an Android app that installs its own updates and can also link to her partner's phone.
+- **Version:** 1.16.0, with an Android app that installs its own updates and can also link to her partner's phone.
 - **Unmerged work:** none. All pull requests were merged. Old branches remain, but their work is in `main`.
 - **Tests:** 180 passed, including browser tests.
 - **Known limits:**
@@ -28,6 +28,15 @@ As of 2 January 2027:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2027-01-02: Easier phase names, and updates that Samsung doesn't block (1.16.0)
+
+- **Asked for (Po):** "Is there easier name for each phase?" He chose his own wording: "Use mine version of text". Also: updates are blocked each time by "Samsung Auto Blocker", "go look at how Tally and Money Tracker and Holy Moo bypass this", and "when loading you should show loading percentage".
+- **Changed:** the phases are now Period, Pre-ovulation, Ovulation and Post-ovulation. "Pre-period" is now "Before period". "Checking for updates" stays on the screen until there is an answer. The phase tabs in the guide are a little narrower, because the longer names pushed the last one off the screen.
+- **Found:** Tally and Money Tracker don't get past Auto Blocker either. They update only the app's own files, and rarely touch the Android part. This app works the same way, but the last versions each changed the Android part.
+- **Added:** a download percentage in the Android part. When the whole app does have to be replaced, the message says what to do about Auto Blocker on a Samsung phone.
+- **Decision, made by the AI:** this version does not ask phones to replace the whole app, so Auto Blocker has nothing to stop. The price is that the percentage only shows on phones that install the app from the download page, until the whole app next has to be replaced. The downloads that arrive by themselves are about 0.2 MB. A rule in `CLAUDE.md` keeps later versions the same way.
+- **Checked:** all tests, and the new names in a browser at 320 and 390 px. The phone tests run on the pull request. **Not checked:** a real Samsung phone.
 
 ### 2027-01-02: Reminders, a PIN and fingerprint lock (1.15.0)
 
