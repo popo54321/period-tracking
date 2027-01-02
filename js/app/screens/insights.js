@@ -18,7 +18,7 @@ import { cravingById, emoji, hiddenEmoji, moodById, phaseLabel } from '../phase-
 const WARNINGS_SHOWN_AT_FIRST = 2;
 const LATER_PERIODS_SHOWN = 2;
 const HISTORY_SHOWN_AT_FIRST = 5;
-const CYCLES_TO_UNLOCK_PATTERN = 3;
+const PATTERN_IS_SOLID_FROM = { cycles: 3, days: 10 };
 const LONG_CYCLE_FROM = 45;
 
 const relativeDays = (date) => copy.common.inDays(daysBetween(today(), date));
@@ -100,31 +100,36 @@ function phaseTimingCard() {
   const { personalShare, premenstrualDays } = state.analysis.timing;
   const share = percent(personalShare);
   const text = share === 0
-    ? copy.insights.timing.standard
+    ? copy.insights.timing.standard(premenstrualDays)
     : copy.insights.timing.personal(share, premenstrualDays);
-  return html`<div class="card"><p class="eyebrow">${copy.insights.timing.title}</p><p class="m-0">${text}</p>${progressBar(share, 100, copy.insights.timing.progress)}</div>`;
+  return html`<div class="card"><p class="eyebrow">${copy.insights.timing.title}</p><p class="m-0">${text}</p>${share > 0 && progressBar(share, 100, copy.insights.timing.progress)}</div>`;
 }
 
 function patternRow(phase) {
   const forPhase = state.analysis.pattern.phases[phase];
   const top = forPhase.topMoods[0];
   const mood = top && moodById(top.mood);
-  const summary = forPhase.hasEnoughMoods && mood
-    ? html`${emoji(mood.emoji)} ${copy.insights.pattern.moodShare(mood.label, percent(top.share))}`
-    : copy.insights.pattern.notEnough;
+  const summary = mood
+    ? html`${emoji(mood.emoji)} ${copy.insights.pattern.moodShare(mood.label, percent(top.share), count(forPhase.moodDays, 'log'))}`
+    : copy.insights.pattern.noLogs;
   return html`<div class="pat-row"><span>${phaseLabel(phase)}</span><span class="r sub">${summary}</span></div>`;
+}
+
+// Shown from the first mood on, with how much it rests on, so an early guess looks like one.
+function patternBasis({ ready, daysWithMoods, cyclesWithMoods }) {
+  if (!daysWithMoods) return html`<p class="foot mt-8">${copy.insights.pattern.empty}</p>`;
+  const basis = [count(daysWithMoods, 'day'), count(cyclesWithMoods, 'cycle')];
+  if (ready) return html`<p class="foot mt-8">${copy.insights.pattern.basedOn(...basis)}</p>`;
+  const { days, cycles } = PATTERN_IS_SOLID_FROM;
+  const progress = Math.round(Math.min(daysWithMoods / days, cyclesWithMoods / cycles) * 100);
+  return html`${progressBar(progress, 100, copy.insights.pattern.progress)}<p class="foot mt-8">${copy.insights.pattern.early(...basis)}</p>`;
 }
 
 function patternSection() {
   const { pattern } = state.analysis;
-  if (!pattern.ready) {
-    const cycles = Math.min(CYCLES_TO_UNLOCK_PATTERN, pattern.cyclesWithMoods);
-    return html`<div class="card"><p class="m-0">${copy.insights.pattern.locked}</p>
-      ${progressBar(cycles, CYCLES_TO_UNLOCK_PATTERN, copy.insights.pattern.progress)}<p class="foot mt-6">${copy.insights.pattern.cyclesSoFar(cycles, CYCLES_TO_UNLOCK_PATTERN)}</p></div>`;
-  }
   const premenstrual = pattern.phases.premenstrual;
   const cravings = premenstrual.topCravings.map(cravingById).filter(Boolean).map((craving) => `${craving.emoji} ${craving.label.toLowerCase()}`);
-  return html`<div class="card list-card">${PHASES.map(patternRow)}</div>${premenstrual.hasEnoughCravings && html`<p class="foot card-note">${copy.insights.pattern.cravings(cravings.join(', '))}</p>`}${pattern.hardestStretch && html`<p class="foot card-note last">${copy.insights.pattern.hardestStretch(pattern.hardestStretch.fromDaysBefore)}</p>`}`;
+  return html`<div class="card list-card">${PHASES.map(patternRow)}<div class="pat-basis">${patternBasis(pattern)}</div></div>${premenstrual.hasEnoughCravings && html`<p class="foot card-note">${copy.insights.pattern.cravings(cravings.join(', '))}</p>`}${pattern.hardestStretch && html`<p class="foot card-note last">${copy.insights.pattern.hardestStretch(pattern.hardestStretch.fromDaysBefore)}</p>`}`;
 }
 
 function cycleRows() {

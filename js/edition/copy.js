@@ -202,6 +202,7 @@ export const copy = {
     nowOnDay: (range, day, days) => `${range} · now, day ${day} of ${days}`,
     startsIn: (range, days) => `${range} · ${days === 1 ? 'starts tomorrow' : `starts in ${days} days`}`,
     pattern: 'Your pattern',
+    earlyGuess: 'early guess',
     commonSymptoms: (symptoms) => `Common: ${symptoms}`,
     advice: { title: 'Be kind to yourself', do: '💗 TRY', avoid: '🫶 GO EASY ON' },
     whatLabelsMean: 'What do the research labels mean?',
@@ -358,20 +359,21 @@ export const copy = {
     },
     timing: {
       title: 'Phase timing',
-      standard: 'Using the standard timing for now. Log your mood before and after a few periods and your pre-period days shift to fit you.',
+      standard: (days) => `Your pre-period days start about ${days} days before your period. That's the usual timing for now. It shifts to fit you as you log your mood before and after periods.`,
       personal: (share, premenstrualDays) =>
         `Your pre-period days are ${share}% based on your logs. They start about ${premenstrualDays} days before your period. Ovulation is still a guess from your dates.`,
       progress: 'Phase timing personalised',
     },
     pattern: {
       title: 'Your pattern',
-      moodShare: (mood, share) => `${mood} · ${share}% of logs`,
-      notEnough: 'Not enough logs yet',
+      moodShare: (mood, share, logs) => `${mood} ${share}% · ${logs}`,
+      noLogs: 'No logs yet',
       cravings: (cravings) => `Before your period you mostly crave ${cravings}.`,
       hardestStretch: (days) => `Your harder days tend to start about ${days} days before your period.`,
-      locked: 'Log your mood for 3 cycles to unlock your pattern.',
-      progress: 'Cycles of mood logs',
-      cyclesSoFar: (cycles, needed) => `${cycles} / ${needed} cycles`,
+      empty: 'Log your mood and your pattern starts to show here.',
+      progress: 'How much the pattern rests on',
+      early: (days, cycles) => `An early guess from ${days} in ${cycles}. It gets more accurate as you log.`,
+      basedOn: (days, cycles) => `Based on ${days} in ${cycles}.`,
     },
     history: {
       title: 'Cycle history',
@@ -519,7 +521,7 @@ export const copy = {
       <p>${label('well')} Lots of studies agree. It still won't be true for every one of us.</p>
       <p>${label('some')} A few studies found it, or lots of women report it. Studies may not all agree.</p>
       <p>${label('little')} Small or mixed studies, or hardly any. Plenty of us never notice it.</p>
-      <p>Everyone is different. After 3 cycles of mood logs, "Your pattern" on the Insights tab shows what you've logged so far.</p>`,
+      <p>Everyone is different. "Your pattern" on the Insights tab shows what you've logged so far. It starts as a guess and gets more accurate over about 3 cycles of mood logs.</p>`,
   },
 
   onboarding: {
