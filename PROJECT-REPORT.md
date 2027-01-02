@@ -34,6 +34,7 @@ Newest first. Every pull request or push adds an entry here, with what was asked
 - **Asked for (Po):** "I want next version from now to auto update without needing to go into github link". Then, after a list of other suggestions: "don't change anything except cut the in the mood button out then add auto update".
 - **Added:** when a new version needs the whole Android app replaced, the app now downloads it and installs it over itself. Other versions already arrived without a download, and still do. The first time, Po taps Install and allows it once. After that it normally goes in while the app is out of sight with nothing open. If that fails, the app offers the download page, as before.
 - **Removed:** nothing. The button Po asked to cut was only in WATCHOUT!.
+- **Changed:** the newest copy of Po's rules is in `CLAUDE.md` and `AGENTS.md`, with his rule to judge a design by how people will use it by themselves.
 - **Kept:** every other screen and text. The other suggestions from the check of both apps were turned down.
 - **Decisions, made by the AI:** the app never installs while a sheet is open, or while the person is choosing a file or sending something, because installing closes the app. Android asks about the permission only when there is such an update.
 - **Known limit:** version 1.12.0 can't do this yet, so 1.13.0 needs one last download by hand. Android 10 and 11 ask for a tap each time, and other phones may too.
