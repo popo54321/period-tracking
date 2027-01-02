@@ -1,8 +1,12 @@
 # My Cycle
 
-A private period and cycle tracker for her, focused on self-care. It's a web app you add to your Home Screen. It works offline, and your log stays on your phone unless you choose to share it with your partner.
+My Cycle is a period tracker for anyone who has periods. It tells you where you are in your cycle, when your next period is likely, and how you may feel in the meantime.
 
-My Cycle started as a copy of [WATCHOUT!](https://github.com/popo54321/period-tracking-for-gentlemen), an app for partners. They are now separate projects.
+You log your period and, if you like, your mood, pain, energy and cravings. After about three cycles of mood entries, it shows your own pattern: when you tend to be tired, when you're at your best, and how many days before your period things get harder. Each phase has tips on food, sleep and exercise. If something keeps happening that a doctor should hear about, such as very heavy bleeding, the app says so and makes a summary you can print or show.
+
+It's free and has no adverts and no account. It works offline, and your log stays on your phone unless you choose to share it with your partner.
+
+Your partner has an app too: [WATCHOUT!](https://github.com/popo54321/period-tracking-for-gentlemen), which turns the same dates into advice for them. Each app works without the other.
 
 **Open the app:** https://popo54321.github.io/period-tracking/
 
