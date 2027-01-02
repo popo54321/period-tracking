@@ -15,7 +15,11 @@ export const energySection = {
   </div>`,
   choose: {
     energy(draft, level) {
+      const wasLow = draft.energy === 'low';
       draft.energy = draft.energy === level ? undefined : level;
+      // Low energy also counts as a symptom, for her pattern and the doctor's summary.
+      if (draft.energy === 'low') draft.symptoms = [...new Set([...draft.symptoms, 'energy'])];
+      else if (wasLow) draft.symptoms = draft.symptoms.filter((id) => id !== 'energy');
     },
   },
   countsAsLogged: (entry) => Boolean(entry.energy),

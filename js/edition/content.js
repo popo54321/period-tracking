@@ -355,6 +355,7 @@ export const moods = [
 
 const inPerimenopause = (data) => data.settings.perimenopause === true;
 
+// Energy and mood already ask about low energy and anxiety, so those two only show on older days that have them ticked.
 export const symptoms = [
   { id: 'cramps', emoji: '🤕', label: 'Cramps' },
   { id: 'headache', emoji: '🤯', label: 'Headache' },
@@ -363,9 +364,9 @@ export const symptoms = [
   { id: 'breasts', emoji: '💗', label: 'Sore breasts' },
   { id: 'skin', emoji: '🫧', label: 'Breakouts' },
   { id: 'back', emoji: '🦴', label: 'Backache' },
-  { id: 'energy', emoji: '🔋', label: 'Low energy' },
+  { id: 'energy', emoji: '🔋', label: 'Low energy', isOffered: () => false, isShownAs: (draft) => draft.energy === 'low' },
   { id: 'nausea', emoji: '🤢', label: 'Nausea' },
-  { id: 'anxious', emoji: '😰', label: 'Anxious' },
+  { id: 'anxious', emoji: '😰', label: 'Anxious', isOffered: () => false },
   { id: 'cant_sleep', emoji: '🌙', label: 'Poor sleep' },
   { id: 'migraine', emoji: '⚡', label: 'Migraine' },
   { id: 'diarrhoea', emoji: '🚽', label: 'Diarrhoea' },

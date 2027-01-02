@@ -78,7 +78,7 @@ export const chip = (group, item, isPressed) =>
 
 export const symptomsSection = {
   render: (draft, { data }) => html`<div class="section"><p class="eyebrow">${copy.log.symptoms}</p>
-      <div class="chips">${content.symptoms.filter((symptom) => draft.symptoms.includes(symptom.id) || (symptom.isOffered?.(data) ?? true)).map((symptom) => chip('symptom', symptom, draft.symptoms.includes(symptom.id)))}</div>
+      <div class="chips">${content.symptoms.filter((symptom) => !symptom.isShownAs?.(draft) && (draft.symptoms.includes(symptom.id) || (symptom.isOffered?.(data) ?? true))).map((symptom) => chip('symptom', symptom, draft.symptoms.includes(symptom.id)))}</div>
     </div>
     ${draft.symptoms.includes('cravings') && html`<div class="section craving-box"><p class="eyebrow">${copy.log.cravings}</p>
       <div class="chips">${content.cravings.map((craving) => chip('craving', craving, draft.cravings.includes(craving.id)))}</div>

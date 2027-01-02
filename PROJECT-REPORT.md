@@ -16,9 +16,9 @@ My Cycle is a private cycle tracker for the person using it, focused on self-car
 
 As of 2 January 2027:
 
-- **Version:** 1.13.0, with an Android app that installs its own updates and can also link to her partner's phone.
-- **Unmerged work:** none. All five pull requests were merged. Old branches remain, but their work is in `main`.
-- **Tests:** 172 passed, including browser tests (PR #11).
+- **Version:** 1.14.0, with an Android app that installs its own updates and can also link to her partner's phone.
+- **Unmerged work:** none. All pull requests were merged. Old branches remain, but their work is in `main`.
+- **Tests:** 173 passed, including browser tests.
 - **Known limits:**
   - No doctor has reviewed the app (`docs/science.md`).
   - Printing and sharing were not tried on a real iPhone (PR #1).
@@ -28,6 +28,15 @@ As of 2 January 2027:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2027-01-02: The log asks each thing once (1.14.0)
+
+- **Asked for (Po):** check both apps again, judged by how people use them by themselves, then "Yes" to all four fixes.
+- **Changed:** cycle history says "5-day period" instead of "5d".
+- **Removed:** "Anxious" and "Low energy" from Symptoms, because Mood and Energy already ask about them.
+- **Kept:** older days that have them ticked still show them. Choosing low energy still counts as a symptom, in her pattern and in the doctor's summary.
+- **Decisions, made by the AI:** "Anxious" chosen as a mood stays out of the doctor's summary, because that page promises that moods aren't included.
+- **Checked:** all 173 tests, including new ones for these changes, and the new screens in a browser at phone size. The phone tests run on the pull request. **Not checked:** a real phone.
 
 ### 2027-01-02: The Android app installs its own updates (1.13.0)
 
