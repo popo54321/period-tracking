@@ -210,3 +210,26 @@ test('setup asks about her situation', { skip }, async (t) => {
   assert.equal(data.settings.irregular, true);
   assert.deepEqual(errors, []);
 });
+
+test('the log asks about low energy and anxiety once, and older ticks stay', { skip }, async (t) => {
+  const logs = { ...periodLogs(STARTS, { days: 4 }), '2026-12-20': { symptoms: ['energy', 'anxious'] } };
+  const { page, errors, saved } = await open(t, { logs });
+  const asked = (id) => page.locator(`[data-log=symptom][data-value=${id}]`).count();
+  await page.click('.today-cta [data-act=open-log]');
+  assert.deepEqual([await asked('energy'), await asked('anxious')], [0, 0]);
+  await page.click('[data-log=energy][data-value=low]');
+  assert.equal(await asked('energy'), 0);
+  await page.click('[data-save]');
+  await page.waitForFunction((date) => JSON.parse(localStorage.getItem('cyclelog.v1'))?.logs[date], TODAY);
+  const entry = (await saved()).logs[TODAY];
+  assert.deepEqual([entry.energy, entry.symptoms], ['low', ['energy']], 'it still counts for the pattern and the doctor');
+  await page.click('.today-cta [data-act=open-log]');
+  await page.click('[data-log=energy][data-value=ok]');
+  await page.click('[data-save]');
+  await page.waitForFunction((date) => JSON.parse(localStorage.getItem('cyclelog.v1')).logs[date].energy === 'ok', TODAY);
+  assert.deepEqual((await saved()).logs[TODAY].symptoms, []);
+  await page.click('[data-tab=calendar]');
+  await page.click('[data-act=open-day][data-date="2026-12-20"]');
+  assert.deepEqual([await asked('energy'), await asked('anxious')], [1, 1]);
+  assert.deepEqual(errors, []);
+});

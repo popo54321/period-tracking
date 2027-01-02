@@ -380,7 +380,7 @@ export const copy = {
       ongoingPregnancy: (start) => `🤰 ${start} – now`,
       pregnancyDays: (days) => `${days} · pregnancy`,
       paused: 'paused',
-      cycle: (length, periodLength, isOdd) => `${length} days${periodLength ? ` · ${periodLength}d` : ''}${isOdd ? ' ⚠️' : ''}`,
+      cycle: (length, periodLength, isOdd) => `${length} days${periodLength ? ` · ${periodLength}-day period` : ''}${isOdd ? ' ⚠️' : ''}`,
       pregnancyCycle: (length) => `${length} days · 🤰 pregnancy`,
       forgotten: (length) => `${length} days · missed entry`,
       irregular: (length) => `${length} days · irregular`,
