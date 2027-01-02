@@ -463,7 +463,10 @@ export const copy = {
 
   androidUpdate: {
     title: 'New version to install',
-    message: 'This one needs a fresh download. Install it over the app you have, and your log stays where it is.',
+    message: "It's downloaded and ready. Your log stays where it is. The first time, Android asks you to allow this app to install updates. The app closes while it installs, so open it again after.",
+    install: 'Install',
+    failedTitle: "The new version didn't install",
+    failedMessage: 'You can download it yourself instead. Install it over the app you have, and your log stays where it is.',
     open: 'Open the download page',
     later: 'Later',
     failed: "The new version didn't download properly. Try again later.",
