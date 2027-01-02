@@ -122,7 +122,7 @@ test('hormonal contraception hides phases, ovulation and pregnancy chance', { sk
   await page.click('[data-act=toggle-hormones]');
   assert.equal((await saved()).settings.ttc, false);
   await page.click('[data-tab=today]');
-  assert.doesNotMatch(await body(), /Chance of getting pregnant|Luteal|good days/i);
+  assert.doesNotMatch(await body(), /Chance of getting pregnant|Post-ovulation|good days/i);
   await shot('today-hormones');
   await page.click('[data-tab=insights]');
   assert.doesNotMatch(await body(), /Fertile|Chance of pregnancy|Phase timing/i);

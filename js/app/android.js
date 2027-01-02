@@ -51,7 +51,7 @@ function goBackInApp() {
 
 const offerInstall = () => confirmAction({
   title: copy.androidUpdate.title,
-  message: copy.androidUpdate.message,
+  message: `${copy.androidUpdate.message} ${copy.androidUpdate.samsung}`,
   confirmLabel: copy.androidUpdate.install,
   cancelLabel: copy.androidUpdate.later,
   tone: 'primary',
@@ -65,7 +65,7 @@ function offerInstallAfterDownload() {
 
 const offerDownloadPage = () => confirmAction({
   title: copy.androidUpdate.failedTitle,
-  message: copy.androidUpdate.failedMessage,
+  message: `${copy.androidUpdate.failedMessage} ${copy.androidUpdate.samsung}`,
   confirmLabel: copy.androidUpdate.open,
   cancelLabel: copy.androidUpdate.later,
   tone: 'primary',
@@ -93,7 +93,7 @@ function offerInstallNowAndThen() {
 }
 
 export function checkForAndroidUpdate() {
-  showToast(copy.settings.checkingForUpdate);
+  showToast(copy.settings.checkingForUpdate, { stays: true });
   phone().checkForUpdate(true);
 }
 

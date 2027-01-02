@@ -29,14 +29,14 @@ As of 2 January 2027:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
-### 2027-01-02: The download shows a percentage (1.16.0)
+### 2027-01-02: Easier phase names, and updates that Samsung doesn't block (1.16.0)
 
-- **Asked for (Po):** "when loading you should show loading percentage". He also reported that Android's security blocks the app's own updates each time.
-- **Added:** after "Check for updates", the app shows "Downloading the new version: 45%" and counts up.
-- **Changed:** the Android app itself, so it replaces itself once more.
-- **Kept:** downloads nobody asked for stay silent.
-- **Not solved yet:** Android's security screen. It comes only when the whole Android app is replaced, as in My Cycle 1.15.0 and WATCHOUT! 1.14.0, and again in this one. Other versions bring only page files and never show it.
-- **Checked:** all tests, and the counting in plain Java. The phone tests check the percentage in a real download on the pull request. **Not checked:** a real phone.
+- **Asked for (Po):** "Is there easier name for each phase?" He chose his own wording: "Use mine version of text". Also: updates are blocked each time by "Samsung Auto Blocker", "go look at how Tally and Money Tracker and Holy Moo bypass this", and "when loading you should show loading percentage".
+- **Changed:** the phases are now Period, Pre-ovulation, Ovulation and Post-ovulation. "Pre-period" is now "Before period". "Checking for updates" stays on the screen until there is an answer. The phase tabs in the guide are a little narrower, because the longer names pushed the last one off the screen.
+- **Found:** Tally and Money Tracker don't get past Auto Blocker either. They update only the app's own files, and rarely touch the Android part. This app works the same way, but the last versions each changed the Android part.
+- **Added:** a download percentage in the Android part. When the whole app does have to be replaced, the message says what to do about Auto Blocker on a Samsung phone.
+- **Decision, made by the AI:** this version does not ask phones to replace the whole app, so Auto Blocker has nothing to stop. The price is that the percentage only shows on phones that install the app from the download page, until the whole app next has to be replaced. The downloads that arrive by themselves are about 0.2 MB. A rule in `CLAUDE.md` keeps later versions the same way.
+- **Checked:** all tests, and the new names in a browser at 320 and 390 px. The phone tests run on the pull request. **Not checked:** a real Samsung phone.
 
 ### 2027-01-02: Reminders, a PIN and fingerprint lock (1.15.0)
 

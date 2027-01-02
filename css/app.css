@@ -296,13 +296,15 @@ button:disabled { opacity: .4; cursor: default; }
 .craving-box .chip[aria-pressed=true] { background: var(--ink); }
 
 .guide-bar { position: sticky; top: 0; z-index: 6; margin: 0 calc(-1 * var(--pad)) 12px; padding: calc(env(safe-area-inset-top) + 4px) 0 10px; background: var(--bg); }
-.phase-tabs { display: flex; gap: 6px; padding: 0 var(--pad); flex: 1; overflow-x: auto; scrollbar-width: none; }
+.phase-tabs { display: flex; gap: 4px; padding: 0 var(--pad); flex: 1; overflow-x: auto; scrollbar-width: none; }
 .phase-tabs::-webkit-scrollbar { display: none; }
-.ptab { position: relative; height: 48px; min-width: 48px; border-radius: var(--r-chip); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 11px; font-size: .9375rem; font-weight: 600; flex: none; }
+.ptab { position: relative; height: 48px; min-width: 44px; border-radius: var(--r-chip); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 9px; font-size: .9375rem; font-weight: 600; flex: none; }
 .ptab[aria-selected=true] { background: var(--phase-tint); box-shadow: inset 0 -2px 0 var(--phase); }
 .ptab .emoji { font-size: 18px; }
 .ptab .name { display: none; white-space: nowrap; }
 .ptab[aria-selected=true] .name { display: inline; }
+/* On narrow phones the heading right below carries the emoji, so the last phase stays in view. */
+@media (max-width: 385px) { .ptab[aria-selected=true] .emoji { display: none; } }
 .ptab.here::before { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 .phase-head .title2 { margin-bottom: 2px; }
 .phase-summary { font-weight: 600; margin: 8px 0 12px; }
