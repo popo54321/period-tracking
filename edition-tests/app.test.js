@@ -233,3 +233,113 @@ test('the log asks about low energy and anxiety once, and older ticks stay', { s
   assert.deepEqual([await asked('energy'), await asked('anxious')], [1, 1]);
   assert.deepEqual(errors, []);
 });
+
+const typePin = async (page, pin, inside) => {
+  for (const digit of pin) await page.click(`${inside} [data-key="${digit}"]`);
+  await page.clock.runFor(400);
+};
+
+test('a PIN locks the app, stays out of backups and of what her partner gets, and opens it again', { skip }, async (t) => {
+  const { page, errors, saved, body, shot } = await open(t, {});
+  await page.click('[data-tab=settings]');
+  await page.click('[data-act=toggle-pin]');
+  await typePin(page, '135790', '.keypad-wrap');
+  await typePin(page, '135790', '.keypad-wrap');
+  await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).pin, KEY);
+  await shot('pin-settings', true);
+  assert.equal(await page.evaluate(async () => {
+    const { state, store } = await import('./js/app/state.js');
+    return 'pin' in JSON.parse(store.exportBackup(state.data));
+  }), false);
+
+  await page.reload();
+  await page.waitForSelector('.lock');
+  await shot('locked');
+  assert.equal(await body(), '', 'nothing of hers is behind the lock');
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  const lastKey = await page.locator('.lock [data-key="0"]').boundingBox();
+  assert.ok(lastKey.y + lastKey.height <= 568, 'the whole keypad fits on a small phone');
+  await page.setViewportSize(size);
+  await typePin(page, '111111', '.lock');
+  assert.match(await page.innerText('.pin-msg'), /Not that one/);
+  await typePin(page, '135790', '.lock');
+  await page.waitForSelector('.lock', { state: 'detached' });
+  await page.click('[data-tab=today]');
+  await page.click('[data-act=lock-now]');
+  await page.waitForSelector('.lock');
+  await typePin(page, '135790', '.lock');
+  await page.waitForSelector('.ring');
+  assert.equal(Object.keys((await saved()).logs).length > 0, true);
+  assert.deepEqual(errors, []);
+});
+
+test('locking while a day is open keeps what was ticked', { skip }, async (t) => {
+  const { page, errors, saved } = await open(t, {});
+  await page.evaluate(async () => {
+    const { state, store } = await import('./js/app/state.js');
+    state.data.pin = { salt: 'a', hash: 'b' };
+    store.save(state.data);
+  });
+  await page.click('.today-cta [data-act=open-log]');
+  await page.click('[data-log=pain][data-value=severe]');
+  await page.evaluate(() => {
+    const hide = (hidden) => { Object.defineProperty(document, 'hidden', { value: hidden, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); };
+    hide(true);
+    window.comeBack = () => hide(false);
+  });
+  await page.clock.runFor(61_000);
+  await page.evaluate(() => comeBack());
+  await page.waitForSelector('.lock');
+  await page.clock.runFor(600);
+  assert.equal(await page.locator('.sheet.show').count(), 0);
+  assert.equal((await saved()).logs[TODAY].pain, 'severe');
+  assert.deepEqual(errors, []);
+});
+
+test('in the Android app reminders can be turned on, and the phone gets the list', { skip }, async (t) => {
+  const { page, errors, shot } = await open(t, {});
+  assert.equal(await page.locator('[data-tab=settings]').count(), 1);
+  await page.click('[data-tab=settings]');
+  assert.equal(await page.locator('[data-act=toggle-period-reminder]').count(), 0, 'a browser has none');
+  await page.addInitScript(() => {
+    window.allowed = false;
+    window.answer = true;
+    const phone = {
+      read: (name) => localStorage.getItem(name), write: (name, value) => { localStorage.setItem(name, value); return true; },
+      names: () => JSON.stringify(Object.keys(localStorage)), otherKey: () => 'watchout.v1', otherSettings: () => null, takeInOtherLog: () => null,
+      hasScreenLock: () => true, hasUpdateReady: () => false, installsQuietly: () => false,
+      mayRemind: () => window.allowed, setReminders: (list) => { window.planned = JSON.parse(list); },
+      askToRemind: () => { window.allowed = window.answer; dispatchEvent(new CustomEvent('androidapp', { detail: { type: 'reminders', ok: window.allowed } })); },
+    };
+    window.AndroidApp = new Proxy(phone, { get: (target, name) => target[name] ?? (() => null) });
+  });
+  await page.evaluate((key) => {
+    const own = JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key, JSON.stringify({ ...own, settings: { ...own.settings, pill: true, contraception: 'hormonal' } }));
+  }, KEY);
+  await page.reload();
+  const isOn = (name) => page.getAttribute(`[data-act=toggle-${name}-reminder]`, 'aria-checked');
+
+  await page.evaluate(() => { window.answer = false; });
+  await page.click('[data-act=toggle-period-reminder]');
+  assert.match(await page.innerText('.dialog'), /Notifications are off/);
+  await page.click('[data-dialog-cancel]');
+  await page.clock.runFor(600);
+  assert.equal(await isOn('period'), 'false');
+
+  await page.evaluate(() => { window.answer = true; });
+  await page.click('[data-act=toggle-period-reminder]');
+  assert.equal(await isOn('period'), 'true');
+  assert.ok((await page.evaluate(() => planned)).every(({ kind }) => kind === 'period'));
+  await page.click('[data-act=toggle-pill-reminder]');
+  await page.fill('[data-pill-time]', '21:30');
+  await page.dispatchEvent('[data-pill-time]', 'change');
+  const pills = (await page.evaluate(() => planned)).filter(({ kind }) => kind === 'pill');
+  assert.equal(pills[0].at, `${TODAY}T21:30`);
+  await page.locator('[data-pill-time]').scrollIntoViewIfNeeded();
+  await shot('reminders');
+  await page.click('[data-act=toggle-pill-reminder]');
+  assert.equal((await page.evaluate(() => planned)).some(({ kind }) => kind === 'pill'), false);
+  assert.deepEqual(errors, []);
+});

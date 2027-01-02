@@ -21,7 +21,7 @@ const MISSED_DAYS_LISTED = 3;
 
 const isTracking = () => state.data.settings.pill;
 
-function breakLength() {
+export function breakLength() {
   const { pillBreakDays, pillBreaks } = state.data.settings;
   if (pillBreakDays !== NOT_CHOSEN) return pillBreakDays;
   return pillBreaks ? USUAL_BREAK : 0;
@@ -30,7 +30,7 @@ function breakLength() {
 const breakPicker = () => html`<div class="row pill-breaks"><span class="lbl">${copy.pillTracker.breakQuestion}</span>
   <div class="seg small" role="radiogroup" aria-label="${copy.pillTracker.breakQuestion}">${BREAK_LENGTHS.map((days) => html`<button type="button" role="radio" aria-checked="${breakLength() === days}" data-act="choose-pill-break" data-days="${days}">${days || copy.pillTracker.noBreak}</button>`)}</div></div>`;
 
-const tookPillOn = (date) => state.data.logs[date]?.pill === true;
+export const tookPillOn = (date) => state.data.logs[date]?.pill === true;
 
 function pillToday() {
   const taken = tookPillOn(today());

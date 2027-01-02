@@ -11,6 +11,14 @@
     <!-- The small buzz on a tap. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Fingerprint, face or the phone's own lock, as a quicker way past the PIN. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Reminders (Reminders.java): Android asks the person when they turn one on. The others keep them on time, also after a restart. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+
     <!-- The sister app, for the one log they share on the same phone. -->
     <queries>
         <package android:name="io.github.popo54321.watchout" />
@@ -40,6 +48,18 @@
         <receiver
             android:name="io.github.popo54321.cycleapp.Installer"
             android:exported="false" />
+
+        <!-- Shows reminders at their time. -->
+        <receiver
+            android:name="io.github.popo54321.cycleapp.Reminders"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
 
         <!-- Answers only the sister app, and only when both are signed with the same key (LogProvider.java). -->
         <provider

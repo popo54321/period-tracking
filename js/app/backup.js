@@ -42,7 +42,7 @@ const confirmRestore = (backup) => confirmImport(backup, {
   message: copy.backup.replaceMessage,
   confirmLabel: copy.backup.replace,
   done: copy.backup.restored,
-  bringIn: () => store.restoreBackup(backup),
+  bringIn: () => store.restoreBackup(state.data, backup),
 });
 
 const confirmOtherAppsLog = (log) => confirmImport({ ...state.data, ...log }, {

@@ -8,7 +8,7 @@ let urgentUntil = 0;
 
 const toastElement = () => document.getElementById('toast');
 
-function hideToast() {
+export function hideToast() {
   toastElement().classList.remove('show');
 }
 

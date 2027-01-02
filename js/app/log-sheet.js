@@ -72,6 +72,7 @@ export function openLogSheet(firstDate, { flow: presetFlow = null } = {}) {
       <button class="btn btn-primary" type="button" data-save${hasChanges() ? '' : html` disabled`}>${copy.log.save}</button>`,
     onRender: wireControls,
     ...guardUnsaved(wasEdited, () => sheet),
+    onForcedClose: () => wasEdited() && saveDraft(),
     onClose: () => render({ keepScroll: true }),
   });
 

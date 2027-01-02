@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's ring and moon in one colour, for the top of the screen. Android only uses its shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="400" android:viewportHeight="400">
+    <group android:translateX="-56" android:translateY="-56">
+        <path android:pathData="M256,106 A150,150 0 1,1 149.9,149.9" android:strokeColor="#FFFFFF" android:strokeWidth="40" android:strokeLineCap="round" />
+        <path android:pathData="M276,206 a56,56 0 1,0 40,86 a44,44 0 1,1 -40,-86z" android:fillColor="#FFFFFF" />
+    </group>
+</vector>

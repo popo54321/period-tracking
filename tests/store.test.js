@@ -86,7 +86,7 @@ test('a backup can be restored', () => {
   const data = { ...store.load(), onboarded: true };
   store.writeDay(data, '2026-12-01', { flow: 'light', moods: ['happy'], source: 'guess' });
   const backup = store.exportBackup(data);
-  const restored = store.restoreBackup(store.readBackup(backup));
+  const restored = store.restoreBackup(store.load(), store.readBackup(backup));
   assert.equal(restored.logs['2026-12-01'].source, 'guess');
   assert.deepEqual(store.load(), restored);
 });
