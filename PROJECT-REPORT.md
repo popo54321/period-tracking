@@ -32,7 +32,6 @@ Newest first. Every pull request or push adds an entry here, with what was asked
 ### 2027-01-02: The log asks each thing once (1.14.0)
 
 - **Asked for (Po):** check both apps again, judged by how people use them by themselves, then "Yes" to all four fixes.
-- **Also asked for (Po):** a product introduction saying what each app is for. It now opens the README.
 - **Changed:** cycle history says "5-day period" instead of "5d".
 - **Removed:** "Anxious" and "Low energy" from Symptoms, because Mood and Energy already ask about them.
 - **Kept:** older days that have them ticked still show them. Choosing low energy still counts as a symptom, in her pattern and in the doctor's summary.
