@@ -1,4 +1,4 @@
-const VERSION = 'mycycle-1.14.0';
+const VERSION = 'mycycle-1.15.0';
 const FILES = [
   './',
   './index.html',
@@ -59,6 +59,9 @@ const FILES = [
   './js/edition/features/hormones.js',
   './js/edition/features/pain-and-bleeding.js',
   './js/edition/features/partner-link.js',
+  './js/edition/features/passkey.js',
+  './js/edition/features/pin-lock.js',
+  './js/edition/features/reminders.js',
   './js/edition/features/pill-tracker.js',
   './js/edition/features/pregnancy-ending.js',
   './js/edition/features/private-note.js',
@@ -69,6 +72,7 @@ const FILES = [
   './js/edition/features/workouts.js',
   './js/edition/health/checks.js',
   './js/edition/health/pill-gaps.js',
+  './js/edition/health/reminder-plan.js',
   './js/edition/health/signs.js',
   './js/edition/health/summary.js',
   './js/link/parcel.js',

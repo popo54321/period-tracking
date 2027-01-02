@@ -22,7 +22,7 @@ function featureGroups() {
   return [...groups.values()].map((group) => ({ title: group.title, rows: group.rows, note: group.notes.length ? joinHtml(group.notes, ' ') : null }));
 }
 
-const otherAppIsHere = () => deviceStorage().getItem('watchout.v1') !== null;
+export const otherAppIsHere = () => deviceStorage().getItem('watchout.v1') !== null;
 
 function themePicker() {
   const chosen = state.data.settings.theme;
@@ -32,7 +32,7 @@ function themePicker() {
     </div>`;
 }
 
-function eraseEverything() {
+export function eraseEverything() {
   featureParts('beforeErase');
   store.wipe();
   replaceData(store.load());

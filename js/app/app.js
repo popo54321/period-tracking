@@ -45,6 +45,7 @@ function storeFor({ storageKey, name, logSheet, features, otherAppName }) {
     logFields: logSheet.flatMap((section) => section.fields ?? []),
     settings: Object.assign({}, ...features.map((feature) => feature.settings)),
     settingCleaners: Object.assign({}, ...features.map((feature) => feature.settingCleaners)),
+    deviceOnly: features.flatMap((feature) => feature.deviceOnly ?? []),
     otherAppName,
     onSaveFailed: () => showToast(copy.common.saveFailed, { isUrgent: true }),
     storage: deviceStorage(),
@@ -54,6 +55,12 @@ function storeFor({ storageKey, name, logSheet, features, otherAppName }) {
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:' || isAndroidApp()) return;
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+function passGatesThenRender() {
+  const gated = edition.features.filter((feature) => feature.gate);
+  const openGates = gated.reduceRight((next, feature) => () => feature.gate(next), () => render());
+  openGates();
 }
 
 export function startApp(chosenEdition) {
@@ -73,7 +80,7 @@ export function startApp(chosenEdition) {
   for (const feature of edition.features) feature.install?.();
   followAddress();
   followSetupSteps();
-  render();
+  passGatesThenRender();
   registerServiceWorker();
   startAndroidApp();
 }

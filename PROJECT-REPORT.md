@@ -16,9 +16,9 @@ My Cycle is a private cycle tracker for the person using it, focused on self-car
 
 As of 2 January 2027:
 
-- **Version:** 1.14.0, with an Android app that installs its own updates and can also link to her partner's phone.
+- **Version:** 1.15.0, with an Android app that installs its own updates and can also link to her partner's phone.
 - **Unmerged work:** none. All pull requests were merged. Old branches remain, but their work is in `main`.
-- **Tests:** 173 passed, including browser tests.
+- **Tests:** 180 passed, including browser tests.
 - **Known limits:**
   - No doctor has reviewed the app (`docs/science.md`).
   - Printing and sharing were not tried on a real iPhone (PR #1).
@@ -28,6 +28,16 @@ As of 2 January 2027:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2027-01-02: Reminders, a PIN and fingerprint lock (1.15.0)
+
+- **Asked for (Po):** "Cam a reminder just work as push notifications? Skip logging sex. Add finger and pin. And that's it and add in the product description we made", after a comparison of My Cycle with paid trackers.
+- **Added:** reminders in the Android app, off at first. One comes 2 days before her period is likely and again if it looks late, both at 09:00. The other comes daily for the pill, at a time she chooses. A 6-digit PIN lock with fingerprint or face unlock, off at first, taken over from WATCHOUT!. The product description Po approved opens the README.
+- **Changed:** the Android app needs replacing for this. Version 1.13.0 and later do that themselves.
+- **Removed:** the README's old opening. What it said about WATCHOUT! is still under "For developers".
+- **Left out (Po):** logging sex, bringing in data from other apps, and the rest of the comparison.
+- **Decisions, made by the AI:** the phone makes the reminders itself, so nothing is sent anywhere. A browser and an iPhone would need a server that sends them, so the switches only show in the Android app. "Late" comes on the day the app itself starts to say it. No period reminders in pregnancy mode, and the texts never mention pregnancy. The pill reminder skips a ticked day, and skips the break once a break shows in her ticks; until then it says "unless you're on your break". On a phone that hides private notifications while locked, only the app's name shows. The PIN stays out of backups and is never sent to her partner, and the WATCHOUT! Android app on the same phone doesn't get it.
+- **Checked:** all tests, including new ones for the plan of reminders, the switches, the lock and what leaves the phone, and the new screens in a browser at phone size. The phone tests try a real notification and the phone's own lock on the pull request. **Not checked:** a real phone, a real fingerprint, and a reminder after a restart.
 
 ### 2027-01-02: The log asks each thing once (1.14.0)
 

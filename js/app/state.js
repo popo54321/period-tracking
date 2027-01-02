@@ -7,6 +7,7 @@ export const state = {
   analysis: null,
   view: {
     tab: 'today',
+    covered: false,
     calendarMonth: null,
     calendarHint: false,
     guidePhase: null,

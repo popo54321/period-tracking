@@ -22,6 +22,7 @@ function renderTabBar() {
 }
 
 export function render({ keepScroll = false, scrollToTop = false, slide = 0 } = {}) {
+  if (state.view.covered) return;
   refresh();
   shownDay = today();
   const app = appElement();

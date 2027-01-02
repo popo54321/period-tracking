@@ -42,6 +42,15 @@ export function dismissLayer(layer, { discardChanges = false } = {}) {
   requestDismissTop();
 }
 
+export function dismissAllLayers() {
+  if (!layers.length) return;
+  for (const layer of layers) {
+    layer.onForcedClose?.();
+    layer.mustStay = null;
+  }
+  history.go(-layers.length);
+}
+
 addEventListener('popstate', (event) => {
   const depth = event.state?.layerDepth ?? 0;
   if (depth > layers.length) {

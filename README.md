@@ -1,8 +1,12 @@
 # My Cycle
 
-A private period and cycle tracker for her, focused on self-care. It's a web app you add to your Home Screen. It works offline, and your log stays on your phone unless you choose to share it with your partner.
+**A free period tracker for women. Nobody should have to pay for this.**
 
-My Cycle started as a copy of [WATCHOUT!](https://github.com/popo54321/period-tracking-for-gentlemen), an app for partners. They are now separate projects.
+Half the world has periods. Knowing when the next one is due shouldn't cost a monthly fee, so My Cycle is free: every feature, no adverts, no account.
+
+It tells you when your next period is likely, which phase you're in and how you may feel. Log your mood for about three cycles and it shows your own pattern, such as which days before your period are usually the hardest. It tells you when something is worth mentioning to a doctor, and makes a summary you can take with you.
+
+Your log stays on your phone. You can share it with your partner if you want to, and it's off until you turn it on.
 
 **Open the app:** https://popo54321.github.io/period-tracking/
 
@@ -14,13 +18,14 @@ My Cycle started as a copy of [WATCHOUT!](https://github.com/popo54321/period-tr
 
 It then opens full screen with its own icon.
 
-The Android app can't see what the browser saved. To move your log, tap **Export backup** in the browser's Settings, then **Open a backup** on the app's first screen.
+The Android app can't see what the browser saved. To move your log, tap **Export backup** in the browser's Settings, then **Open a backup** on the app's first screen. A backup leaves the PIN out, so set it again.
 
 ## Private by design
 
 - Your log is stored on your phone, in the browser or in the Android app. No account. Nothing leaves the phone unless you turn on sharing.
 - **Share with my partner (Settings, off at first):** sends your whole log to WATCHOUT! on your partner's phone, each time you change something. You send your partner a code that works once, within an hour. The log is locked on your phone and only theirs can open it. It passes through a small Cloudflare server, which can't read it and deletes it once it arrives, or after 30 days. Your partner sees everything you log, notes and older days included, and the app says so before you turn it on. You can stop at any time; what has already arrived stays on their phone.
 - The Android app goes online only to look for a newer version on GitHub, and to share your log if you turn that on. It can reach nothing else.
+- **PIN lock (Settings, off at first):** 6 digits, plus fingerprint or face unlock on phones that support it. It asks when you open the app and after a minute away. It stops someone with your phone in their hand, but the log isn't encrypted. The PIN stays out of backups and is never sent to your partner.
 - Its settings are its own. If WATCHOUT! is on the same phone and browser, both show and edit one shared log.
 - Use **Settings → Export backup** now and then. If you clear your browser data or change phones, the backup is the only way to get your history back.
 - **One log with WATCHOUT!:** if both apps are on one Android phone, both from the same browser or both as Android apps, they show and edit the same log. Both work out the dates with the same calculation. Each app keeps its own settings, but WATCHOUT! uses your answers about hormonal contraception, irregular cycles and perimenopause so the dates match, and its screens change to fit. It never shows your notes or pain details. On iPhone, home-screen apps keep their data apart, so use a backup file there.
@@ -39,6 +44,7 @@ The Android app can't see what the browser saved. To move your log, tap **Export
 - **My situation (Settings):** hormonal contraception hides phases, ovulation and pregnancy chance. When you stop, it asks for the date and starts fresh. Irregular cycles and perimenopause show a range of dates and hide the phases.
 - **Trying for a baby (Settings):** puts good days to try on Today.
 - **Pill tracker (Settings):** a daily "Took it" tick with missed days shown in Insights, and a 4 or 7-day break if your pill has one.
+- **Reminders (Settings, Android app only):** a notification 2 days before your period is likely and again if it looks late, and a daily one for the pill at a time you choose. The phone makes them itself, so nothing is sent anywhere. In a browser or on iPhone they'd need a server, so they aren't there.
 - **Pregnancy mode (Settings):** pauses predictions and late warnings. Earlier data is never changed, and any record can be deleted. When it ends you can say what happened, or not.
 
 ## How the predictions work

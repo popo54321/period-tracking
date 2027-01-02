@@ -20,7 +20,11 @@ let lastTried = null;
 let restUntil = 0;
 let hasUnsentChanges = false;
 
-const contents = () => ({ ...state.data, app: 'My Cycle' });
+// What opens the lock on this phone stays on it.
+function contents() {
+  const { pin, bio, ...shared } = state.data;
+  return { ...shared, app: 'My Cycle' };
+}
 
 function timeOf(moment) {
   const time = new Date(moment);
@@ -34,13 +38,13 @@ function showChange() {
 }
 
 function sayPartnerEnded() {
-  showToast(copy.partner.partnerEnded, { isUrgent: true });
+  if (!state.view.covered) showToast(copy.partner.partnerEnded, { isUrgent: true });
   showChange();
 }
 
 async function sendNews({ isLastMinute = false } = {}) {
   if (!currentLink()) return;
-  const now = JSON.stringify(state.data);
+  const now = JSON.stringify(contents());
   const link = currentLink();
   if (now === lastTried && link.contentsHash && !hasUnsentChanges) return;
   if (!isLastMinute && Date.now() < restUntil) return;
@@ -67,7 +71,7 @@ async function lookForPartner() {
     const outcome = await checkArrival();
     if (outcome === 'ended') sayPartnerEnded();
     else if (outcome === 'linked') {
-      showToast(copy.partner.partnerLinked);
+      if (!state.view.covered) showToast(copy.partner.partnerLinked);
       showChange();
     }
   } catch { /* Offline. It looks again soon. */ }

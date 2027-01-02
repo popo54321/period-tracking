@@ -244,7 +244,7 @@ function body() {
 }
 
 export const todayScreen = {
-  render: () => html`<header class="screen-head">${wordmark()}</header>${installHint()}${body()}`,
+  render: () => html`<header class="screen-head">${wordmark()}${featureParts('todayHeaderButtons')}</header>${installHint()}${body()}`,
   afterRender(screen) {
     const ring = screen.querySelector('.ring[data-animate="1"]');
     if (!ring) return;

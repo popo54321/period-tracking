@@ -69,7 +69,7 @@ function cleanPregnancies(records) {
     }));
 }
 
-export function createStore({ key, logKey = `${key}.log`, appName, logFields = [], settings = {}, settingCleaners = {}, otherAppName = null, onSaveFailed = () => {}, storage = globalThis.localStorage }) {
+export function createStore({ key, logKey = `${key}.log`, appName, logFields = [], settings = {}, settingCleaners = {}, deviceOnly = [], otherAppName = null, onSaveFailed = () => {}, storage = globalThis.localStorage }) {
   const defaultSettings = { theme: 'system', ...settings };
   const keyFamily = key.slice(0, key.indexOf('.') + 1);
   let lastSeen = blankLog();
@@ -85,6 +85,7 @@ export function createStore({ key, logKey = `${key}.log`, appName, logFields = [
       cycleNotes: {},
       bleedNotes: {},
       pregnancies: [],
+      ...Object.fromEntries(deviceOnly.map((name) => [name, null])),
       logs: {},
     };
   }
@@ -130,6 +131,7 @@ export function createStore({ key, logKey = `${key}.log`, appName, logFields = [
       cycleNotes: cleanCycleNotes(raw.cycleNotes, raw.ack),
       bleedNotes: cleanBleedNotes(raw.bleedNotes),
       pregnancies: cleanPregnancies(raw.pregnancies),
+      ...Object.fromEntries(deviceOnly.map((name) => [name, raw[name] ?? null])),
       logs: cleanLogs(raw.logs),
     };
   }
@@ -228,7 +230,8 @@ export function createStore({ key, logKey = `${key}.log`, appName, logFields = [
   }
 
   function exportBackup(data) {
-    return JSON.stringify({ ...data, exportedAt: new Date().toISOString(), app: appName }, null, 2);
+    const shareable = Object.fromEntries(Object.entries(data).filter(([name]) => !deviceOnly.includes(name)));
+    return JSON.stringify({ ...shareable, exportedAt: new Date().toISOString(), app: appName }, null, 2);
   }
 
   function readBackup(text) {
@@ -237,8 +240,8 @@ export function createStore({ key, logKey = `${key}.log`, appName, logFields = [
     return normalise(parsed);
   }
 
-  function restoreBackup(backup) {
-    const restored = { ...backup, onboarded: true };
+  function restoreBackup(current, backup) {
+    const restored = { ...backup, onboarded: true, ...Object.fromEntries(deviceOnly.map((name) => [name, current[name]])) };
     save(restored);
     return restored;
   }
