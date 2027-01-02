@@ -135,6 +135,15 @@ test('mood logs reveal the hardest days before a period', () => {
   assert.deepEqual(analysis.pattern.hardestStretch, { fromDaysBefore: 5, toDaysBefore: 2 });
 });
 
+test('the pattern shows from the first mood on, and says how much it rests on', () => {
+  const logs = { ...periodLogs(['2026-11-23'], { days: 4 }), '2026-12-02': { moods: ['happy'] } };
+  const { pattern } = analyse({ logs }, '2026-12-05');
+  assert.equal(pattern.ready, false);
+  assert.deepEqual([pattern.daysWithMoods, pattern.cyclesWithMoods], [1, 1]);
+  const { topMoods, moodDays, hasEnoughMoods } = pattern.phases.follicular;
+  assert.deepEqual([topMoods[0], moodDays, hasEnoughMoods], [{ mood: 'happy', share: 1 }, 1, false]);
+});
+
 test('every mood on a day counts towards the pattern', () => {
   const starts = ['2026-06-01', '2026-06-29', '2026-07-27', '2026-08-24', '2026-09-21'];
   const logs = {

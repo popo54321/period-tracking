@@ -343,3 +343,20 @@ test('in the Android app reminders can be turned on, and the phone gets the list
   assert.equal((await page.evaluate(() => planned)).some(({ kind }) => kind === 'pill'), false);
   assert.deepEqual(errors, []);
 });
+
+test('the pattern shows right away as an early guess, and says what it rests on', { skip }, async (t) => {
+  const { page, errors, body, shot } = await open(t, {});
+  await page.click('[data-tab=insights]');
+  assert.match(await body(), /Log your mood and your pattern starts to show here/);
+  assert.match(await body(), /start about 6 days before your period/);
+  const logs = { ...periodLogs(STARTS, { days: 4 }), '2026-12-16': { moods: ['happy'] }, '2026-12-17': { moods: ['tired'] }, '2026-12-18': { moods: ['happy'] } };
+  const early = await open(t, { logs });
+  await early.page.click('[data-tab=insights]');
+  const text = await early.body();
+  assert.match(text, /Happy \d+% · \d logs?/);
+  assert.match(text, /An early guess from 3 days in 1 cycle/);
+  assert.match(text, /No logs yet/);
+  assert.doesNotMatch(text, /unlock/i);
+  await early.shot('pattern-early', true);
+  assert.deepEqual([...errors, ...early.errors], []);
+});

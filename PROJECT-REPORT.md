@@ -16,9 +16,9 @@ My Cycle is a private cycle tracker for the person using it, focused on self-car
 
 As of 2 January 2027:
 
-- **Version:** 1.16.0, with an Android app that installs its own updates and can also link to her partner's phone.
+- **Version:** 1.17.0, with an Android app that installs its own updates and can also link to her partner's phone.
 - **Unmerged work:** none. All pull requests were merged. Old branches remain, but their work is in `main`.
-- **Tests:** 180 passed, including browser tests.
+- **Tests:** 182 passed, including browser tests.
 - **Known limits:**
   - No doctor has reviewed the app (`docs/science.md`).
   - Printing and sharing were not tried on a real iPhone (PR #1).
@@ -28,6 +28,16 @@ As of 2 January 2027:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2027-01-02: The pattern shows right away (1.17.0)
+
+- **Asked for (Po):** "Instead of waiting and waiting. How about we show it right away but say it won't be accurate now and the number keep adjusting to be more and more accurate as data came in? Then user will get to see the feature right away".
+- **Changed:** the pattern on Insights no longer waits for 3 cycles. Every phase shows its top mood from the first mood logged, with the share and the number of logs. Under it: "An early guess from 3 days in 1 cycle. It gets more accurate as you log.", with a bar that is full at 10 days over 3 cycles. After that it says what it is based on. The guide's pattern card shows early too, marked "early guess".
+- **Changed:** Phase timing gives its number at once (about 6 days before the period) and says it is the usual timing for now. The empty bar is gone.
+- **Kept:** the calculation of the dates. The pre-period days still move only after 2 cycles with clearly harder days, because one cycle shows too little (`docs/science.md`). The mood line on Today still waits for enough logs.
+- **Decision, the AI's:** with no mood logged, the rows say "No logs yet". Showing invented moods as your pattern would be untrue.
+- **Shared file:** `js/core/mood-pattern.js` also gives the number of logs. It is the same in both apps.
+- **Checked:** all tests, 2 of them new, and pictures in light and dark at 320 and 390 px. **Not checked:** a real phone.
 
 ### 2027-01-02: Easier phase names, and updates that Samsung doesn't block (1.16.0)
 

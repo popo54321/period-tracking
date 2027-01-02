@@ -723,7 +723,7 @@ Scrolling page. Order = what he asks most → least.
 └──────────────────────────────────────┘
 ```
 - **Confidence badge**: dots like the evidence chip (●○○ Low, ●●○ Medium, ●●● High) + word, 15/600 `--text-1`. No traffic-light colours (avoids implying good/bad).
-- **Her pattern** locked state (< 3 cycles with mood logs): row block replaced by a progress line `Log her mood for 3 cycles to unlock her pattern` + small bar `1 / 3 cycles` (8 px tall, `--surface-2` track, `--ink` fill).
+- **Her pattern** is never locked (since January 2027): rows show from the first mood log with the number of logs, and a line under them says it is an early guess until 10 days over 3 cycles.
 - Warnings sit between predictions and stats (seen without scrolling on most phones). Max 2 shown; if more, `+1 more` expands.
 - Each stat tile is not tappable (no chevron). History rows are.
 - Empty state (no starts): 🔮 `No crystal ball yet` / `Predictions need at least one period start. Two is better. Six is chef's kiss.` / `[Add a period start]` → Calendar.

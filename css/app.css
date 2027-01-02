@@ -390,7 +390,10 @@ button:disabled { opacity: .4; cursor: default; }
 .progress { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
 .progress i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
 .pat-row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 8px; font-size: .9375rem; }
+.pat-row > span:first-child { flex: none; }
+.pat-row > .r { text-align: right; }
 .pat-row + .pat-row { border-top: 1px solid var(--border); }
+.pat-basis { border-top: 1px solid var(--border); padding: 4px 0 12px; }
 .hist-row { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; min-height: 48px; gap: 8px; font-size: .9375rem; }
 .hist-row > span:first-child { flex: none; }
 .hist-row + .hist-row { border-top: 1px solid var(--border); }

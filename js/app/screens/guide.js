@@ -1,5 +1,5 @@
 import { html, joinHtml } from '../../ui/html.js';
-import { percent } from '../../ui/format.js';
+import { count, percent } from '../../ui/format.js';
 import { vibrate, prefersReducedMotion } from '../../ui/device.js';
 import { onHorizontalSwipe } from '../../ui/gestures.js';
 import { PHASES, phaseIsEmpty } from '../../core/phases.js';
@@ -24,13 +24,13 @@ function phaseTiming(phase) {
 function patternCard(phase) {
   const { pattern } = state.analysis;
   const forPhase = pattern.phases[phase];
-  if (!state.analysis.phasesApply || !pattern.ready || !forPhase.hasEnoughMoods || !forPhase.topMoods.length) return '';
+  if (!state.analysis.phasesApply || !forPhase.topMoods.length) return '';
   const moods = forPhase.topMoods
     .map(({ mood, share }) => ({ mood: moodById(mood), share }))
     .filter(({ mood }) => mood)
     .map(({ mood, share }) => html`${emoji(mood.emoji)} ${mood.label} ${percent(share)}%`);
   const symptoms = forPhase.topSymptoms.map((id) => symptomById(id)?.label).filter(Boolean);
-  return html`<div class="pattern-card" data-phase="${phase}"><p class="eyebrow muted">${copy.guide.pattern}</p>${joinHtml(moods, ' · ')}${symptoms.length > 0 && html`<div class="foot mt-4 muted">${copy.guide.commonSymptoms(symptoms.join(', '))}</div>`}</div>`;
+  return html`<div class="pattern-card" data-phase="${phase}"><p class="eyebrow muted">${copy.guide.pattern} · ${count(forPhase.moodDays, 'log')}${!forPhase.hasEnoughMoods && ` · ${copy.guide.earlyGuess}`}</p>${joinHtml(moods, ' · ')}${symptoms.length > 0 && html`<div class="foot mt-4 muted">${copy.guide.commonSymptoms(symptoms.join(', '))}</div>`}</div>`;
 }
 
 function adviceCard(phase) {

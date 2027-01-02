@@ -83,6 +83,7 @@ function tallyLogs({ logs, periods, layout, today, timing, isPregnantOn }) {
 
 function summarisePhase(tally) {
   return {
+    moodDays: tally.moodDays,
     hasEnoughMoods: tally.moodDays >= 5 && tally.cyclesWithMoods.size >= 3,
     topMoods: ranked(tally.moods).slice(0, 3).map(([mood, weight]) => ({ mood, share: weight / tally.moodWeight })),
     topSymptoms: ranked(tally.symptoms).slice(0, 3).map(([symptom]) => symptom),
@@ -121,6 +122,7 @@ export function learnMoodPattern(input) {
   const tally = tallyLogs(input);
   return {
     ready: tally.cyclesWithMoods >= 3 && tally.moodLogs >= 10,
+    daysWithMoods: tally.moodLogs,
     cyclesWithMoods: tally.cyclesWithMoods,
     cyclesWithLateMoods: tally.cyclesWithLateMoods,
     phases: Object.fromEntries(PHASES.map((phase) => [phase, summarisePhase(tally.phases[phase])])),
