@@ -18,7 +18,7 @@ As of 2 January 2027:
 
 - **Version:** 1.13.0, with an Android app that installs its own updates and can also link to her partner's phone.
 - **Unmerged work:** none. All five pull requests were merged. Old branches remain, but their work is in `main`.
-- **Tests:** 172 passed, including browser tests (PR #8).
+- **Tests:** 172 passed, including browser tests (PR #11).
 - **Known limits:**
   - No doctor has reviewed the app (`docs/science.md`).
   - Printing and sharing were not tried on a real iPhone (PR #1).
@@ -37,7 +37,7 @@ Newest first. Every pull request or push adds an entry here, with what was asked
 - **Kept:** every other screen and text. The other suggestions from the check of both apps were turned down.
 - **Decisions, made by the AI:** the app never installs while a sheet is open, or while the person is choosing a file or sending something, because installing closes the app. Android asks about the permission only when there is such an update.
 - **Known limit:** version 1.12.0 can't do this yet, so 1.13.0 needs one last download by hand. Android 10 and 11 ask for a tap each time, and other phones may too.
-- **Checked and not checked:** see pull request #8.
+- **Checked and not checked:** see pull request #11.
 
 ### 2027-01-01: An Android app (1.12.0)
 
